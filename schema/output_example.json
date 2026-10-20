@@ -1,0 +1,20 @@
+{
+  "business-advice": [
+    {
+      "cause": {
+        "description": "Пискаревский молокозавод взломали хакеры",
+        "source": "https://..."
+      },
+      "effects": [
+        {
+          "description": "Конкурент убран, ваш бизнес станет процветать",
+          "because": "alfabank"
+        },
+        {
+          "description": "Вы можете быть следующими",
+          "because": "ai"
+        }
+      ]
+    }
+  ]
+}

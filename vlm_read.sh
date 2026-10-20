@@ -1,0 +1,1 @@
+bank_parser2/.venv/bin/python bank_parser2/parser.py --mode vlm -o output ./analit/ALFA-7M26.pdf
