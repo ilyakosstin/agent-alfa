@@ -1,0 +1,39 @@
+# Рубрики для грубого фильтра (SPEC §7.1). Сравнение без учёта регистра.
+# Рубрика берётся из articleSection, article:section, категории RSS и первого сегмента пути URL.
+
+allow:        # рубрика явно деловая → пропустить без классификатора
+  - economics
+  - economy
+  - business
+  - finance
+  - finances
+  - markets
+  - companies
+  - realty
+  - tech
+  - экономика
+  - бизнес
+  - финансы
+  - рынки
+  - компании
+  - недвижимость
+
+stop:         # явно не деловая → отсечь
+  - sport
+  - sports
+  - спорт
+  - culture
+  - культура
+  - showbiz
+  - шоу-бизнес
+  - celebrity
+  - lifestyle
+  - стиль
+  - auto-test
+  - horoscope
+  - гороскоп
+  - incidents
+  - происшествия
+  - кино
+  - music
+  - музыка

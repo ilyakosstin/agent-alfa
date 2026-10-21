@@ -1,0 +1,158 @@
+# Источники (SPEC §3). rss: null → лента ищется автоматически (SPEC §4.1).
+# extractor_config заполняется пайплайном в БД, здесь задаётся только начальное значение.
+
+- id: interfax
+  name: Интерфакс
+  description: Крупнейшее деловое информагентство; оперативные новости компаний, рынков и регуляторов.
+  homepage: https://www.interfax.ru/business/
+  rss: https://www.interfax.ru/rss.asp
+  type: news_agency
+  trust: 0.9
+  lang: ru
+  poll_interval_min: 15
+  enabled: true
+
+- id: tass
+  name: ТАСС
+  description: Государственное информагентство; официальные заявления, решения властей. Лента общая — много небизнесового, полагаемся на фильтр.
+  homepage: https://tass.ru/ekonomika
+  rss: https://tass.ru/rss/v2.xml
+  type: news_agency
+  trust: 0.85
+  lang: ru
+  poll_interval_min: 15
+  enabled: true
+
+- id: prime
+  name: ПРАЙМ
+  description: Экономическое агентство (группа РИА) — рынки, валюта, сырьё, макро.
+  homepage: https://1prime.ru/
+  rss: https://1prime.ru/export/rss2/index.xml
+  type: news_agency
+  trust: 0.85
+  lang: ru
+  poll_interval_min: 15
+  enabled: true
+
+- id: rbc
+  name: РБК
+  description: Деловое медиа — экономика, бизнес, финансы, аналитические материалы.
+  homepage: https://www.rbc.ru/economics/
+  rss: https://rssexport.rbc.ru/rbcnews/news/30/full.rss
+  type: media
+  trust: 0.8
+  lang: ru
+  poll_interval_min: 15
+  enabled: true
+
+- id: kommersant
+  name: Коммерсантъ
+  description: Деловая газета — отраслевые расследования, инсайды о компаниях и регуляторике.
+  homepage: https://www.kommersant.ru/finance
+  rss: https://www.kommersant.ru/RSS/news.xml
+  type: media
+  trust: 0.8
+  lang: ru
+  poll_interval_min: 30
+  enabled: true
+
+- id: vedomosti
+  name: Ведомости
+  description: Деловая газета — компании, финансы, недвижимость, технологии.
+  homepage: https://www.vedomosti.ru/business
+  rss: https://www.vedomosti.ru/rss/news
+  type: media
+  trust: 0.8
+  lang: ru
+  poll_interval_min: 30
+  enabled: true
+
+- id: cbr
+  name: Банк России
+  description: Первоисточник по ключевой ставке, денежно-кредитной политике, банковскому регулированию, валютному контролю.
+  homepage: https://www.cbr.ru/press/event/
+  rss: https://www.cbr.ru/rss/RssPress
+  type: regulator
+  trust: 1.0
+  lang: ru
+  poll_interval_min: 60
+  enabled: true
+
+- id: minfin
+  name: Минфин России
+  description: Бюджет, налоговая политика, госдолг, размещения ОФЗ.
+  homepage: https://minfin.gov.ru/ru/press-center/
+  rss: null
+  type: regulator
+  trust: 1.0
+  lang: ru
+  poll_interval_min: 60
+  enabled: true
+
+- id: economy
+  name: Минэкономразвития
+  description: Макропрогнозы, господдержка бизнеса, внешнеэкономическая политика.
+  homepage: https://www.economy.gov.ru/material/news/
+  rss: null
+  type: regulator
+  trust: 1.0
+  lang: ru
+  poll_interval_min: 60
+  enabled: true
+
+- id: rosstat
+  name: Росстат
+  description: Официальная статистика — инфляция, ВВП, промпроизводство, рынок труда.
+  homepage: https://rosstat.gov.ru/
+  rss: null
+  type: regulator
+  trust: 1.0
+  lang: ru
+  poll_interval_min: 120
+  enabled: true
+
+- id: edisclosure
+  name: Центр раскрытия корпоративной информации (e-disclosure.ru)
+  description: Существенные факты эмитентов — сделки, дивиденды, смена руководства, отчётность.
+  homepage: https://www.e-disclosure.ru/
+  rss: null
+  type: company_disclosure
+  trust: 0.95
+  lang: ru
+  poll_interval_min: 60
+  enabled: true
+
+- id: moex
+  name: Московская биржа
+  description: Новости биржи — размещения, листинг, торговые режимы, индексы.
+  homepage: https://www.moex.com/ru/news/
+  rss: https://www.moex.com/export/news.aspx?cat=100
+  type: regulator
+  trust: 0.95
+  lang: ru
+  poll_interval_min: 60
+  enabled: true
+
+- id: regulation
+  name: regulation.gov.ru
+  description: Проекты нормативных актов до принятия — ранний сигнал о регуляторных изменениях.
+  homepage: https://regulation.gov.ru/
+  rss: null
+  type: regulator
+  trust: 0.95
+  lang: ru
+  poll_interval_min: 120
+  enabled: true
+
+# Аналитика Центра макроэкономических исследований Альфа-Банка. Не опрашивается по сети:
+# загружается командой `ingest-alfa` из Markdown (alfa_analytics.dirs в pipeline.yaml).
+- id: alfa
+  name: Альфа-Банк, ЦМИ
+  description: Аналитические материалы Центра макроэкономических исследований Альфа-Банка — позиция банка.
+  homepage: https://alfabank.ru/
+  rss: null
+  type: alfa_analytics
+  trust: 1.0
+  lang: ru
+  poll_interval_min: 1440
+  enabled: true
