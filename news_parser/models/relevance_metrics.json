@@ -1,0 +1,42 @@
+{
+  "trained_at": "2026-10-21T23:05:58.537280+00:00",
+  "features": "tfidf",
+  "embedding_model": null,
+  "dataset_size": 300,
+  "class_counts": {
+    "business": 282,
+    "not_business": 18
+  },
+  "cv_folds": 5,
+  "target_recall": 0.95,
+  "drop_threshold": 0.7023,
+  "cv_at_threshold": {
+    "business": {
+      "precision": 0.9606,
+      "recall": 0.9504,
+      "f1": 0.9554,
+      "support": 282
+    },
+    "not_business": {
+      "precision": 0.3333,
+      "recall": 0.3889,
+      "f1": 0.359,
+      "support": 18
+    }
+  },
+  "cv_at_0_5": {
+    "business": {
+      "precision": 0.9527,
+      "recall": 1.0,
+      "f1": 0.9758,
+      "support": 282
+    },
+    "not_business": {
+      "precision": 1.0,
+      "recall": 0.2222,
+      "f1": 0.3636,
+      "support": 18
+    }
+  },
+  "dropped_share_cv": 0.07
+}
