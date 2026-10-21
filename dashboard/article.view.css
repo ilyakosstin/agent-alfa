@@ -1,0 +1,22 @@
+[bog_agentalfa_dashboard_article_kind="fact"] {
+	background: #4caf5040;
+}
+
+[bog_agentalfa_dashboard_article_kind="forecast"] {
+	background: #2196f340;
+}
+
+[bog_agentalfa_dashboard_article_kind="opinion"] {
+	background: #ff980040;
+}
+
+[bog_agentalfa_dashboard_article_overlap] {
+	text-decoration: underline wavy;
+}
+
+[bog_agentalfa_dashboard_article_legend_fact],
+[bog_agentalfa_dashboard_article_legend_forecast],
+[bog_agentalfa_dashboard_article_legend_opinion] {
+	padding: 0 0.5rem;
+	border-radius: var(--mol_gap_round);
+}

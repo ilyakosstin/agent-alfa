@@ -1,0 +1,11 @@
+$bog_agentalfa_dashboard_card $mol_view
+	title \
+	value \
+	note \
+	sub /
+		<= Value $mol_view
+			sub / <= value
+		<= Title $mol_view
+			sub / <= title
+		<= Note $mol_view
+			sub / <= note
