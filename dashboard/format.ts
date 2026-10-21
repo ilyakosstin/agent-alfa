@@ -6,6 +6,19 @@ namespace $ {
 		'failed_fetch', 'failed_extraction', 'failed_header', 'failed_body',
 	]
 
+	export function $bog_agentalfa_dashboard_status_tone( status: string ) {
+		if( status === 'body_done' ) return 'positive'
+		if( status.startsWith( 'failed_' ) ) return 'negative'
+		if( status.startsWith( 'duplicate_' ) ) return 'attention'
+		if( status === 'filtered_out' || status === 'too_old' ) return 'neutral'
+		return 'info'
+	}
+
+	export function $bog_agentalfa_dashboard_status_color( status: string ) {
+		const name = $bog_agentalfa_dashboard_statuses.includes( status ) ? status : 'unknown'
+		return `var(--bog_agentalfa_dashboard_status_${ name }, var(--mol_theme_shade))`
+	}
+
 	export function $bog_agentalfa_dashboard_format_int( value: number | null | undefined ) {
 		if( value === null || value === undefined || !Number.isFinite( value ) ) return '—'
 		const sign = value < 0 ? '−' : ''

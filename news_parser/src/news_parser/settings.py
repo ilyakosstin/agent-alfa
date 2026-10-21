@@ -134,6 +134,7 @@ class LlmCfg(BaseModel):
     daily_budget_rub: float = 200
     budget_timezone: str = "Europe/Moscow"
     prices_rub_per_1k: dict[str, Price] = {}
+    request_params: dict[str, dict] = {}       # доп. параметры запроса по ролям (extra_body)
 
 
 class LoggingCfg(BaseModel):

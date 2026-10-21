@@ -24,6 +24,7 @@ $bog_agentalfa_dashboard_llm $mol_page
 					graphs /
 						<= Cost_bars $mol_plot_bar
 							title \Стоимость, ₽
+							color \var(--bog_agentalfa_dashboard_accent)
 							series_y <= cost_y /number
 						<= Cost_ruler $mol_plot_ruler_vert
 							title \₽

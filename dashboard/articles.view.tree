@@ -82,7 +82,14 @@ $bog_agentalfa_dashboard_articles $mol_book2
 		sub /
 			<= Item_title* $mol_view
 				sub / <= item_title* \
-			<= Item_meta* $mol_view
-				sub / <= item_meta* \
+			<= Item_line* $mol_view
+				sub /
+					<= Item_status* $mol_view
+						attr *
+							^
+							bog_agentalfa_dashboard_tone <= item_tone* \neutral
+						sub / <= item_status* \
+					<= Item_meta* $mol_view
+						sub / <= item_meta* \
 			<= Item_tags* $mol_view
 				sub / <= item_tags* \

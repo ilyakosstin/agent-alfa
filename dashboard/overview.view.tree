@@ -52,6 +52,7 @@ $bog_agentalfa_dashboard_overview $mol_page
 					graphs /
 						<= Relevance_bars $mol_plot_bar
 							title \Статей
+							color \var(--bog_agentalfa_dashboard_accent)
 							series_y <= relevance_y /number
 						<= Relevance_ruler $mol_plot_ruler_vert
 							title \шт
@@ -59,6 +60,7 @@ $bog_agentalfa_dashboard_overview $mol_page
 							labels <= relevance_labels /string
 	Day_line* $mol_plot_line
 		title <= day_status* \
+		color <= day_color* \
 		series_y <= day_series* /number
 	Day_ruler $mol_plot_ruler_vert
 		title \шт

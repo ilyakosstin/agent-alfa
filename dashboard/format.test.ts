@@ -39,6 +39,19 @@ namespace $ {
 			$mol_assert_equal( $bog_agentalfa_dashboard_format_ago( null, now ), 'никогда' )
 		},
 
+		'status tone follows kit status colors'() {
+			$mol_assert_equal( $bog_agentalfa_dashboard_status_tone( 'body_done' ), 'positive' )
+			$mol_assert_equal( $bog_agentalfa_dashboard_status_tone( 'failed_header' ), 'negative' )
+			$mol_assert_equal( $bog_agentalfa_dashboard_status_tone( 'duplicate_url' ), 'attention' )
+			$mol_assert_equal( $bog_agentalfa_dashboard_status_tone( 'filtered_out' ), 'neutral' )
+			$mol_assert_equal( $bog_agentalfa_dashboard_status_tone( 'header_done' ), 'info' )
+		},
+
+		'status color is a css variable with fallback'() {
+			$mol_assert_equal( $bog_agentalfa_dashboard_status_color( 'body_done' ), 'var(--bog_agentalfa_dashboard_status_body_done, var(--mol_theme_shade))' )
+			$mol_assert_equal( $bog_agentalfa_dashboard_status_color( 'x;y' ), 'var(--bog_agentalfa_dashboard_status_unknown, var(--mol_theme_shade))' )
+		},
+
 		'day label'() {
 			$mol_assert_equal( $bog_agentalfa_dashboard_format_day( '2026-10-21' ), '21.10' )
 		},

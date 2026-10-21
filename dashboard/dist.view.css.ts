@@ -4,8 +4,8 @@ namespace $.$$ {
 		flex: { grow: 1, basis: '20rem' },
 		Row: {
 			alignItems: 'center',
-			gap: $mol_gap.space,
-			padding: { top: '0.125rem', bottom: '0.125rem' },
+			gap: '12px',
+			padding: { top: '6px', bottom: '6px' },
 		},
 		Row_label: {
 			flex: { basis: '45%', shrink: 0 },
@@ -19,6 +19,7 @@ namespace $.$$ {
 		Row_count: {
 			flex: { basis: '3rem', shrink: 0 },
 			justifyContent: 'flex-end',
+			font: { weight: 500 },
 		},
 	} )
 

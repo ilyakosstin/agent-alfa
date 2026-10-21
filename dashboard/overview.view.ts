@@ -62,6 +62,10 @@ namespace $.$$ {
 			return status
 		}
 
+		override day_color( status: string ) {
+			return $bog_agentalfa_dashboard_status_color( status )
+		}
+
 		override day_series( status: string ) {
 			return this.stats().by_day.map( day => day.by_status[ status ] ?? 0 )
 		}

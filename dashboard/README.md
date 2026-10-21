@@ -41,3 +41,9 @@ npm start
 ```sh
 curl -s -o /dev/null localhost:9080/bog/agent-alfa/dashboard/-/node.test.js && node bog/agent-alfa/dashboard/-/node.test.js
 ```
+
+## Дизайн
+
+Визуал повторяет UI-кит [core-components](https://github.com/core-ds/core-components) (`@alfalab/core-components-*`, лицензия MIT). Токены кита перенесены в `dashboard.view.css`: они переопределяют `--mol_theme_*` под палитру кита для светлой и тёмной схем, задают статусные и графические цвета, радиусы, тени и системный стек шрифтов. Стили кнопок, тегов, полей ввода, таблиц и плашек повторены по CSS кита в `*.view.css` и `*.view.css.ts`.
+
+Проприетарные шрифты (Styrene UI, Alfa Interface Sans), логотипы и товарные знаки не используются. Атрибуция и текст лицензии — в `THIRD_PARTY_NOTICES.md`.

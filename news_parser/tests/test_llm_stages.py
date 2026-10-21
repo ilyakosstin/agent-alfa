@@ -143,3 +143,15 @@ def test_body_batches_long_documents(settings):
     llm, api = _client(settings, [{"facts": [], "numbers": []}] * calls)
     extract_body(llm, load_prompt(PROMPTS, "body_extraction"), {"id": 1}, {}, chunks, cfg, "strong")
     assert len(api.requests) == calls
+
+
+def test_cost_taken_from_api_usage(settings):
+    from types import SimpleNamespace
+
+    from news_parser.llm.client import reported_cost
+
+    assert reported_cost(SimpleNamespace(cost=0.5, prompt_tokens=10, completion_tokens=1), settings.cfg.llm, "fast") == 0.5
+    from news_parser.settings import LlmCfg
+
+    cfg = LlmCfg.model_validate({"prices_rub_per_1k": {"fast": {"input": 1.0, "output": 2.0}}})
+    assert reported_cost(SimpleNamespace(prompt_tokens=1000, completion_tokens=1000), cfg, "fast") == 3.0

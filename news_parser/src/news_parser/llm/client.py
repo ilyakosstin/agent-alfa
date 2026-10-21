@@ -36,6 +36,21 @@ def parse_json(text: str) -> Any:
         raise
 
 
+def reported_cost(usage, cfg, role: str) -> float:
+    """Стоимость вызова в рублях: `usage.cost` от прокси API кейса (LiteLLM), иначе — по ценам из pipeline.yaml."""
+    if usage is None:
+        return 0.0
+    cost = getattr(usage, "cost", None)
+    if cost is None and getattr(usage, "model_extra", None):
+        cost = usage.model_extra.get("cost")
+    try:
+        if cost is not None:
+            return float(cost)
+    except (TypeError, ValueError):
+        pass
+    return cost_rub(cfg, role, usage.prompt_tokens or 0, usage.completion_tokens or 0)
+
+
 class LlmClient:
     def __init__(self, settings: Settings, conn=None, api: OpenAI | None = None):
         self.settings = settings
@@ -74,6 +89,7 @@ class LlmClient:
             resp = self.api.chat.completions.create(
                 model=model, messages=messages, temperature=self.cfg.temperature,
                 response_format={"type": "json_object"},
+                extra_body=self.cfg.request_params.get(role) or None,
             )
         except Exception as e:
             self._log_call(stage, article_id, role, model, prompt_name, 0, 0, 0.0,
@@ -82,7 +98,7 @@ class LlmClient:
         usage = resp.usage
         tin, tout = (usage.prompt_tokens or 0, usage.completion_tokens or 0) if usage else (0, 0)
         content = resp.choices[0].message.content or ""
-        self._log_call(stage, article_id, role, model, prompt_name, tin, tout, cost_rub(self.cfg, role, tin, tout),
+        self._log_call(stage, article_id, role, model, prompt_name, tin, tout, reported_cost(usage, self.cfg, role),
                        int((time.monotonic() - t0) * 1000), True, None)
         log.debug("llm response", stage=stage, article=article_id, content=content)
         return content

@@ -62,11 +62,11 @@ body:
   chunk_min_tokens: 300
   chunk_max_tokens: 500
   chunk_overlap_tokens: 50
-  max_chunks_per_call: 8         # длинные материалы (аналитика) идут в body несколькими вызовами
+  max_chunks_per_call: 4         # длинные материалы (аналитика) идут в body несколькими вызовами
   token_counter: chars_div_4     # chars_div_4 | tiktoken
 
 embeddings:
-  provider: api                  # api | local | none
+  provider: api                  # api | local | none (на API кейса /embeddings сейчас нет → эмбеддинги выключены)
   model: intfloat/multilingual-e5-small   # для provider: local; для api — LLM_EMBEDDING_MODEL
   dim: 384
   batch_size: 32
@@ -78,13 +78,17 @@ alfa_analytics:
 
 llm:
   temperature: 0
-  request_timeout_sec: 120
-  max_retries: 2
+  request_timeout_sec: 180
+  max_retries: 1
+  request_params:                # доп. параметры запроса по ролям
+    strong: {reasoning_effort: none}   # GLM — рассуждающая; для извлечения рассуждения не нужны, без них в ~10 раз быстрее
   daily_budget_rub: 200          # из общих 500 ₽ команды; остальное — ранжирование и интерпретация
   budget_timezone: Europe/Moscow
-  prices_rub_per_1k:             # заполнить по фактическим ценам
-    fast:   {input: 0.0, output: 0.0}
-    strong: {input: 0.0, output: 0.0}
+  # Стоимость берётся из usage.cost ответа API кейса (рубли, лимит ключа 500 ₽/сутки).
+  # Цены ниже — запасной вариант, если API перестанет её отдавать.
+  prices_rub_per_1k:
+    fast:   {input: 0.006, output: 0.006}
+    strong: {input: 0.04, output: 0.04}
 
 logging:
   level: INFO

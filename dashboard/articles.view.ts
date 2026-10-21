@@ -81,10 +81,17 @@ namespace $.$$ {
 			return [
 				item.source_name,
 				$bog_agentalfa_dashboard_format_datetime( item.published_at ),
-				item.status,
 				... item.business_relevance === null ? [] : [ `релевантность ${ $bog_agentalfa_dashboard_format_score( item.business_relevance ) }` ],
 				... item.filter_reason ? [ `причина: ${ item.filter_reason }` ] : [],
 			].join( ' · ' )
+		}
+
+		override item_status( id: number ) {
+			return this.item( id ).status
+		}
+
+		override item_tone( id: number ) {
+			return $bog_agentalfa_dashboard_status_tone( this.item( id ).status )
 		}
 
 		override item_tags( id: number ) {

@@ -1,15 +1,19 @@
 namespace $.$$ {
 
 	$mol_style_define( $bog_agentalfa_dashboard_llm, {
-		flex: { basis: '60rem' },
+		flex: { basis: '64rem' },
 		Body_content: {
 			flex: { direction: 'column' },
-			padding: $mol_gap.block,
-			gap: $mol_gap.block,
+			padding: { top: '8px', bottom: '24px', left: '24px', right: '24px' },
+			gap: '16px',
 		},
 		Cards: {
 			flex: { wrap: 'wrap' },
-			gap: $mol_gap.block,
+			gap: '16px',
+		},
+		Budget: {
+			width: 'auto',
+			flex: { basis: 'auto' },
 		},
 		Days_chart: {
 			height: '16rem',
