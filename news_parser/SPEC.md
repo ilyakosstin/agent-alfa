@@ -27,7 +27,7 @@
 | Извлечение текста | `trafilatura` (основной), `extruct` (JSON-LD, OpenGraph), `lxml` |
 | LLM | `openai` SDK (OpenAI-совместимый API) |
 | Валидация | `pydantic` v2 |
-| Эмбеддинги | см. §8.3 |
+| Эмбеддинги | см. §8.4 |
 | Классификатор | `scikit-learn` (LogisticRegression), `joblib` |
 | БД | PostgreSQL 16 + `pgvector`, драйвер `psycopg` 3 |
 | API для дашборда | `FastAPI` + `uvicorn` (только чтение) |
