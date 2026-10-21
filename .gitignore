@@ -1,0 +1,12 @@
+data
+analit
+
+# скрытые файлы и папки (.env, .venv, .jupyter, ...), кроме нужных в репозитории
+.*
+!.gitignore
+!.dockerignore
+!.env.example
+
+__pycache__/
+node_modules/
+news_parser/logs/
