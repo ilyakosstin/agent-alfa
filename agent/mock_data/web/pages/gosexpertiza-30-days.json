@@ -1,0 +1,55 @@
+{
+  "id": "gosexpertiza-30-days",
+  "kind": "web",
+  "event_id": null,
+  "title": "Госэкспертиза сократила срок рассмотрения проектной документации до 30 дней",
+  "url": "https://expertiza.example/gosexpertiza-30-days",
+  "source": "expertiza.example",
+  "source_type": "regulator",
+  "trust": 0.8,
+  "published_at": "2026-10-17T09:00:00+03:00",
+  "header": {
+    "summary": "Срок госэкспертизы проектов сокращён с 45 до 30 дней; требования к полноте документации растут.",
+    "event_type": "regulation",
+    "okved_sections": [
+      "M",
+      "F"
+    ],
+    "okved_codes": [
+      "71.12"
+    ],
+    "products_affected": [],
+    "macro_factors": [],
+    "regions": [
+      "RU"
+    ],
+    "trade_countries": [],
+    "company_size_relevance": [],
+    "ownership_relevance": [],
+    "direction": "opportunity",
+    "horizon": "months",
+    "business_relevance": 0.5
+  },
+  "paragraphs": [
+    "Госэкспертиза сократила срок рассмотрения проектной документации капитального строительства с 45 до 30 дней.",
+    "Проектным организациям станет проще планировать загрузку, но требования к полноте документации повышаются."
+  ],
+  "chunks": [
+    {
+      "idx": 0,
+      "text": "Госэкспертиза сократила срок рассмотрения проектной документации капитального строительства с 45 до 30 дней."
+    },
+    {
+      "idx": 1,
+      "text": "Проектным организациям станет проще планировать загрузку, но требования к полноте документации повышаются."
+    }
+  ],
+  "facts": [
+    {
+      "text": "с 45 до 30 дней",
+      "quote": "с 45 до 30 дней",
+      "chunk_idx": 0,
+      "kind": "fact"
+    }
+  ]
+}

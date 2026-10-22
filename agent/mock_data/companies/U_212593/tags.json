@@ -1,0 +1,24 @@
+{
+  "okved_sections": [
+    "I"
+  ],
+  "okved_codes": [
+    "56.10.1"
+  ],
+  "products": [
+    "LEA",
+    "RKO"
+  ],
+  "trade_countries": [],
+  "regions": [
+    "Москва"
+  ],
+  "size": "large",
+  "ownership": "foreign_capital",
+  "drivers": [
+    "consumer_demand",
+    "grain_food",
+    "labor",
+    "key_rate"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "suppliers_by_okved": {
+    "F": 0.6186,
+    "G": 0.2145,
+    "J": 0.1113,
+    "M": 0.0126,
+    "I": 0.0081,
+    "L": 0.0027,
+    "C": 0.0008
+  },
+  "buyers_by_okved": {
+    "F": 0.5659,
+    "I": 0.4341
+  },
+  "share_counterparties_with_fts": 0.125,
+  "top_counterparty_share": 0.5505,
+  "profile_coverage": 0.625,
+  "n_suppliers": 22,
+  "n_buyers": 3
+}

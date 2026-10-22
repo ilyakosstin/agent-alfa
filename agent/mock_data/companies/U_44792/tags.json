@@ -1,0 +1,22 @@
+{
+  "okved_sections": [
+    "J"
+  ],
+  "okved_codes": [
+    "62.01"
+  ],
+  "products": [
+    "RKO"
+  ],
+  "trade_countries": [],
+  "regions": [
+    "Москва"
+  ],
+  "size": "large",
+  "ownership": "private",
+  "drivers": [
+    "labor",
+    "budget",
+    "consumer_demand"
+  ]
+}

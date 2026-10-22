@@ -1,0 +1,58 @@
+# Оценка важности «компания × статья» (SPEC §7). Компоненты регистрируются в scoring.py через @component("имя");
+# набор, веса и параметры задаются только здесь.
+components:
+  direct_match:
+    axis_weights: {okved: 0.35, products: 0.25, trade_countries: 0.15, regions: 0.10, size: 0.10, ownership: 0.05}
+    okved_all: 0.3          # ALL — затрагивает всех, но слабо
+    region_ru: 0.5          # RU — частичное совпадение
+  indirect_match: {scale: 1.5}
+  sensitivity:
+    factor_to_index: {key_rate: rate, usd_rub: fx, cny_rub: fx}
+    exposure: {key_rate: [LOA, LEA], usd_rub: [FOREIGN_TRADE], cny_rub: [FOREIGN_TRADE]}
+    elasticity_cap: 1.0
+    no_exposure_factor: 0.4
+    insignificant_factor: 0.5
+    no_index_score: 0.3
+  text_similarity: {scale: 3.0}
+  news_strength:
+    event_type: {monetary_policy: 1.0, sanctions: 1.0, tax: 0.95, industry_trend: 0.7, company_report: 0.7, other: 0.5}
+    direction: {risk: 1.0, opportunity: 0.9, mixed: 0.95, neutral: 0.6}
+    horizon: {immediate: 1.0, months: 1.0, long_term: 0.8}
+  source_quality:
+    primary_types: [regulator, company_disclosure]
+    primary_bonus: 0.15
+    per_extra_source: 0.05
+    max_cluster_bonus: 0.15
+  freshness: {half_life_days: 5}
+  role_fit:
+    default: {}
+    cfo:  {event_type: {monetary_policy: 1.2, tax: 1.15, fx: 1.15}, macro_factors: {key_rate: 1.2, usd_rub: 1.1}}
+    treasurer: {event_type: {monetary_policy: 1.2, fx: 1.2, financial_markets: 1.15}, macro_factors: {key_rate: 1.2, usd_rub: 1.2, cny_rub: 1.2}}
+    ceo:  {event_type: {regulation: 1.1, industry_trend: 1.1, sanctions: 1.1}}
+    owner: {event_type: {sanctions: 1.1, m_and_a: 1.1, regulation: 1.1}}
+    accountant: {event_type: {tax: 1.25, regulation: 1.1}, macro_factors: {labor: 1.1}}
+    other: {}
+    max_multiplier: 1.3
+  penalties:
+    shown_penalty: 0.5      # событие уже показывали (history/shown.jsonl)
+    shown_days: 14
+    opinion_threshold: 0.6  # доля мнений/прогнозов среди фактов статьи
+    opinion_penalty: 0.15
+    outside_window_penalty: 0.3
+
+combine:
+  gate: {components: [direct_match, indirect_match, text_similarity], min_max: 0.15}  # хоть какая-то связь с компанией
+  weights: {direct_match: 0.30, indirect_match: 0.10, sensitivity: 0.15, text_similarity: 0.10,
+            news_strength: 0.15, source_quality: 0.10, freshness: 0.10}
+  multipliers: [role_fit]
+  subtract: [penalties]
+
+final:            # для Insight.importance
+  heuristic_weight: 0.6
+  llm: {relevance: 0.2, impact: 0.15, confidence: 0.05}
+
+# Профили: переопределяют combine.weights; выбираются явно или по имени роли пользователя
+profiles:
+  default: {}
+  cfo:      {weights: {sensitivity: 0.20, direct_match: 0.25}}
+  treasurer: {weights: {sensitivity: 0.25, direct_match: 0.20}}

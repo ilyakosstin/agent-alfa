@@ -1,0 +1,55 @@
+{
+  "id": "10",
+  "kind": "article",
+  "event_id": "ev_mortgage_old",
+  "title": "Минфин обсуждает ужесточение условий льготной ипотеки",
+  "url": "https://example.test/news/10",
+  "source": "РБК",
+  "source_type": "media",
+  "trust": 0.8,
+  "published_at": "2026-09-15T09:00:00+03:00",
+  "header": {
+    "summary": "Старая новость: обсуждается ужесточение льготной ипотеки.",
+    "event_type": "fiscal_policy",
+    "okved_sections": [
+      "F",
+      "L"
+    ],
+    "okved_codes": [],
+    "products_affected": [
+      "LOA"
+    ],
+    "macro_factors": [],
+    "regions": [
+      "RU"
+    ],
+    "trade_countries": [],
+    "company_size_relevance": [],
+    "ownership_relevance": [],
+    "direction": "neutral",
+    "horizon": "months",
+    "business_relevance": 0.6
+  },
+  "paragraphs": [
+    "Минфин рассматривает варианты ужесточения условий льготной ипотеки, включая повышение первоначального взноса.",
+    "Решение пока не принято."
+  ],
+  "chunks": [
+    {
+      "idx": 0,
+      "text": "Минфин рассматривает варианты ужесточения условий льготной ипотеки, включая повышение первоначального взноса."
+    },
+    {
+      "idx": 1,
+      "text": "Решение пока не принято."
+    }
+  ],
+  "facts": [
+    {
+      "text": "Минфин рассматривает варианты ужесточения условий льготной ипотеки",
+      "quote": "Минфин рассматривает варианты ужесточения условий льготной ипотеки",
+      "chunk_idx": 0,
+      "kind": "fact"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "4",
+  "kind": "article",
+  "event_id": "ev_cpi_sep",
+  "title": "Росстат: годовая инфляция в сентябре замедлилась до 7,9%",
+  "url": "https://example.test/news/4",
+  "source": "Росстат",
+  "source_type": "regulator",
+  "trust": 0.95,
+  "published_at": "2026-10-15T09:00:00+03:00",
+  "header": {
+    "summary": "Годовая инфляция в сентябре 7,9%; продовольствие и услуги дорожают быстрее среднего.",
+    "event_type": "macro_statistics",
+    "okved_sections": [
+      "ALL"
+    ],
+    "okved_codes": [],
+    "products_affected": [],
+    "macro_factors": [
+      "inflation",
+      "consumer_demand"
+    ],
+    "regions": [
+      "RU"
+    ],
+    "trade_countries": [],
+    "company_size_relevance": [],
+    "ownership_relevance": [],
+    "direction": "neutral",
+    "horizon": "months",
+    "business_relevance": 0.7
+  },
+  "paragraphs": [
+    "По данным Росстата, потребительские цены в сентябре 2026 года выросли на 0,4% за месяц, годовая инфляция снизилась до 7,9%.",
+    "Продовольственные товары подорожали за месяц на 0,5%, услуги — на 0,6%."
+  ],
+  "chunks": [
+    {
+      "idx": 0,
+      "text": "По данным Росстата, потребительские цены в сентябре 2026 года выросли на 0,4% за месяц, годовая инфляция снизилась до 7,9%."
+    },
+    {
+      "idx": 1,
+      "text": "Продовольственные товары подорожали за месяц на 0,5%, услуги — на 0,6%."
+    }
+  ],
+  "facts": [
+    {
+      "text": "годовая инфляция снизилась до 7,9%",
+      "quote": "годовая инфляция снизилась до 7,9%",
+      "chunk_idx": 0,
+      "kind": "fact"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+services:
+  agent:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./runs:/app/runs
+    stdin_open: true
+    tty: true
+    # примеры:
+    #   docker compose run --rm agent python -m agent.run --company U_1941 --role cfo --chat
+    #   docker compose run --rm agent pytest -q
+    #   docker compose run --rm agent python -m agent.eval --stub
