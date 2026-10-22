@@ -111,8 +111,8 @@ def queue(conn: psycopg.Connection, statuses: list[str], limit: int, max_attempt
     return conn.execute(
         "SELECT a.*, s.type AS source_type, s.name AS source_name FROM articles a JOIN sources s ON s.id = a.source_id "
         "WHERE a.status = ANY(%s) AND (a.status NOT LIKE 'failed_%%' OR a.attempts < %s) "
-        "AND (%s::real IS NULL OR coalesce(a.business_relevance, 0) >= %s::real) "
-        "ORDER BY a.published_at DESC NULLS LAST, a.id DESC LIMIT %s",
+        "AND (%s::real IS NULL OR coalesce(a.business_relevance, 0) >= %s::real OR a.priority > 0) "
+        "ORDER BY a.priority DESC, a.published_at DESC NULLS LAST, a.id DESC LIMIT %s",
         (statuses, max_attempts, min_relevance, min_relevance, limit),
     ).fetchall()
 

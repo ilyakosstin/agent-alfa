@@ -1,7 +1,9 @@
 """Fetcher: robots.txt, rate limit на домен, ретраи, conditional GET, лимит размера, кодировка (SPEC §4.5)."""
 from __future__ import annotations
 
+import ipaddress
 import re
+import socket
 import time
 from dataclasses import dataclass, field
 from email.utils import parsedate_to_datetime
@@ -36,6 +38,26 @@ class FetchError(Exception):
 
 class RobotsDisallowed(FetchError):
     pass
+
+
+class BlockedAddress(FetchError):
+    pass
+
+
+def ensure_public(url: str) -> None:
+    """Запрещает запросы на localhost, частные, link-local и служебные адреса (SSRF через /api/v1/parse)."""
+    parts = urlsplit(url)
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        raise BlockedAddress(f"unsupported url {url}")
+    try:
+        infos = socket.getaddrinfo(parts.hostname, parts.port or (443 if parts.scheme == "https" else 80),
+                                   proto=socket.IPPROTO_TCP)
+    except socket.gaierror as e:
+        raise FetchError(f"dns: {e}") from e
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0])
+        if not ip.is_global or ip.is_multicast:
+            raise BlockedAddress(f"blocked non-public address {ip} for {parts.hostname}")
 
 
 class _Retryable(Exception):
@@ -80,6 +102,7 @@ class Fetcher:
             headers={"User-Agent": cfg.user_agent, "Accept-Language": "ru,en;q=0.8"},
             timeout=httpx.Timeout(cfg.read_timeout_sec, connect=cfg.connect_timeout_sec),
             follow_redirects=True,
+            event_hooks={"request": [lambda req: ensure_public(str(req.url))]} if cfg.block_private_networks else {},
         )
         self._last_request: dict[str, float] = {}
         self._robots: dict[str, tuple[float, Robots | None]] = {}

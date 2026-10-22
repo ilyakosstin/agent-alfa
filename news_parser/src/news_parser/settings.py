@@ -42,6 +42,7 @@ class PipelineCfg(BaseModel):
     batch_size: int = 20
     max_article_age_days: int = 3
     max_attempts: int = 3
+    request_poll_sec: float = 2
     stages: list[str] = ["fetch", "extract", "filter", "header", "body"]
 
 
@@ -63,6 +64,7 @@ class HttpCfg(BaseModel):
     min_interval_per_domain_sec: float = 2
     domain_intervals_sec: dict[str, float] = {}
     host_cooldown_min: float = 15
+    block_private_networks: bool = True
     robots_cache_ttl_min: int = 360
     max_response_mb: float = 10
 

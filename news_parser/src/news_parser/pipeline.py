@@ -26,6 +26,10 @@ from .urls import absolute, canonicalize, same_site
 
 log = get_logger(__name__)
 
+# Статусы заявки API, которые ещё можно продвинуть дальше
+REQUEST_ACTIVE = ["discovered", "fetched", "extracted", "prefiltered", "header_done",
+                  "failed_fetch", "failed_extraction", "failed_header", "failed_body"]
+
 # Источники, которые не проходят фильтр «не про бизнес» (SPEC §7.3)
 ALWAYS_BUSINESS = {"regulator", "company_disclosure", "alfa_analytics"}
 
@@ -38,7 +42,7 @@ class FallbackResult(BaseModel):
 def filter_decision(art: dict, rubrics: Rubrics, classifier: RelevanceClassifier | None, embedder,
                     lead_chars: int) -> tuple[str, str | None, float | None]:
     """Правило фильтра (SPEC §7.3) → ("pass" | "drop", причина, p(business))."""
-    if art["source_type"] in ALWAYS_BUSINESS:
+    if art["source_type"] in ALWAYS_BUSINESS or (art.get("priority") or 0) > 0:   # заявки через API не фильтруем
         return "pass", None, None
     kind, rubric = rubrics.check(rubric_candidates(art))
     if kind == "stop":
@@ -73,7 +77,8 @@ class Pipeline:
     # --- discovery -----------------------------------------------------------
 
     def due_sources(self, force: bool = False) -> list[dict]:
-        rows = self.conn.execute("SELECT * FROM sources WHERE enabled AND type <> 'alfa_analytics' ORDER BY id").fetchall()
+        rows = self.conn.execute("SELECT * FROM sources WHERE enabled AND type NOT IN ('alfa_analytics', 'external') "
+                                 "ORDER BY id").fetchall()
         now = datetime.now(timezone.utc)
         return [r for r in rows if force or r["last_polled_at"] is None
                 or now - r["last_polled_at"] >= timedelta(minutes=r["poll_interval_min"])]
@@ -196,7 +201,7 @@ class Pipeline:
                                 (h, art["id"])).fetchone()
         if dup:
             fields.update(status="duplicate_exact", duplicate_of=dup["id"])
-        elif pub_src != "unknown" and published < cutoff:
+        elif pub_src != "unknown" and published < cutoff and not art.get("priority"):
             fields["status"] = "too_old"
         else:
             fields["status"] = "extracted"
@@ -342,6 +347,34 @@ class Pipeline:
 
     # --- циклы ---------------------------------------------------------------
 
+    def pending_requests(self) -> list[int]:
+        rows = self.conn.execute(
+            "SELECT id FROM articles WHERE priority > 0 AND status = ANY(%s) "
+            "AND (status NOT LIKE 'failed_%%' OR attempts < %s) ORDER BY requested_at",
+            (REQUEST_ACTIVE, self.cfg.pipeline.max_attempts)).fetchall()
+        return [r["id"] for r in rows]
+
+    def process_requests(self) -> int:
+        """Заявки POST /api/v1/parse: каждая проходит все стадии сразу, вне очереди."""
+        done = 0
+        for article_id in self.pending_requests():
+            t0 = time.monotonic()
+            try:
+                status = self.process_article(article_id)
+            except BudgetExhausted:
+                log.warning("llm budget exhausted", stage="request", article=article_id)
+                break
+            except Exception as e:
+                log.exception("request crashed", stage="request", article=article_id)
+                art = self._load(article_id)
+                stage = {"discovered": "fetch", "fetched": "extraction"}.get(art["status"], "header")
+                self._fail(art, f"failed_{stage}", f"{type(e).__name__}: {e}", "request")
+                status = "failed"
+            done += 1
+            log.info("request processed", stage="request", article=article_id, status=status,
+                     dur_ms=int((time.monotonic() - t0) * 1000))
+        return done
+
     def ingest_alfa(self) -> dict[str, int]:
         return alfa.ingest(self.conn, self.s)
 
@@ -371,7 +404,15 @@ class Pipeline:
         self.ingest_alfa()
         while True:
             try:
+                self.process_requests()
                 self.tick()
             except Exception:
                 log.exception("tick crashed", stage="loop")
-            time.sleep(self.cfg.pipeline.tick_sec)
+            # Между проходами опрашиваем заявки API часто, чтобы разбор URL не ждал tick_sec
+            deadline = time.monotonic() + self.cfg.pipeline.tick_sec
+            while time.monotonic() < deadline:
+                time.sleep(self.cfg.pipeline.request_poll_sec)
+                try:
+                    self.process_requests()
+                except Exception:
+                    log.exception("requests crashed", stage="request")
