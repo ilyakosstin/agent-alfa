@@ -1,0 +1,31 @@
+{
+  "okved_sections": [
+    "G"
+  ],
+  "okved_codes": [
+    "46.49"
+  ],
+  "products": [
+    "LOA",
+    "LEA",
+    "RKO",
+    "ZPP",
+    "FOREIGN_TRADE"
+  ],
+  "trade_countries": [
+    "КИТАЙ",
+    "ЕГИПЕТ",
+    "ТУРЦИЯ"
+  ],
+  "regions": [
+    "Москва"
+  ],
+  "size": "large",
+  "ownership": "private",
+  "drivers": [
+    "usd_rub",
+    "cny_rub",
+    "key_rate",
+    "consumer_demand"
+  ]
+}

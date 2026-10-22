@@ -1,0 +1,29 @@
+{
+  "okved_sections": [
+    "F"
+  ],
+  "okved_codes": [
+    "41.20.9"
+  ],
+  "products": [
+    "LEA",
+    "RKO",
+    "ZPP",
+    "FOREIGN_TRADE"
+  ],
+  "trade_countries": [
+    "ПОЛЬША",
+    "ИСПАНИЯ"
+  ],
+  "regions": [
+    "Москва"
+  ],
+  "size": "large",
+  "ownership": "private",
+  "drivers": [
+    "key_rate",
+    "credit_market",
+    "metals",
+    "labor"
+  ]
+}

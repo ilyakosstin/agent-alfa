@@ -1,0 +1,41 @@
+{
+  "id": "20",
+  "kind": "article",
+  "event_id": "ev_noise3",
+  "title": "Турпоток на майские праздники вырос на 7%",
+  "url": "https://example.test/news/20",
+  "source": "Турпоток",
+  "source_type": "media",
+  "trust": 0.5,
+  "published_at": "2026-10-16T09:00:00+03:00",
+  "header": {
+    "summary": "Туристический сезон.",
+    "event_type": "industry_trend",
+    "okved_sections": [
+      "R",
+      "N"
+    ],
+    "okved_codes": [],
+    "products_affected": [],
+    "macro_factors": [],
+    "regions": [
+      "RU"
+    ],
+    "trade_countries": [],
+    "company_size_relevance": [],
+    "ownership_relevance": [],
+    "direction": "neutral",
+    "horizon": "months",
+    "business_relevance": 0.2
+  },
+  "paragraphs": [
+    "Туристический поток на майские праздники вырос на 7% по сравнению с прошлым годом."
+  ],
+  "chunks": [
+    {
+      "idx": 0,
+      "text": "Туристический поток на майские праздники вырос на 7% по сравнению с прошлым годом."
+    }
+  ],
+  "facts": []
+}

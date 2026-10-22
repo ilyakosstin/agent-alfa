@@ -1,0 +1,49 @@
+{
+  "id": "china-freight-tariffs-old",
+  "kind": "web",
+  "event_id": null,
+  "title": "Тарифы на перевозки Китай — Россия в 2026 году: обзор",
+  "url": "https://logist-news.ru/china-freight-tariffs-old",
+  "source": "logist-news.ru",
+  "source_type": "media",
+  "trust": 0.6,
+  "published_at": "2026-08-21T09:00:00+03:00",
+  "header": {
+    "summary": "Старый обзор тарифов на перевозки из Китая.",
+    "event_type": "logistics_infrastructure",
+    "okved_sections": [
+      "H"
+    ],
+    "okved_codes": [],
+    "products_affected": [],
+    "macro_factors": [],
+    "regions": [
+      "RU"
+    ],
+    "trade_countries": [
+      "КИТАЙ"
+    ],
+    "company_size_relevance": [],
+    "ownership_relevance": [],
+    "direction": "neutral",
+    "horizon": "months",
+    "business_relevance": 0.4
+  },
+  "paragraphs": [
+    "В августе ставки на перевозки из Китая в Россию были на 20% ниже, чем в октябре."
+  ],
+  "chunks": [
+    {
+      "idx": 0,
+      "text": "В августе ставки на перевозки из Китая в Россию были на 20% ниже, чем в октябре."
+    }
+  ],
+  "facts": [
+    {
+      "text": "ставки на перевозки из Китая в Россию были на 20% ниже",
+      "quote": "ставки на перевозки из Китая в Россию были на 20% ниже",
+      "chunk_idx": 0,
+      "kind": "fact"
+    }
+  ]
+}

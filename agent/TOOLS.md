@@ -38,7 +38,7 @@
 - **Аргументы:** `ref` (`article:<id>` или `web:<slug>`), `part: "header"|"facts"|"chunks"|"full" = "header"`, `chunk_ids: list[int]|None`.
 - **Ответ:**
   - `header` — header из `news_parser` плюс `source`, `trust`, `published_at`, `url`, `event_id`;
-  - `facts` — `facts[]` и `numbers[]` с `kind`, `quote`, `chunk_idx`;
+  - `facts` — `facts[]` с `kind`, `quote`, `chunk_idx`;
   - `chunks` — запрошенные чанки (или все, если `chunk_ids` не задан);
   - `full` — всё сразу.
 - **Ошибки:** `not_found`; `not_fetched` — для `web:`, если страницу ещё не загружали через `fetch_article`.
@@ -139,12 +139,6 @@
 Есть ли цитата дословно в источнике. Тот же метод, что в валидаторе ответа.
 - **Аргументы:** `ref` (статья, чанк, страница, абзац Альфы или факт компании), `quote`.
 - **Ответ:** `{found: bool, normalized_match: bool, span: [start, end]|None, closest: str|None}`. Сравнение после нормализации пробелов, кавычек и регистра (как `textnorm` в `news_parser`).
-
-### `compare_numbers`
-Найти расхождения одного показателя в разных источниках.
-- **Аргументы:** `metric` (свободный текст: «ключевая ставка», «инфляция»), `refs: list[str]|None` (по умолчанию — все статьи и документы Альфы, полученные в этом прогоне).
-- **Ответ:** `{metric, values: [{ref, value, unit, date, period, quote}], conflict: bool, spread}`.
-- **Логика:** нечёткое совпадение `metric` по `numbers[]` статей и по числам в абзацах Альфы, без LLM.
 
 ### `score_news`
 Объяснить оценку важности конкретных статей для компании, в том числе найденных в вебе.

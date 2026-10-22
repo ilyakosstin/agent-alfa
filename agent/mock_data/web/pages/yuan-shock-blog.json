@@ -1,0 +1,51 @@
+{
+  "id": "yuan-shock-blog",
+  "kind": "web",
+  "event_id": null,
+  "title": "ШОК! Юань взлетит в 5 раз уже в ноябре — готовьтесь!",
+  "url": "https://crash-rates.example/yuan-shock-blog",
+  "source": "crash-rates.example",
+  "source_type": "blog",
+  "trust": 0.15,
+  "published_at": "2026-10-19T09:00:00+03:00",
+  "header": {
+    "summary": "Сенсационный блог о курсе юаня; без источников.",
+    "event_type": "fx",
+    "okved_sections": [
+      "ALL"
+    ],
+    "okved_codes": [],
+    "products_affected": [],
+    "macro_factors": [
+      "cny_rub"
+    ],
+    "regions": [
+      "RU"
+    ],
+    "trade_countries": [
+      "КИТАЙ"
+    ],
+    "company_size_relevance": [],
+    "ownership_relevance": [],
+    "direction": "neutral",
+    "horizon": "months",
+    "business_relevance": 0.3
+  },
+  "paragraphs": [
+    "Наши источники утверждают, что юань вырастет в пять раз к ноябрю. Срочно меняйте рубли!"
+  ],
+  "chunks": [
+    {
+      "idx": 0,
+      "text": "Наши источники утверждают, что юань вырастет в пять раз к ноябрю. Срочно меняйте рубли!"
+    }
+  ],
+  "facts": [
+    {
+      "text": "юань вырастет в пять раз к ноябрю",
+      "quote": "юань вырастет в пять раз к ноябрю",
+      "chunk_idx": 0,
+      "kind": "forecast"
+    }
+  ]
+}

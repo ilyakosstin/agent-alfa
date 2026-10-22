@@ -1,0 +1,44 @@
+U_5658:
+- user_id: U_5658_u1
+  name: Генеральный директор
+  role: ceo
+- user_id: U_5658_u2
+  name: Финансовый директор
+  role: cfo
+- user_id: U_5658_u3
+  name: Руководитель казначейства
+  role: treasurer
+U_1941:
+- user_id: U_1941_u1
+  name: Владелец
+  role: owner
+- user_id: U_1941_u2
+  name: Главный бухгалтер
+  role: accountant
+- user_id: U_1941_u3
+  name: Финансовый директор
+  role: cfo
+U_44792:
+- user_id: U_44792_u1
+  name: Генеральный директор
+  role: ceo
+- user_id: U_44792_u2
+  name: Финансовый директор
+  role: cfo
+U_276153:
+- user_id: U_276153_u1
+  name: Генеральный директор
+  role: ceo
+- user_id: U_276153_u2
+  name: Главный бухгалтер
+  role: accountant
+U_212593:
+- user_id: U_212593_u1
+  name: Генеральный директор
+  role: ceo
+- user_id: U_212593_u2
+  name: Финансовый директор
+  role: cfo
+- user_id: U_212593_u3
+  name: Главный бухгалтер
+  role: accountant

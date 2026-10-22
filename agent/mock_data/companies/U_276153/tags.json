@@ -1,0 +1,20 @@
+{
+  "okved_sections": [
+    "M"
+  ],
+  "okved_codes": [
+    "71.12.2"
+  ],
+  "products": [],
+  "trade_countries": [],
+  "regions": [
+    "Москва"
+  ],
+  "size": "large",
+  "ownership": "private",
+  "drivers": [
+    "budget",
+    "credit_market",
+    "key_rate"
+  ]
+}

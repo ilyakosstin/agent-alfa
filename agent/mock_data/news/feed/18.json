@@ -1,0 +1,40 @@
+{
+  "id": "18",
+  "kind": "article",
+  "event_id": "ev_noise1",
+  "title": "Футбольный клуб «Урал-Столица» сменил главного тренера",
+  "url": "https://example.test/news/18",
+  "source": "Спорт-Экспресс",
+  "source_type": "media",
+  "trust": 0.5,
+  "published_at": "2026-10-19T09:00:00+03:00",
+  "header": {
+    "summary": "Спортивная новость без отношения к бизнесу.",
+    "event_type": "other",
+    "okved_sections": [
+      "R"
+    ],
+    "okved_codes": [],
+    "products_affected": [],
+    "macro_factors": [],
+    "regions": [
+      "RU"
+    ],
+    "trade_countries": [],
+    "company_size_relevance": [],
+    "ownership_relevance": [],
+    "direction": "neutral",
+    "horizon": "months",
+    "business_relevance": 0.1
+  },
+  "paragraphs": [
+    "Футбольный клуб «Урал-Столица» объявил о смене главного тренера после серии из пяти поражений."
+  ],
+  "chunks": [
+    {
+      "idx": 0,
+      "text": "Футбольный клуб «Урал-Столица» объявил о смене главного тренера после серии из пяти поражений."
+    }
+  ],
+  "facts": []
+}

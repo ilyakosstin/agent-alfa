@@ -1,0 +1,156 @@
+[
+  {
+    "id": "U_5658:f01",
+    "statement": "Основной вид деятельности: Прочие виды строительства жилых и нежилых зданий (ОКВЭД 41.20.9, секция F).",
+    "kind": "observed",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "MAINOKVED_CODE",
+      "MAINOKVED_NAME"
+    ],
+    "reasoning": null,
+    "confidence": 0.95
+  },
+  {
+    "id": "U_5658:f02",
+    "statement": "Годовая выручка около 38.9 млрд ₽ — крупный бизнес.",
+    "kind": "derived",
+    "value": 38.9,
+    "unit": "млрд ₽",
+    "basis": [
+      "REVENUE_COMPANY"
+    ],
+    "reasoning": null,
+    "confidence": 0.9
+  },
+  {
+    "id": "U_5658:f03",
+    "statement": "Форма собственности: ЧАСТНАЯ СОБСТВЕННОСТЬ; тип клиента банка: CLIENT.",
+    "kind": "observed",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "OKFS_NAME",
+      "CL_TYPE"
+    ],
+    "reasoning": null,
+    "confidence": 0.95
+  },
+  {
+    "id": "U_5658:f04",
+    "statement": "Продукты банка у компании: лизинг, РКО, зарплатный проект.",
+    "kind": "observed",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "CL_PRODUCT_LEA_MARK",
+      "CL_PRODUCT_RKO_MARK",
+      "CL_PRODUCT_ZPP_MARK"
+    ],
+    "reasoning": null,
+    "confidence": 0.95
+  },
+  {
+    "id": "U_5658:f05",
+    "statement": "Ведёт внешнеэкономическую деятельность; страны по данным ФТС: ПОЛЬША, ИСПАНИЯ.",
+    "kind": "observed",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "FTS_FLAG",
+      "FTS_COUNTRY_NAME"
+    ],
+    "reasoning": null,
+    "confidence": 0.9
+  },
+  {
+    "id": "U_5658:f06",
+    "statement": "Регион регистрации: Москва (г. Москва).",
+    "kind": "observed",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "REGION",
+      "CITY"
+    ],
+    "reasoning": null,
+    "confidence": 0.95
+  },
+  {
+    "id": "U_5658:f07",
+    "statement": "Стадия бизнеса «Оптимизация», возраст компании 16-25 лет; принадлежит группе group_134748_sb.",
+    "kind": "observed",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "ECO_MARK_LABEL",
+      "COMPANY_AGE_YEARS_GRADATION",
+      "GROUP_ID"
+    ],
+    "reasoning": null,
+    "confidence": 0.9
+  },
+  {
+    "id": "U_5658:f08",
+    "statement": "Основные поставщики по доле платежей: секция F — 24%, секция L — 13%.",
+    "kind": "derived",
+    "value": 0.2386,
+    "unit": "доля",
+    "basis": [
+      "df_Uid_payment_hack"
+    ],
+    "reasoning": null,
+    "confidence": 0.8
+  },
+  {
+    "id": "U_5658:f09",
+    "statement": "Основные покупатели по доле поступлений: секция L — 65%, секция M — 12%.",
+    "kind": "derived",
+    "value": 0.6532,
+    "unit": "доля",
+    "basis": [
+      "df_Uid_payment_hack"
+    ],
+    "reasoning": null,
+    "confidence": 0.8
+  },
+  {
+    "id": "U_5658:f10",
+    "statement": "Крупнейший контрагент даёт 18% оборота; доля контрагентов с ВЭД — 26% (покрытие профилями 55%).",
+    "kind": "derived",
+    "value": 0.1781,
+    "unit": "доля",
+    "basis": [
+      "df_Uid_payment_hack"
+    ],
+    "reasoning": null,
+    "confidence": 0.7
+  },
+  {
+    "id": "U_5658:f11",
+    "statement": "Вероятно, чувствительна к ключевой ставке: есть кредитные/лизинговые обязательства.",
+    "kind": "estimate",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "CL_PRODUCT_LOA_MARK",
+      "CL_PRODUCT_LEA_MARK"
+    ],
+    "reasoning": "Наличие кредита или лизинга означает обслуживание долга по плавающей или пересматриваемой ставке; размер долга в данных отсутствует.",
+    "confidence": 0.6
+  },
+  {
+    "id": "U_5658:f12",
+    "statement": "Вероятно, подвержена валютному риску: закупки у зарубежных поставщиков.",
+    "kind": "estimate",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "FTS_FLAG",
+      "FTS_COUNTRY_NAME"
+    ],
+    "reasoning": "Компания значится в базе ФТС; валюта расчётов и доля импорта в себестоимости в данных отсутствуют.",
+    "confidence": 0.6
+  }
+]

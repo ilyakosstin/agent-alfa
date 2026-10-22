@@ -1,0 +1,40 @@
+{
+  "id": "21",
+  "kind": "article",
+  "event_id": "ev_noise4",
+  "title": "Метро Москвы изменит расписание в праздничные дни",
+  "url": "https://example.test/news/21",
+  "source": "Городские новости",
+  "source_type": "media",
+  "trust": 0.5,
+  "published_at": "2026-10-19T21:00:00+03:00",
+  "header": {
+    "summary": "Расписание метро.",
+    "event_type": "other",
+    "okved_sections": [
+      "H"
+    ],
+    "okved_codes": [],
+    "products_affected": [],
+    "macro_factors": [],
+    "regions": [
+      "Москва"
+    ],
+    "trade_countries": [],
+    "company_size_relevance": [],
+    "ownership_relevance": [],
+    "direction": "neutral",
+    "horizon": "months",
+    "business_relevance": 0.1
+  },
+  "paragraphs": [
+    "Московский метрополитен изменит график движения поездов в праздничные дни."
+  ],
+  "chunks": [
+    {
+      "idx": 0,
+      "text": "Московский метрополитен изменит график движения поездов в праздничные дни."
+    }
+  ],
+  "facts": []
+}

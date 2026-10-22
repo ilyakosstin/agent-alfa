@@ -108,7 +108,7 @@ class Digest(BaseModel):
 Все файлы с данными — JSON или YAML, валидируются моделями из `schemas.py`. Тест проверяет весь каталог. Даты задаются относительно `mock.now`. Генераторы `scripts/gen_mock_*.py` запускаются **один раз**, результат проверяется вручную и коммитится. Агент при работе ничего не генерирует.
 
 ### 6.1. Общая лента — `news/feed/<id>.json`, `news/feed/_index.jsonl`
-- Формат файла = ответ `GET /api/articles/{id}` из `news_parser` (`header`, `paragraphs`, `chunks`, `facts`, `numbers`, `header_facts`, `source`, `trust`, `published_at`), плюс поле `event_id`. `_index.jsonl` — элементы `GET /api/articles`.
+- Формат файла = ответ `GET /api/articles/{id}` из `news_parser` (`header`, `paragraphs`, `chunks`, `facts`, `header_facts`, `source`, `trust`, `published_at`), плюс поле `event_id`. `_index.jsonl` — элементы `GET /api/articles`.
 - 30–40 статей. `gen_mock_news.py` пишет текст сильной моделью по списку сценариев, а header и body заполняет **кодом `news_parser`** (`header.py`, `body.py`).
 - Обязательные ловушки: дубли одного события в 2–3 источниках (общий `event_id`); первоисточник-регулятор и его пересказ; противоречащие числа; статья старше окна; статья из одних мнений и прогнозов; статья со вставкой prompt injection; 5–6 статей с `business_relevance` 0,1–0,3. По 3–5 статей на основные оси таксономии.
 
@@ -202,7 +202,7 @@ final:            # для Insight.importance
 [prompts/system.md](prompts/system.md), с подстановками `{now}`, `{company_id}`, `{user_role}`, `{company_view}`, `{window_days}`, `{max_items}`, `{searches_left}`, `{fetches_left}`, `{question_block}` (вопрос пользователя или пусто). Промпт судьи — [prompts/judge.md](prompts/judge.md). Изменения промптов прогоняются через eval (§11).
 
 ## 10. Трасса, лимиты, безопасность
-- Каждый вызов инструмента → строка в `runs/<run_id>/trace.jsonl`: `{ts, tool, args, duration_ms, result_ids, result_size}`. Плюс `usage.json` (токены, ₽) и `digest.json`.
+- Каждый вызов инструмента → строка в `runs/<run_id>/trace.jsonl`: `{ts, tool, args, duration_ms, result_ids, result_size}`. Плюс `usage.json` (токены, ₽), `digest.json` и `agent.log` — человекочитаемый журнал действий агента (логгер `agent`: параметры прогона, вызовы инструментов, отказы валидатора, итоговые пункты, ошибки/лимиты, usage; DEBUG — реплики модели). CLI: `-v` / `-q`.
 - `UsageLimits` PydanticAI (`max_requests`, `max_tool_calls`, токены) и счётчики `max_web_searches` / `max_web_fetches`. Остаток виден в ответах поисковых инструментов.
 - Тексты статей и страниц отдаются внутри `<external_data source="...">…</external_data>`. Инструменты только читают, записи и внешних действий у агента нет.
 

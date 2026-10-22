@@ -1,0 +1,6 @@
+- {id: s1_build_ceo, company_id: U_5658, role: ceo}
+- {id: s2_import_cfo, company_id: U_1941, role: cfo}
+- {id: s3_it_ceo, company_id: U_44792, role: ceo}
+- {id: s4_horeca_cfo, company_id: U_212593, role: cfo}
+- {id: s5_design_prospect, company_id: U_276153, role: ceo, question: "Какие события влияют на наш портфель заказов?"}
+- {id: s6_leasing_treasurer, company_id: U_5658, role: treasurer, question: "Как решение ЦБ по ставке повлияет на наши лизинговые платежи?"}

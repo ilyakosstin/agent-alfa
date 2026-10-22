@@ -1,0 +1,115 @@
+[
+  {
+    "id": "U_44792:f01",
+    "statement": "Основной вид деятельности: Разработка компьютерного программного обеспечения (ОКВЭД 62.01, секция J).",
+    "kind": "observed",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "MAINOKVED_CODE",
+      "MAINOKVED_NAME"
+    ],
+    "reasoning": null,
+    "confidence": 0.95
+  },
+  {
+    "id": "U_44792:f02",
+    "statement": "Годовая выручка около 15.8 млрд ₽ — крупный бизнес.",
+    "kind": "derived",
+    "value": 15.8,
+    "unit": "млрд ₽",
+    "basis": [
+      "REVENUE_COMPANY"
+    ],
+    "reasoning": null,
+    "confidence": 0.9
+  },
+  {
+    "id": "U_44792:f03",
+    "statement": "Форма собственности: ЧАСТНАЯ СОБСТВЕННОСТЬ; тип клиента банка: CLIENT.",
+    "kind": "observed",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "OKFS_NAME",
+      "CL_TYPE"
+    ],
+    "reasoning": null,
+    "confidence": 0.95
+  },
+  {
+    "id": "U_44792:f04",
+    "statement": "Продукты банка у компании: РКО.",
+    "kind": "observed",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "CL_PRODUCT_RKO_MARK"
+    ],
+    "reasoning": null,
+    "confidence": 0.95
+  },
+  {
+    "id": "U_44792:f05",
+    "statement": "Регион регистрации: Москва (г. Москва).",
+    "kind": "observed",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "REGION",
+      "CITY"
+    ],
+    "reasoning": null,
+    "confidence": 0.95
+  },
+  {
+    "id": "U_44792:f06",
+    "statement": "Стадия бизнеса «Оптимизация», возраст компании 8-15 лет; принадлежит группе group_132886_sb.",
+    "kind": "observed",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "ECO_MARK_LABEL",
+      "COMPANY_AGE_YEARS_GRADATION",
+      "GROUP_ID"
+    ],
+    "reasoning": null,
+    "confidence": 0.9
+  },
+  {
+    "id": "U_44792:f07",
+    "statement": "Основные поставщики по доле платежей: секция G — 6%, секция H — 0%.",
+    "kind": "derived",
+    "value": 0.0631,
+    "unit": "доля",
+    "basis": [
+      "df_Uid_payment_hack"
+    ],
+    "reasoning": null,
+    "confidence": 0.8
+  },
+  {
+    "id": "U_44792:f08",
+    "statement": "Основные покупатели по доле поступлений: секция G — 18%, секция K — 7%.",
+    "kind": "derived",
+    "value": 0.1812,
+    "unit": "доля",
+    "basis": [
+      "df_Uid_payment_hack"
+    ],
+    "reasoning": null,
+    "confidence": 0.8
+  },
+  {
+    "id": "U_44792:f09",
+    "statement": "Крупнейший контрагент даёт 36% оборота; доля контрагентов с ВЭД — 19% (покрытие профилями 44%).",
+    "kind": "derived",
+    "value": 0.3557,
+    "unit": "доля",
+    "basis": [
+      "df_Uid_payment_hack"
+    ],
+    "reasoning": null,
+    "confidence": 0.7
+  }
+]

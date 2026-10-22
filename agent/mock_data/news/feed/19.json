@@ -1,0 +1,41 @@
+{
+  "id": "19",
+  "kind": "article",
+  "event_id": "ev_noise2",
+  "title": "В Казани открылся новый торговый центр",
+  "url": "https://example.test/news/19",
+  "source": "Татар-информ",
+  "source_type": "media",
+  "trust": 0.6,
+  "published_at": "2026-10-18T09:00:00+03:00",
+  "header": {
+    "summary": "Открытие ТЦ в Казани.",
+    "event_type": "industry_trend",
+    "okved_sections": [
+      "G",
+      "L"
+    ],
+    "okved_codes": [],
+    "products_affected": [],
+    "macro_factors": [],
+    "regions": [
+      "Республика Татарстан"
+    ],
+    "trade_countries": [],
+    "company_size_relevance": [],
+    "ownership_relevance": [],
+    "direction": "neutral",
+    "horizon": "months",
+    "business_relevance": 0.25
+  },
+  "paragraphs": [
+    "В Казани открылся торговый центр площадью 80 тысяч квадратных метров с 150 арендаторами."
+  ],
+  "chunks": [
+    {
+      "idx": 0,
+      "text": "В Казани открылся торговый центр площадью 80 тысяч квадратных метров с 150 арендаторами."
+    }
+  ],
+  "facts": []
+}
