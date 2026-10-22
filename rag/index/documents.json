@@ -1,0 +1,65 @@
+[
+  {
+    "doc_id": "ALFA-7M26",
+    "title": "Макростатистика 7М26",
+    "date": "2026-09-07",
+    "file": "ALFA-7M26.blocks.jsonl",
+    "blocks": 23
+  },
+  {
+    "doc_id": "ALFA-Macro_Insights-Policy_Rate_11Sep",
+    "title": "Ключевая ставка ЦБ РФ",
+    "date": "2026-09-11",
+    "file": "ALFA-Macro_Insights-Policy_Rate_11Sep.blocks.jsonl",
+    "blocks": 20
+  },
+  {
+    "doc_id": "ALFA-consumption",
+    "title": "Потребление на пике",
+    "date": "2026-08-05",
+    "file": "ALFA-consumption.blocks.jsonl",
+    "blocks": 32
+  },
+  {
+    "doc_id": "ALFA-macro_stat1H26",
+    "title": "Макростатистика 1/26",
+    "date": "2026-07-31",
+    "file": "ALFA-macro_stat1H26.blocks.jsonl",
+    "blocks": 56
+  },
+  {
+    "doc_id": "ALFA_Russian_Steels_1К21PreviewUpdate_15Apr2021",
+    "title": "Российская сталь",
+    "date": null,
+    "file": "ALFA_Russian_Steels_1К21PreviewUpdate_15Apr2021.blocks.jsonl",
+    "blocks": 58
+  },
+  {
+    "doc_id": "FI_Strategy_3Q26_22072026",
+    "title": "Долговой рынок",
+    "date": "2026-07-22",
+    "file": "FI_Strategy_3Q26_22072026.blocks.jsonl",
+    "blocks": 183
+  },
+  {
+    "doc_id": "Gold_digest_August26",
+    "title": "ОБЗОР РЫНКА ЗОЛОТА АВГУСТ 2026",
+    "date": null,
+    "file": "Gold_digest_August26.blocks.jsonl",
+    "blocks": 63
+  },
+  {
+    "doc_id": "Inflation_tracker_02",
+    "title": "Инфляция 25-31 августа: основные выводы",
+    "date": "2026-09-02",
+    "file": "Inflation_tracker_02.blocks.jsonl",
+    "blocks": 31
+  },
+  {
+    "doc_id": "Бонд_Бриф_14092026",
+    "title": "Корпоративные новости",
+    "date": "2026-09-14",
+    "file": "Бонд_Бриф_14092026.blocks.jsonl",
+    "blocks": 41
+  }
+]

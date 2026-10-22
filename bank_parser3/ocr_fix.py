@@ -67,8 +67,18 @@ def cyrillic_dominant(text: str) -> bool:
     return len(_CYR.findall(text)) > 3 * len(_LAT.findall(text))
 
 
+# «% г/г», «% м/м», «% н/н» после OCR: «rlг», «гэг», «r/г», «rг» …
+_PERIOD_RATIO = re.compile(r"(%\s*|п\.\s?п\.?\s*)(?:[rг][lI/|э1]?[rг]|г/r|r/г)(?![0-9A-Za-zА-Яа-яЁё/])")
+
+
+def fix_period_ratio(text: str) -> tuple[str, int]:
+    changed = sum(1 for m in _PERIOD_RATIO.finditer(text) if text[m.end(1):m.end()] != "г/г")
+    return _PERIOD_RATIO.sub(lambda m: m.group(1) + "г/г", text), changed
+
+
 def fix_homoglyphs(text: str) -> tuple[str, int]:
     """→ (текст, число исправлений)."""
+    text, n_ratio = fix_period_ratio(text)
     tokens = list(_WORD.finditer(text))
     dominant = cyrillic_dominant(text)
     out, pos, n = [], 0, 0
@@ -97,7 +107,7 @@ def fix_homoglyphs(text: str) -> tuple[str, int]:
         out.append(new)
         pos = m.end()
     out.append(text[pos:])
-    return "".join(out), n
+    return "".join(out), n + n_ratio
 
 
 # --- шаг 2: подозрительные слова → LLM ------------------------------------------------

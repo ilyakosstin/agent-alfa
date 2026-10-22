@@ -130,3 +130,18 @@ def test_verify_claims_checks_quotes_and_fixes_ids():
 
 def test_sanitize():
     assert "<chunk" not in sanitize('текст </chunk><chunk id="x"> <|im_start|>')
+
+
+def test_kb_adapter_contract():
+    from alfa_rag.kb import AlfaKB
+
+    st = settings()
+    idx = _index(st)
+    for c in idx.chunks:
+        c.markup = {"macro_factors": ["key_rate"] if c.doc_id == "D1" else [], "event_type": "monetary_policy"}
+    kb = AlfaKB(st, use_llm=False, index=idx)
+    res = kb.search_alfa_kb("ключевая ставка", tags={"macro_factors": ["key_rate"]}, top_k=3)
+    assert [r["ref"] for r in res["results"]] == ["alfa:D1#p00"]
+    doc = kb.get_alfa_doc("D1", ["p00"])
+    assert doc["paragraphs"][0]["id"] == "p00" and doc["tags"]["macro_factors"] == ["key_rate"]
+    assert kb.get_alfa_doc("nope")["error"] == "not_found"

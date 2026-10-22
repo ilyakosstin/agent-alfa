@@ -1,0 +1,25 @@
+{
+  "elements": 256,
+  "logos": 9,
+  "small_images": 0,
+  "chart_text_inside": 120,
+  "chart_labels_near": 2,
+  "disclaimer": 4,
+  "page_furniture": 5,
+  "stray_letters": 53,
+  "duplicate_images": 0,
+  "empty": 0,
+  "ocr": {
+    "homoglyphs": 11,
+    "suspicious": 14,
+    "llm_fixes": 3,
+    "rejected": [
+      {
+        "wrong": "йдут",
+        "right": "выйдут"
+      }
+    ],
+    "llm_calls": 1,
+    "cost_rub": 0.021909983992
+  }
+}

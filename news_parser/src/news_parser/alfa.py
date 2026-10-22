@@ -115,28 +115,43 @@ def parse_markdown(path: Path, raw: str | None = None) -> AlfaDoc:
     return AlfaDoc(path, title, paragraphs, published, src)
 
 
-def ingest(conn, settings: Settings, paths: list[Path] | None = None) -> dict[str, int]:
-    """Загрузить Markdown-файлы аналитики. Идемпотентно: по url_canonical и content_hash."""
+def ingest(conn, settings: Settings, paths: list[Path] | None = None, replace: bool = False) -> dict[str, int]:
+    """Загрузить Markdown-файлы аналитики. Идемпотентно: по url_canonical и content_hash.
+
+    replace=True: если файл с тем же именем уже загружен, но текст изменился (например, после новой очистки
+    в bank_parser3), статья обновляется и заново проходит filter → header → body."""
     cfg = settings.cfg.alfa_analytics
     if paths is None:
         paths = []
         for d in cfg.dirs:
             paths += sorted(settings.path(d).glob(cfg.glob))
-    stats = {"files": 0, "inserted": 0, "skipped": 0}
+    stats = {"files": 0, "inserted": 0, "skipped": 0, "replaced": 0}
     for path in paths:
         stats["files"] += 1
         raw = path.read_text("utf-8")
         doc = parse_markdown(path, raw)
         url = f"alfa://analytics/{path.stem}"
         h = content_hash(doc.text)
-        exists = conn.execute("SELECT id FROM articles WHERE url_canonical = %s OR content_hash = %s LIMIT 1",
-                              (url, h)).fetchone()
-        if exists:
+        exists = conn.execute("SELECT id, content_hash FROM articles WHERE url_canonical = %s OR content_hash = %s "
+                              "ORDER BY (url_canonical = %s) DESC LIMIT 1", (url, h, url)).fetchone()
+        if exists and not (replace and exists["content_hash"] != h):
             stats["skipped"] += 1
             continue
         published = (datetime(doc.published.year, doc.published.month, doc.published.day, 9, tzinfo=timezone.utc)
                      if doc.published else datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc))
         raw_id = save_raw_page(conn, url, None, {"file": path.name}, raw.encode("utf-8"), "text/markdown")
+        if exists:
+            with conn.transaction():
+                for t in ("facts", "numbers", "chunks"):
+                    conn.execute(f"DELETE FROM {t} WHERE article_id = %s", (exists["id"],))
+                conn.execute(
+                    "UPDATE articles SET published_at = %s, raw_page_id = %s, title = %s, text = %s, paragraphs = %s, "
+                    "content_hash = %s, status = 'extracted', header_json = NULL, business_relevance = NULL, "
+                    "event_type = NULL, attempts = 0, error = NULL, updated_at = now() WHERE id = %s",
+                    (published, raw_id, doc.title, doc.text, Jsonb(doc.paragraphs), h, exists["id"]))
+            stats["replaced"] += 1
+            log.info("alfa analytics replaced", stage="ingest", source=cfg.source_id, file=path.name, article=exists["id"])
+            continue
         conn.execute(
             "INSERT INTO articles (source_id, url, url_canonical, discovery_method, published_at, published_at_source, "
             "fetched_at, raw_page_id, title, meta_json, text, paragraphs, extraction_method, content_hash, status) "

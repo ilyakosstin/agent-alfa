@@ -1,0 +1,37 @@
+{
+  "elements": 253,
+  "logos": 4,
+  "small_images": 0,
+  "chart_text_inside": 164,
+  "chart_labels_near": 0,
+  "disclaimer": 6,
+  "page_furniture": 3,
+  "stray_letters": 35,
+  "duplicate_images": 0,
+  "empty": 0,
+  "ocr": {
+    "homoglyphs": 8,
+    "suspicious": 13,
+    "llm_fixes": 1,
+    "rejected": [
+      {
+        "wrong": "добычиунций",
+        "right": "добычи унций"
+      },
+      {
+        "wrong": "иЮля",
+        "right": "и июля"
+      },
+      {
+        "wrong": "чтО",
+        "right": "что"
+      },
+      {
+        "wrong": "высОким",
+        "right": "высоким"
+      }
+    ],
+    "llm_calls": 1,
+    "cost_rub": 0.0146070112149
+  }
+}

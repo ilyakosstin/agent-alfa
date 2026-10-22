@@ -75,7 +75,7 @@ embeddings:
 
 alfa_analytics:
   source_id: alfa
-  dirs: [../parsing_baseline]    # каталоги с Markdown аналитики (относительно news_parser/)
+  dirs: [../bank_parser3/clean]  # чистый Markdown после bank_parser3/postprocess.py (относительно news_parser/)
   glob: "*.md"
 
 llm:

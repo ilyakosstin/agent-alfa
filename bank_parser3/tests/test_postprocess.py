@@ -117,3 +117,29 @@ def test_llm_fix_applies_only_valid_fixes():
     assert out == ["Копирование запрещено, ставка ОФЗ выросла на 5%.", "Обычный правильный абзац."]
     assert rep.llm_fixes == 2 and len(rep.rejected) == 2 and rep.llm_calls == 1
     assert "Обычный правильный абзац" not in llm.calls[0]["messages"][1]["content"]   # без подозрительных — не шлём
+
+
+def test_period_ratio_fix():
+    assert fix_homoglyphs("рост 5,4% rlг и 3% гэг")[0] == "рост 5,4% г/г и 3% г/г"
+    assert fix_homoglyphs("выросла на 2% г/г")[0] == "выросла на 2% г/г"
+    assert fix_homoglyphs("город rг тут")[0] == "город rг тут"          # без процента не трогаем
+
+
+def test_garbled_disclaimer_furniture_and_stray_letters():
+    kids = [el("heading", 1, [0, 1500, 500, 1520], content="Макростатистика 7М26"),
+            el("paragraph", 1, [0, 1400, 500, 1420], content="А"),
+            el("paragraph", 1, [0, 1300, 500, 1320], content="Альфа-Банк; 2026 Bce права защuщены: Генерапьная"),
+            el("paragraph", 1, [0, 1200, 500, 1220], content="Центр макроэкономического анализа"),
+            el("paragraph", 1, [0, 1000, 500, 1100], content="Текст первой страницы."),
+            el("heading", 2, [0, 1500, 500, 1520], content="Макростатистика 7М26"),
+            el("paragraph", 2, [0, 1200, 500, 1220], content="Центр макроэкономического анализа"),
+            el("paragraph", 2, [0, 1000, 500, 1100], content="Текст второй страницы."),
+            el("heading", 2, [0, 900, 500, 920], content="Контакты и дисклейме Контакты и дисклеймер"),
+            el("paragraph", 2, [0, 800, 500, 880], content="Аналитики: Иванов, тел. 123"),
+            el("image", 2, CHART, alt="График X", source="a.png"),
+            el("image", 3, CHART, alt="График X", source="b.png")]
+    s = Stats()
+    out = clean_elements(doc(kids, pages=3), s)
+    assert [k.get("content") or k.get("alt") for k in out] == [
+        "Макростатистика 7М26", "Центр макроэкономического анализа", "Текст первой страницы.", "Текст второй страницы."]
+    assert s.stray_letters == 1 and s.page_furniture == 2 and s.disclaimer >= 3

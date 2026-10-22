@@ -2,9 +2,10 @@
 
 Базовый URL: `http://<host>:8000/api/v1`. JSON, UTF-8, даты ISO 8601 (UTC). Swagger: `/docs`.
 
-**Без ранжирования.** Парсер не ранжирует и не персонализирует: `/news` отдаёт статьи строго по `published_at`
-(новые первыми), в API нет LLM-вызовов. `business_relevance` — общая оценка из header «значимо ли для бизнеса
-вообще» (0..1), не под клиента. Ранжирование под клиента — на стороне потребителя.
+**Без персонального ранжирования.** Парсер не знает о клиентах: `/news` по умолчанию отдаёт статьи по
+`published_at` (новые первыми), в API нет LLM-вызовов. `business_relevance` — общая оценка из header «значимо ли
+для бизнеса вообще» (0..1), по ней можно фильтровать и сортировать, но это не оценка под клиента.
+Ранжирование под компанию (`prefilter_news`, `scoring.py` агента) — на стороне потребителя.
 
 Админский API дашборда (`/api/...` без `v1`) — см. [`api.md`](api.md); он может меняться, потребителям лучше
 использовать только `/api/v1`.
@@ -24,6 +25,11 @@
 | `source` | — | id источников через запятую (`rbc,interfax`) |
 | `type` | — | типы источников: `news_agency`, `media`, `regulator`, `company_disclosure`, `alfa_analytics`, `external` |
 | `status` | `body_done` | `body_done` (есть факты и числа) и/или `header_done` (только разметка — релевантность ниже порога body) |
+| `okved` | — | секция (`F`) или код (`41.20`, совпадение по префиксу в обе стороны); статьи с `okved_sections: [ALL]` тоже попадают |
+| `product`, `region`, `macro_factor` | — | коды через запятую, совпадение с любым (`product=LOA,LEA`) |
+| `event_type` | — | коды через запятую |
+| `min_relevance` | — | порог общей `business_relevance` |
+| `sort` | `published_at` | или `business_relevance` (общая, не персональная) |
 | `include` | `facts,numbers` | что приложить: `facts`, `numbers`, `text`, `chunks`, `header` |
 
 ```bash
@@ -36,6 +42,8 @@ curl 'localhost:8000/api/v1/news?type=alfa_analytics&include=facts,numbers,chunk
   "total": 122, "limit": 20, "offset": 0, "order": "published_at desc",
   "items": [{
     "id": 837,
+    "ref": "article:837",
+    "event_id": null,
     "url": "https://1prime.ru/...",
     "source": {"id": "prime", "name": "ПРАЙМ", "type": "news_agency", "trust": 0.85},
     "is_alfa_analytics": false,
@@ -66,6 +74,12 @@ curl 'localhost:8000/api/v1/news?type=alfa_analytics&include=facts,numbers,chunk
 - Коды `tags`, `event_type`, `direction`, `horizon` — из [`config/taxonomy.yaml`](../config/taxonomy.yaml)
   (`GET /api/taxonomy` отдаёт его JSON); оси совпадают с колонками клиентских данных
   ([`data_analysis.md`](data_analysis.md)).
+
+## `GET /news/search?q=...` — полнотекстовый поиск
+
+PostgreSQL full-text с русской морфологией по заголовку (вес A), summary (B) и тексту (C); `websearch`-синтаксис
+(`"точная фраза"`, `-исключить`, `or`). Параметры: `q`, `since`, `type`, `limit` (≤ 50), `include`. Каждый элемент —
+как в `/news` плюс `score` (`ts_rank`). Под инструмент `search_news` агента.
 
 ## `GET /news/{id}`
 
@@ -119,3 +133,14 @@ curl localhost:8000/api/v1/parse/968
 ## `GET /health`
 
 `{"ok": true, "pending_requests": 0, "last_article_update": "...", "now": "..."}`.
+
+## Соответствие инструментам агента (`agent/TOOLS.md`)
+
+| Инструмент | Реальная версия |
+|---|---|
+| `list_news` | `GET /news?since=…&okved=…&product=…&region=…&macro_factor=…&event_type=…&min_relevance=…&sort=business_relevance` |
+| `search_news` | `GET /news/search?q=…&since=…` |
+| `get_article(part=header/facts/chunks/full)` | `GET /news/{id}?include=header` / `facts,numbers` / `chunks` / `header,facts,numbers,chunks,text` |
+| `fetch_article(url)` | `POST /parse {"url": …, "wait_sec": 60}` → `article` |
+| `get_event_cluster` | `event_id` пока всегда `null` (кластеризация — следующий этап парсера) |
+| `search_alfa_kb`, `get_alfa_doc` | не этот API, а `../rag` (`alfa_rag.kb.AlfaKB`) |

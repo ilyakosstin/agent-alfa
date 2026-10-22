@@ -25,6 +25,10 @@ router = APIRouter(prefix="/api/v1", tags=["v1"])
 DONE = {"body_done"}
 PARTIAL = {"header_done"}                     # header есть, body не делался (низкая релевантность) или ещё не готов
 INCLUDE_ALL = {"facts", "numbers", "text", "chunks", "header"}
+# Документ для полнотекстового поиска: заголовок важнее текста
+TSV = ("(setweight(to_tsvector('russian', coalesce(a.title, '')), 'A') || "
+       "setweight(to_tsvector('russian', coalesce(a.header_json->>'summary', '')), 'B') || "
+       "setweight(to_tsvector('russian', coalesce(a.text, '')), 'C'))")
 
 
 def _settings() -> Settings:
@@ -54,7 +58,7 @@ def require_token(authorization: str | None = Header(None)) -> None:
 ITEM_SQL = """
 SELECT a.id, a.url, a.url_canonical, a.title, a.description, a.published_at, a.published_at_source, a.fetched_at,
        a.status, a.event_type, a.business_relevance, a.header_json, a.text, a.error, a.duplicate_of, a.attempts,
-       a.priority, a.requested_at, a.rubric, s.id AS source_id, s.name AS source_name, s.type AS source_type,
+       a.priority, a.requested_at, a.rubric, a.event_id, s.id AS source_id, s.name AS source_name, s.type AS source_type,
        s.trust AS source_trust
 FROM articles a JOIN sources s ON s.id = a.source_id
 """
@@ -83,6 +87,8 @@ def serialize(conn, rows: list[dict], include: set[str]) -> list[dict]:
         h = r["header_json"] or {}
         item: dict[str, Any] = {
             "id": r["id"],
+            "ref": f"article:{r['id']}",
+            "event_id": r["event_id"],               # заполнится, когда появится кластеризация событий
             "url": r["url"],
             "source": {"id": r["source_id"], "name": r["source_name"], "type": r["source_type"],
                        "trust": r["source_trust"]},
@@ -131,6 +137,28 @@ def _include(include: str | None, default: set[str]) -> set[str]:
 
 # --- новости -----------------------------------------------------------------------
 
+def _tag_filters(where: list[str], params: list, okved, product, region, macro_factor, event_type, min_relevance) -> None:
+    if okved:
+        # секция (F) или код ОКВЭД (41.20 — совпадение по префиксу); ALL в статье подходит всем
+        where.append("(a.header_json->'okved_sections' ?| %s OR EXISTS (SELECT 1 FROM "
+                     "jsonb_array_elements_text(a.header_json->'okved_codes') c WHERE c = %s OR c LIKE %s OR %s LIKE c || '.%%'))")
+        params += [[okved, "ALL"], okved, okved + ".%", okved]
+    for col, val in (("products_affected", product), ("regions", region), ("macro_factors", macro_factor)):
+        if val:
+            where.append(f"a.header_json->'{col}' ?| %s")
+            params.append(val.split(","))
+    if event_type:
+        where.append("a.event_type = ANY(%s)")
+        params.append(event_type.split(","))
+    if min_relevance is not None:
+        where.append("coalesce(a.business_relevance, 0) >= %s")
+        params.append(min_relevance)
+
+
+ORDER = {"published_at": "a.published_at DESC NULLS LAST, a.id DESC",
+         "business_relevance": "a.business_relevance DESC NULLS LAST, a.published_at DESC NULLS LAST, a.id DESC"}
+
+
 @router.get("/news")
 def news(limit: int = Query(20, ge=1, le=200),
          offset: int = Query(0, ge=0),
@@ -139,13 +167,22 @@ def news(limit: int = Query(20, ge=1, le=200),
          source: str | None = Query(None, description="id источников через запятую"),
          type: str | None = Query(None, description="типы источников через запятую, например alfa_analytics"),
          status: str = Query("body_done", description="body_done | header_done | body_done,header_done"),
+         okved: str | None = Query(None, description="секция (F) или код ОКВЭД (41.20); статьи с ALL тоже подходят"),
+         product: str | None = Query(None, description="коды products_affected через запятую (любой из)"),
+         region: str | None = Query(None, description="регионы через запятую (любой из), RU — вся страна"),
+         macro_factor: str | None = Query(None, description="коды macro_factors через запятую (любой из)"),
+         event_type: str | None = Query(None, description="коды event_type через запятую"),
+         min_relevance: float | None = Query(None, ge=0, le=1, description="порог общей business_relevance"),
+         sort: Literal["published_at", "business_relevance"] = Query(
+             "published_at", description="business_relevance — общая оценка из header, не персональная"),
          include: str | None = Query(None, description="facts,numbers,text,chunks,header (по умолчанию facts,numbers)"),
          conn=Depends(_conn)):
-    """Последние обработанные статьи, **строго по дате публикации** (новые первыми). Без ранжирования."""
+    """Обработанные статьи по дате публикации (новые первыми) с фильтрами по тегам. Без персонального ранжирования."""
     statuses = [s.strip() for s in status.split(",") if s.strip()]
     if not set(statuses) <= DONE | PARTIAL:
         raise HTTPException(422, "status must be body_done and/or header_done")
     where, params = ["a.status = ANY(%s)", "a.duplicate_of IS NULL"], [statuses]
+    _tag_filters(where, params, okved, product, region, macro_factor, event_type, min_relevance)
     if since:
         where.append("a.published_at >= %s")
         params.append(since)
@@ -160,10 +197,33 @@ def news(limit: int = Query(20, ge=1, le=200),
         params.append(type.split(","))
     w = " WHERE " + " AND ".join(where)
     total = conn.execute(f"SELECT count(*) AS c FROM articles a JOIN sources s ON s.id = a.source_id{w}", params).fetchone()["c"]
-    rows = conn.execute(f"{ITEM_SQL}{w} ORDER BY a.published_at DESC NULLS LAST, a.id DESC LIMIT %s OFFSET %s",
+    rows = conn.execute(f"{ITEM_SQL}{w} ORDER BY {ORDER[sort]} LIMIT %s OFFSET %s",
                         [*params, limit, offset]).fetchall()
-    return {"total": total, "limit": limit, "offset": offset, "order": "published_at desc",
+    return {"total": total, "limit": limit, "offset": offset, "order": f"{sort} desc",
             "items": serialize(conn, rows, _include(include, {"facts", "numbers"}))}
+
+
+@router.get("/news/search")
+def news_search(q: str = Query(..., min_length=2, description="запрос: «поставки зерна», «маркировка»"),
+                since: datetime | None = None, limit: int = Query(10, ge=1, le=50),
+                type: str | None = Query(None, description="типы источников через запятую"),
+                include: str | None = Query(None), conn=Depends(_conn)):
+    """Полнотекстовый поиск PostgreSQL (русская морфология) по заголовку, summary и тексту; `score` — ts_rank."""
+    where, params = ["a.status = ANY(%s)", "a.duplicate_of IS NULL", f"{TSV} @@ websearch_to_tsquery('russian', %s)"], \
+        [list(DONE | PARTIAL), q]
+    if since:
+        where.append("a.published_at >= %s")
+        params.append(since)
+    if type:
+        where.append("s.type = ANY(%s)")
+        params.append(type.split(","))
+    sql = (f"SELECT * FROM (SELECT x.*, ts_rank({TSV.replace('a.', 'x.')}, websearch_to_tsquery('russian', %s)) AS score "
+           f"FROM ({ITEM_SQL} WHERE {' AND '.join(where)}) x) y ORDER BY score DESC LIMIT %s")
+    rows = conn.execute(sql, [q, *params, limit]).fetchall()
+    items = serialize(conn, rows, _include(include, set()))
+    for it, r in zip(items, rows):
+        it["score"] = round(float(r["score"]), 4)
+    return {"query": q, "items": items}
 
 
 @router.get("/news/{article_id}")

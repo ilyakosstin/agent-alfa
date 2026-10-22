@@ -28,7 +28,7 @@ services:
       - ./models:/app/models
       - ./datasets:/app/datasets
       - ./logs:/app/logs
-      - ../parsing_baseline:/parsing_baseline:ro
+      - ../bank_parser3/clean:/bank_parser3/clean:ro
       - ../data:/app/data:ro
       - hf_cache:/root/.cache/huggingface
     restart: unless-stopped

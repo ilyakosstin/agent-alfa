@@ -1,0 +1,33 @@
+{
+  "elements": 218,
+  "logos": 4,
+  "small_images": 0,
+  "chart_text_inside": 135,
+  "chart_labels_near": 6,
+  "disclaimer": 7,
+  "page_furniture": 16,
+  "stray_letters": 18,
+  "duplicate_images": 0,
+  "empty": 0,
+  "ocr": {
+    "homoglyphs": 31,
+    "suspicious": 15,
+    "llm_fixes": 7,
+    "rejected": [
+      {
+        "wrong": "квзаймых",
+        "right": "кварталах"
+      },
+      {
+        "wrong": "ксемейнуюх",
+        "right": "семейных"
+      },
+      {
+        "wrong": "проценmо6",
+        "right": "процентов с"
+      }
+    ],
+    "llm_calls": 1,
+    "cost_rub": 0.01145095048578
+  }
+}

@@ -52,7 +52,7 @@ discovered → fetched → extracted → prefiltered → header_done → body_do
 | header | `prefiltered` → `header_done` / `failed_header` | Быстрая LLM размечает по `config/taxonomy.yaml`. Код чистит неизвестные коды, проверяет цитаты фактов, считает эмбеддинг. | `header.*` | `header_extraction.md` |
 | body | `header_done` (relevance ≥ порога) → `body_done` / `failed_body` | Качественная LLM: атомарные факты (`fact` / `forecast` / `opinion`) и числа с цитатами, длинные документы — пачками чанков. Цитата ищется в указанном чанке, потом во всём тексте (с исправлением `chunk_idx`), не найдена — отбрасывается. | `body.*` | `body_extraction.md` |
 
-**Аналитика Альфа-Банка** (`source.type = alfa_analytics`, источник `alfa`): Markdown после PDF-парсера (`../parsing_baseline/*.md`, каталоги — `alfa_analytics.dirs`) загружается командой `ingest-alfa` (и автоматически при старте `run` / `run-once`). Заголовок и дата берутся из текста или имени файла. Материал сразу получает статус `extracted` и проходит filter (всегда) → header → body. Отсечки по возрасту для аналитики нет. Повторная загрузка идемпотентна (по URL `alfa://analytics/<файл>` и `content_hash`).
+**Аналитика Альфа-Банка** (`source.type = alfa_analytics`, источник `alfa`): Markdown после PDF-парсера (`../bank_parser3/clean/*.md`, каталоги — `alfa_analytics.dirs`) загружается командой `ingest-alfa` (и автоматически при старте `run` / `run-once`). Заголовок и дата берутся из текста или имени файла. Материал сразу получает статус `extracted` и проходит filter (всегда) → header → body. Отсечки по возрасту для аналитики нет. Повторная загрузка идемпотентна (по URL `alfa://analytics/<файл>` и `content_hash`).
 
 ## 4. Структура
 

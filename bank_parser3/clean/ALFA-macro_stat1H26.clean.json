@@ -1,0 +1,33 @@
+{
+  "elements": 242,
+  "logos": 1,
+  "small_images": 0,
+  "chart_text_inside": 142,
+  "chart_labels_near": 0,
+  "disclaimer": 4,
+  "page_furniture": 0,
+  "stray_letters": 39,
+  "duplicate_images": 0,
+  "empty": 0,
+  "ocr": {
+    "homoglyphs": 20,
+    "suspicious": 10,
+    "llm_fixes": 0,
+    "rejected": [
+      {
+        "wrong": "Рис1",
+        "right": "Рис. 1"
+      },
+      {
+        "wrong": "Рис-3",
+        "right": "Рис. 3"
+      },
+      {
+        "wrong": "Рис-8",
+        "right": "Рис. 8"
+      }
+    ],
+    "llm_calls": 1,
+    "cost_rub": 0.00610218630034
+  }
+}

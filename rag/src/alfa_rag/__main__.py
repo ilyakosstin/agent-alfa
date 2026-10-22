@@ -35,6 +35,8 @@ def main(argv: list[str] | None = None) -> None:
     e = sub.add_parser("eval", help="метрики поиска (и ответов)")
     e.add_argument("--modes", default="bm25,bm25+rewrite,bm25+rewrite+rerank")
     e.add_argument("--answers", type=int, default=0, help="сколько вопросов прогнать через ask + LLM-судью")
+    x = sub.add_parser("export-kb", help="выгрузить корпус в формат alfa_kb агента")
+    x.add_argument("--out", default="export/alfa_kb")
     args = ap.parse_args(argv)
 
     st = Settings.load()
@@ -43,6 +45,11 @@ def main(argv: list[str] | None = None) -> None:
         _print(build(st, llm))
         return
     index = Index.load(st)
+    if args.cmd == "export-kb":
+        from .kb import export
+
+        _print({"documents": export(index, st.path(args.out)), "out": str(st.path(args.out))})
+        return
     llm = Llm(st)
     searcher = Searcher(index, st, llm)
     eval_path = st.path("eval/questions.jsonl")

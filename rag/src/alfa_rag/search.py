@@ -56,6 +56,8 @@ class Filters:
     date_to: str | None = None
     event_types: list[str] | None = None
     stance: list[str] | None = None
+    macro_factors: list[str] | None = None
+    okved_sections: list[str] | None = None
 
     def ok(self, c: Chunk) -> bool:
         m = c.markup or {}
@@ -68,6 +70,10 @@ class Filters:
         if self.event_types and m.get("event_type") not in self.event_types:
             return False
         if self.stance and m.get("stance") not in self.stance:
+            return False
+        if self.macro_factors and not set(self.macro_factors) & set(m.get("macro_factors", [])):
+            return False
+        if self.okved_sections and not set(self.okved_sections) & set(m.get("okved_sections", []) + ["ALL"]):
             return False
         return True
 

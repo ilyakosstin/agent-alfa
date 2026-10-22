@@ -26,7 +26,7 @@ import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from ocr_fix import FixReport, fix_homoglyphs, llm_fix
+from ocr_fix import LAT2CYR, FixReport, fix_homoglyphs, llm_fix
 
 HERE = Path(__file__).resolve().parent
 
@@ -45,7 +45,9 @@ DISCLAIMER = [re.compile(p, re.I) for p in (
     r"предназначен\w*\s.{0,60}для\s+распространения",
     r"исключительно\s+для\s+информационных\s+целей",
     r"не\s+нес[её]т\s+ответственност",
+    r"дисклейм",
 )]
+DISCLAIMER_SECTION = re.compile(r"дисклейм|раскрытие\s+информации|важная\s+информация", re.I)
 # Подписи, которые оставляем даже рядом с графиком
 KEEP_NEAR_CHART = re.compile(r"^(Рис\.?|Рисунок|График|Таблица|Источник|Примечание|Диаграмма)", re.I)
 LABEL_LIKE = re.compile(r"^[\s\d.,:;%+\-–—()/|*]*$")      # только числа и знаки
@@ -61,6 +63,8 @@ class Stats:
     chart_labels_near: int = 0
     disclaimer: int = 0
     page_furniture: int = 0
+    stray_letters: int = 0
+    duplicate_images: int = 0
     empty: int = 0
     ocr: dict = field(default_factory=dict)
 
@@ -99,7 +103,26 @@ def label_like(text: str) -> bool:
 
 
 def is_disclaimer(text: str) -> bool:
-    return any(p.search(text) for p in DISCLAIMER)
+    # OCR часто пишет такие блоки латиницей-двойником («Bce права защuщены») — сверяем по кириллической версии
+    t = text.translate(LAT2CYR)
+    return any(p.search(t) for p in DISCLAIMER)
+
+
+def _norm(text: str) -> str:
+    return re.sub(r"[\W\d_]+", " ", text.translate(LAT2CYR).lower()).strip()
+
+
+def running_texts(kids: list[dict], pages: int) -> set[str]:
+    """Короткие тексты, повторяющиеся на большинстве страниц, — колонтитулы («Центр макроэкономического анализа»)."""
+    if pages < 2:
+        return set()
+    seen: dict[str, set[int]] = {}
+    for k in kids:
+        if k.get("type") in ("paragraph", "heading"):
+            t = _norm(text_of(k))
+            if t and len(t) <= 80:
+                seen.setdefault(t, set()).add(k.get("page number") or 0)
+    return {t for t, ps in seen.items() if len(ps) >= max(2, (pages + 1) // 2)}
 
 
 def flatten(kids: list[dict]) -> list[dict]:
@@ -126,8 +149,11 @@ def clean_elements(doc: dict, stats: Stats) -> list[dict]:
                 continue
             charts.setdefault(k.get("page number") or 0, []).append(k["bounding box"])
 
+    furniture = running_texts(kids, last_page)
     out: list[dict] = []
     disclaimer_started = False
+    alts: set[str] = set()
+    kept_furniture: set[str] = set()
     for k in kids:
         t, page, box = k.get("type"), k.get("page number") or 0, k.get("bounding box")
         if t in ("header", "footer"):
@@ -135,25 +161,44 @@ def clean_elements(doc: dict, stats: Stats) -> list[dict]:
             continue
         if t == "image":
             alt = (k.get("alt") or "").strip()
+            if disclaimer_started:
+                stats.disclaimer += 1
+                continue
             if LOGO_ALT.search(alt):
                 stats.logos += 1
                 continue
             if not box or area(box) < MIN_IMAGE_AREA or not alt:
                 stats.small_images += 1
                 continue
+            if alt in alts:
+                stats.duplicate_images += 1
+                continue
+            alts.add(alt)
             out.append(k)
             continue
         text = text_of(k).strip()
         if not text:
             stats.empty += 1
             continue
-        if page == last_page and (disclaimer_started or is_disclaimer(text)):
+        if len(text) <= 2:                      # «А» логотипа в текстовом слое
+            stats.stray_letters += 1
+            continue
+        if t == "heading" and DISCLAIMER_SECTION.search(text.translate(LAT2CYR)):
+            disclaimer_started = True           # «Контакты и дисклеймер» — дальше до конца документа служебное
+        if disclaimer_started or (page == last_page and is_disclaimer(text)):
             disclaimer_started = True
             stats.disclaimer += 1
             continue
         if is_disclaimer(text):
             stats.disclaimer += 1
             continue
+        nt = _norm(text)
+        if nt in furniture:
+            # первое вхождение на первой странице — это обычно название документа, его оставляем
+            if not (page == 1 and nt not in kept_furniture):
+                stats.page_furniture += 1
+                continue
+            kept_furniture.add(nt)
         if box and t != "table":
             boxes = charts.get(page, [])
             if any(inside(box, c) for c in boxes):
