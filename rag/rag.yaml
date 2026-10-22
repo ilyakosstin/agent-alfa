@@ -1,0 +1,36 @@
+# Настройки RAG. Пути — относительно каталога rag/.
+sources:
+  blocks_dir: ../bank_parser3/clean      # <имя>.blocks.jsonl после bank_parser3/postprocess.py
+  taxonomy: ../news_parser/config/taxonomy.yaml
+index_dir: index
+
+chunking:
+  max_tokens: 380                        # ~ len/4
+  min_tokens: 80                         # мелкие соседние блоки одной секции склеиваются
+  table_max_tokens: 900                  # таблица — отдельный чанк, длинная режется по строкам
+
+markup:
+  batch_size: 6                          # чанков в одном вызове LLM
+
+bm25:
+  k1: 1.4
+  b: 0.7
+  field_weights: {text: 1.0, keywords: 1.5, headings: 1.2}
+
+search:
+  rewrites: 3                            # дополнительных формулировок запроса от LLM
+  candidates: 24                         # сколько кандидатов BM25 идёт в реранкер
+  rerank: true
+  top_k: 6
+  rrf_k: 60
+
+answer:
+  context_chunks: 6
+  max_chunk_chars: 2400
+
+llm:
+  temperature: 0
+  timeout_sec: 120
+  request_params:
+    strong: {reasoning_effort: none}
+    eval: {}
