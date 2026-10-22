@@ -41,12 +41,15 @@ company: {view: facts, allow_view_override: true}      # facts | narrative | tag
 alfa_kb: {source: mock}                                # mock | real | both  (real = ../parsing_baseline/*.md)
 models: {agent: strong, helper: fast, judge: judge}
 limits: {max_requests: 25, max_tool_calls: 40, max_web_searches: 5, max_web_fetches: 8,
-         max_output_retries: 2, daily_budget_rub: 450}
+         max_output_retries: 2, daily_budget_rub: 250}
 digest: {window_days: 7, max_items: 5, min_importance: 0.35}
 scoring_file: scoring.yaml
 trace: {dir: runs}
 ```
 Всё «сейчас» в коде берётся из `mock.now`, а не из системного времени.
+
+`daily_budget_rub` — доля агента в общем ключе LLM API (лимит 500 ₽/сутки на ключ): 250 агент + 200 `news_parser`
+(`llm.daily_budget_rub`) + ~50 запас на `rag`, `bank_parser3` и eval.
 
 ## 4. Вход, выход, диалог
 
