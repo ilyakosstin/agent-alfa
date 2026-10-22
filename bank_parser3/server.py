@@ -1,4 +1,4 @@
-"""Hybrid-сервер opendataloader-pdf, у которого описание изображений делает ваш VLM на routerai.ru.
+"""Hybrid-сервер opendataloader-pdf, у которого описание изображений делает VLM через OpenAI-совместимый API.
 
 Штатный `opendataloader-pdf-hybrid --enrich-picture-description` описывает картинки локальной
 SmolVLM-256M. Здесь `create_converter` сервера оборачивается: после штатной сборки конвертера
@@ -17,12 +17,12 @@ from dotenv import load_dotenv
 HERE = Path(__file__).resolve().parent
 
 PROMPT = (
-    "Изображение из аналитического отчёта банка. Отвечай ТОЛЬКО на русском языке, "
-    "названия рядов и подписей оставляй как на изображении. "
-    "Если это график или диаграмма: укажи заголовок, тип графика, подписи осей и единицы измерения, "
-    "названия рядов из легенды, ключевые значения и основной тренд. "
-    "Если это таблица: перепиши её содержимое. "
-    "Если это логотип или фото: опиши одной фразой. "
+    "Изображение из аналитического отчёта банка. Отвечай ТОЛЬКО на русском языке, одним абзацем, без markdown. "
+    "Если это логотип, эмблема, декоративный элемент или фото без данных — ответь ровно словом LOGO. "
+    "Если это график или диаграмма: 1) заголовок (как на изображении, если есть) и что показано, с единицами; "
+    "2) какие ряды сравниваются; 3) основной тренд или вывод одним-двумя предложениями и 2–3 самых важных значения "
+    "(последнее, максимум/минимум). НЕ перечисляй подписи осей, все точки, даты и цвета линий. "
+    "Если это таблица: перепиши её содержимое строками «показатель: значения». "
     "Используй только то, что видно на изображении: не додумывай годы, значения и подписи, "
     "которых на нём нет (если у оси даты без года, год не указывай)."
 )
@@ -30,10 +30,12 @@ PROMPT = (
 
 def main() -> None:
     load_dotenv(HERE / ".env")
-    api_key = os.getenv("ROUTERAI_API_KEY")
+    # По умолчанию — LLM API кейса (Qwen3-VL из списка разрешённых моделей); ROUTERAI_* оставлены для совместимости
+    api_key = os.getenv("VLM_API_KEY") or os.getenv("ROUTERAI_API_KEY")
     if not api_key:
-        sys.exit("ROUTERAI_API_KEY не задан в bank_parser3/.env")
-    base_url = os.getenv("ROUTERAI_BASE_URL", "https://routerai.ru/api/v1").rstrip("/")
+        sys.exit("VLM_API_KEY не задан в bank_parser3/.env")
+    base_url = (os.getenv("VLM_API_BASE_URL") or os.getenv("ROUTERAI_BASE_URL")
+                or "https://changellenge.up.railway.app/v1").rstrip("/")
     model = os.getenv("VLM_MODEL", "qwen/qwen3-vl-30b-a3b-instruct")
 
     from docling.datamodel.pipeline_options import PictureDescriptionApiOptions
@@ -50,7 +52,7 @@ def main() -> None:
             options.picture_description_options = PictureDescriptionApiOptions(
                 url=f"{base_url}/chat/completions",
                 headers={"Authorization": f"Bearer {api_key}"},
-                params={"model": model, "max_tokens": 1024, "temperature": 0.0},
+                params={"model": model, "max_tokens": 400, "temperature": 0.0},
                 prompt=kwargs.get("picture_description_prompt") or PROMPT,
                 timeout=180,
                 concurrency=4,

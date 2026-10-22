@@ -66,7 +66,7 @@ def cmd_ingest_alfa(args, settings, conn):
     from . import alfa
 
     paths = [Path(p).resolve() for p in args.paths] if args.paths else None
-    print(json.dumps(alfa.ingest(conn, settings, paths), ensure_ascii=False))
+    print(json.dumps(alfa.ingest(conn, settings, paths, replace=args.replace), ensure_ascii=False))
 
 
 def cmd_process(args, settings, conn):
@@ -174,6 +174,7 @@ def main(argv: list[str] | None = None) -> None:
     parsers = {name: sub.add_parser(name, help=help_) for name, (_, help_) in COMMANDS.items()}
     parsers["discover"].add_argument("--source", required=True)
     parsers["ingest-alfa"].add_argument("paths", nargs="*", help="файлы .md (по умолчанию — alfa_analytics.dirs)")
+    parsers["ingest-alfa"].add_argument("--replace", action="store_true", help="обновить изменившиеся материалы")
     parsers["process"].add_argument("--article-id", type=int, required=True)
     parsers["process"].add_argument("--from-stage", choices=["fetch", "extract", "filter", "header", "body"])
     parsers["reprocess"].add_argument("--stage", required=True, choices=["fetch", "extract", "filter", "header", "body"])

@@ -5,6 +5,7 @@ pipeline:
   batch_size: 20                 # статей за один проход очереди на стадию
   max_article_age_days: 3
   max_attempts: 3                # повторы для failed_* статей
+  request_poll_sec: 2            # как часто worker проверяет заявки POST /api/v1/parse
   stages: [fetch, extract, filter, header, body]   # можно отключать стадии
 
 discovery:
@@ -26,6 +27,7 @@ http:
     tass.ru: 10
   host_cooldown_min: 15          # после отказа (сеть, 5xx, 403/429) хост не трогаем N минут
   robots_cache_ttl_min: 360
+  block_private_networks: true   # не ходить на localhost / внутренние адреса (защита от SSRF через /api/v1/parse)
   max_response_mb: 10
 
 urls:
@@ -73,7 +75,7 @@ embeddings:
 
 alfa_analytics:
   source_id: alfa
-  dirs: [../parsing_baseline]    # каталоги с Markdown аналитики (относительно news_parser/)
+  dirs: [../bank_parser3/clean]  # чистый Markdown после bank_parser3/postprocess.py (относительно news_parser/)
   glob: "*.md"
 
 llm:

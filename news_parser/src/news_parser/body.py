@@ -8,7 +8,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from .llm import LlmClient, Prompt, sanitize
+from .llm import LlmClient, LlmError, Prompt, sanitize
 from .logging_setup import get_logger
 from .settings import BodyCfg
 from .textnorm import n_tokens, normalize
@@ -235,19 +235,29 @@ def extract_body(llm: LlmClient, prompt: Prompt, article: dict, header: dict, ch
     facts: list[BodyFact] = []
     numbers: list[BodyNumber] = []
     total = misses = 0
+    def call(batch: list[Chunk]) -> list[BodyResult]:
+        """Невалидный JSON на большой пачке (модель сбивается на длинном ответе) — делим пачку пополам."""
+        try:
+            return [llm.structured(
+                "body", role, prompt, BodyResult, article_id=article.get("id"),
+                title=sanitize(header.get("title") or article.get("title") or ""),
+                summary=sanitize(header.get("summary") or ""),
+                event_type=header.get("event_type") or "",
+                source_name=article.get("source_name") or "",
+                source_type=article.get("source_type") or "",
+                published_at=str(article.get("published_at") or ""),
+                chunks=[{"idx": c.idx, "text": sanitize(c.text)} for c in batch],
+            )]
+        except LlmError:
+            if len(batch) == 1:
+                raise
+            mid = len(batch) // 2
+            log.warning("body batch split", stage="body", article=article.get("id"), size=len(batch))
+            return call(batch[:mid]) + call(batch[mid:])
+
     step = max(1, cfg.max_chunks_per_call)
-    for start in range(0, len(chunks), step):
-        batch = chunks[start:start + step]
-        res = llm.structured(
-            "body", role, prompt, BodyResult, article_id=article.get("id"),
-            title=sanitize(header.get("title") or article.get("title") or ""),
-            summary=sanitize(header.get("summary") or ""),
-            event_type=header.get("event_type") or "",
-            source_name=article.get("source_name") or "",
-            source_type=article.get("source_type") or "",
-            published_at=str(article.get("published_at") or ""),
-            chunks=[{"idx": c.idx, "text": sanitize(c.text)} for c in batch],
-        )
+    results = [r for start in range(0, len(chunks), step) for r in call(chunks[start:start + step])]
+    for res in results:
         f = _parse_items(res.facts, BodyFact)
         n = _parse_items(res.numbers, BodyNumber)
         total += len(f) + len(n)

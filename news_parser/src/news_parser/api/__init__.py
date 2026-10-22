@@ -18,7 +18,7 @@ from ..textnorm import find_span
 
 app = FastAPI(title="news_parser API", version=__version__,
               description="Только чтение: статьи, источники, статистика, расход LLM. См. docs/api.md.")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])
 
 FAILED = ["failed_fetch", "failed_extraction", "failed_header", "failed_body"]
 DUPLICATES = ["duplicate_url", "duplicate_exact"]
@@ -96,7 +96,7 @@ def stats(days: int = Query(7, ge=1, le=365), conn=Depends(get_conn), settings: 
 
     # --- метрики качества (SPEC §15)
     src = _one(conn, "SELECT count(*) AS n, count(*) FILTER (WHERE last_ok_at >= %s) AS ok FROM sources "
-                     "WHERE enabled AND type <> 'alfa_analytics'", (_since(1),))
+                     "WHERE enabled AND type NOT IN ('alfa_analytics', 'external')", (_since(1),))
     delay = _one(conn, f"SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM fetched_at - published_at)) "
                        f"AS d FROM articles a WHERE fetched_at IS NOT NULL AND published_at IS NOT NULL "
                        f"AND published_at_source NOT IN ('unknown') AND discovery_method <> 'file' AND {ts} >= %s", (since,))
@@ -155,7 +155,7 @@ def sources(conn=Depends(get_conn)):
     now = datetime.now(timezone.utc)
     out = []
     for r in rows:
-        stale = r["enabled"] and r["type"] != "alfa_analytics" and (
+        stale = r["enabled"] and r["type"] not in ("alfa_analytics", "external") and (
             r["last_ok_at"] is None or now - r["last_ok_at"] > timedelta(minutes=2 * r["poll_interval_min"]))
         out.append({k: r[k] for k in ("id", "name", "description", "homepage", "type", "trust", "enabled",
                                       "poll_interval_min", "last_polled_at", "last_ok_at", "last_error", "articles_24h")}
@@ -308,3 +308,8 @@ def llm_usage(days: int = Query(7, ge=1, le=365), conn=Depends(get_conn), settin
 @app.get("/api/taxonomy")
 def taxonomy(settings: Settings = Depends(settings_dep)):
     return yaml.safe_load(settings.path(settings.cfg.header.taxonomy_file).read_text("utf-8"))
+
+
+from .v1 import router as v1_router  # noqa: E402  (роутер ссылается на db/settings этого пакета)
+
+app.include_router(v1_router)

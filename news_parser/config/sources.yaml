@@ -156,3 +156,16 @@
   lang: ru
   poll_interval_min: 1440
   enabled: true
+
+# Ссылки, присланные через POST /api/v1/parse, домен которых не совпал ни с одним источником выше.
+# Не опрашивается (type external, discovery не запускается).
+- id: external
+  name: Внешняя ссылка
+  description: Статьи, присланные на разбор через API, с сайтов вне списка источников.
+  homepage: https://example.invalid/
+  rss: null
+  type: external
+  trust: 0.5
+  lang: ru
+  poll_interval_min: 1440
+  enabled: true

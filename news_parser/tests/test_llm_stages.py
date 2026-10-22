@@ -155,3 +155,14 @@ def test_cost_taken_from_api_usage(settings):
 
     cfg = LlmCfg.model_validate({"prices_rub_per_1k": {"fast": {"input": 1.0, "output": 2.0}}})
     assert reported_cost(SimpleNamespace(prompt_tokens=1000, completion_tokens=1000), cfg, "fast") == 3.0
+
+
+def test_body_splits_batch_on_invalid_json(settings):
+    cfg = BodyCfg(chunk_min_tokens=5, chunk_max_tokens=12, chunk_overlap_tokens=0, max_chunks_per_call=4)
+    chunks = make_chunks([f"Абзац номер {i} про ставку и кредиты." for i in range(4)], cfg)[:4]
+    ok = {"facts": [], "numbers": []}
+    # пачка из 4 дважды отдаёт мусор (запрос + повтор) → две половины по 2 чанка
+    llm, api = _client(settings, ["{битый", "{битый", ok, ok])
+    extract_body(llm, load_prompt(PROMPTS, "body_extraction"), {"id": 1}, {}, chunks, cfg, "strong")
+    assert len(api.requests) == 4
+    assert len(api.requests[2]["messages"][1]["content"].split("<chunk ")) - 1 == 2

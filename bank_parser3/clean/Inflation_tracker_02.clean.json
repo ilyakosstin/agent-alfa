@@ -1,0 +1,25 @@
+{
+  "elements": 236,
+  "logos": 3,
+  "small_images": 0,
+  "chart_text_inside": 159,
+  "chart_labels_near": 0,
+  "disclaimer": 5,
+  "page_furniture": 4,
+  "stray_letters": 34,
+  "duplicate_images": 0,
+  "empty": 0,
+  "ocr": {
+    "homoglyphs": 13,
+    "suspicious": 15,
+    "llm_fixes": 2,
+    "rejected": [
+      {
+        "wrong": "тО",
+        "right": "то"
+      }
+    ],
+    "llm_calls": 1,
+    "cost_rub": 0.012436260369000002
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "elements": 256,
+  "logos": 4,
+  "small_images": 0,
+  "chart_text_inside": 175,
+  "chart_labels_near": 0,
+  "disclaimer": 6,
+  "page_furniture": 37,
+  "stray_letters": 14,
+  "duplicate_images": 0,
+  "empty": 0,
+  "ocr": {
+    "homoglyphs": 4,
+    "suspicious": 14,
+    "llm_fixes": 9,
+    "rejected": [],
+    "llm_calls": 1,
+    "cost_rub": 0.011899380508340001
+  }
+}
