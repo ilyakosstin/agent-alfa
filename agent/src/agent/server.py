@@ -1,0 +1,422 @@
+"""HTTP-API дашборда: данные, создание компаний, запуск агента с живой лентой действий, уточняющие вопросы.
+
+Запуск: python -m agent.server [--port 8000]; статику собранного фронтенда (web/dist) отдаёт сам.
+"""
+from __future__ import annotations
+
+import asyncio
+import contextvars
+import json
+import logging
+import threading
+from datetime import datetime
+from pathlib import Path
+
+import yaml
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, ValidationError
+from pydantic_ai.messages import ModelMessagesTypeAdapter
+
+from .agent import RunResult, _usage_dict, ask_followup, make_deps, run_digest
+from .company_builder import NewCompany, create_company
+from .config import ROOT, Config, Env, load_config
+from .formatting import format_digest
+from .log import log
+from .schemas import Digest
+from .stub import stub_model
+
+cfg = load_config()
+app = FastAPI(title="Alfa news agent dashboard")
+RUN_ID: contextvars.ContextVar[str | None] = contextvars.ContextVar("run_id", default=None)
+ROLES = ["owner", "ceo", "cfo", "treasurer", "accountant", "other"]
+VIEWS = ["facts", "narrative", "tags", "raw"]
+
+
+# --------------------------------------------------------------------------- состояние прогонов и живая лента
+
+class RunState:
+    def __init__(self, run_id: str, run_dir: Path, run_cfg: Config | None = None):
+        self.run_id, self.dir = run_id, run_dir
+        self.cfg = run_cfg or cfg
+        self.events: list[dict] = []
+        self.status = "idle"          # idle | running | done | error
+        self.result: RunResult | None = None
+        self.lock = threading.Lock()
+        self.busy = False
+
+    def emit(self, ev: dict) -> None:
+        with self.lock:
+            ev = {"i": len(self.events), "ts": datetime.now().isoformat(timespec="seconds"), **ev}
+            self.events.append(ev)
+            with (self.dir / "events.jsonl").open("a", encoding="utf-8") as f:
+                f.write(json.dumps(ev, ensure_ascii=False, default=str) + "\n")
+
+
+STATES: dict[str, RunState] = {}
+
+
+class _EventHandler(logging.Handler):
+    def emit(self, record: logging.LogRecord) -> None:
+        rid = RUN_ID.get()
+        st = STATES.get(rid) if rid else None
+        if st is None or record.levelno < logging.INFO:
+            return
+        st.emit({"kind": getattr(record, "kind", "log"), "level": record.levelname.lower(),
+                 "msg": record.getMessage(), "data": getattr(record, "data", None)})
+
+
+_h = _EventHandler()
+log.setLevel(logging.DEBUG)
+log.addHandler(_h)
+
+
+def _state(run_id: str) -> RunState:
+    if run_id in STATES:
+        return STATES[run_id]
+    d = cfg.runs_dir / run_id
+    if not (d / "digest.json").exists() and not (d / "run.json").exists():
+        raise HTTPException(404, "прогон не найден")
+    st = RunState(run_id, d)
+    if (d / "run.json").exists():
+        st.cfg = _apply_settings(json.loads((d / "run.json").read_text(encoding="utf-8")).get("settings") or {})
+    ev = d / "events.jsonl"
+    if ev.exists():
+        st.events = [json.loads(x) for x in ev.read_text(encoding="utf-8").splitlines() if x.strip()]
+    st.status = "done" if (d / "digest.json").exists() else "error"
+    STATES[run_id] = st
+    return st
+
+
+def _restore(st: RunState) -> RunResult:
+    """Прогон из файлов: история сообщений и трасса нужны для уточняющих вопросов после перезапуска сервера."""
+    if st.result:
+        return st.result
+    meta = json.loads((st.dir / "run.json").read_text(encoding="utf-8")) if (st.dir / "run.json").exists() else None
+    if not meta or not (st.dir / "messages.json").exists():
+        raise HTTPException(409, "для этого прогона нет сохранённой истории сообщений — уточнения недоступны")
+    deps = make_deps(st.cfg, meta["company_id"], meta["role"], meta["question"], meta["view"], st.dir)
+    tr = st.dir / "trace.jsonl"
+    for line in tr.read_text(encoding="utf-8").splitlines() if tr.exists() else []:
+        rec = json.loads(line)
+        deps.trace.seen |= set(rec.get("result_ids", []))
+        deps.trace.records.append(rec)
+    digest = Digest.model_validate_json((st.dir / "digest.json").read_text(encoding="utf-8"))
+    msgs = ModelMessagesTypeAdapter.validate_json((st.dir / "messages.json").read_bytes())
+    st.result = RunResult(st.run_id, digest, deps, json.loads((st.dir / "usage.json").read_text(encoding="utf-8")), msgs)
+    return st.result
+
+
+def _apply_settings(st: dict) -> Config:
+    """Настройки прогона из формы → копия конфига: лимит токенов, источник базы Альфы, id модели."""
+    c = cfg
+    if st.get("max_tokens") is not None:
+        c = c.model_copy(update={"model_settings": c.model_settings.model_copy(update={"max_tokens": st["max_tokens"] or None})})
+    if st.get("alfa_source"):
+        c = c.model_copy(update={"alfa_kb": c.alfa_kb.model_copy(update={"source": st["alfa_source"]})})
+    if st.get("model_id"):
+        c = c.model_copy(update={"models": c.models.model_copy(update={"agent_id": st["model_id"]})})
+    return c
+
+
+def _hint(e: Exception) -> str:
+    m = f"{type(e).__name__}: {e}"
+    if "IncompleteToolCall" in m or "token limit" in m:
+        m += "\n→ Ответ модели не поместился в лимит токенов: увеличьте «Лимит токенов ответа» в настройках запуска."
+    return m
+
+
+def _model_for(stub: bool, company_id: str, chat: bool = False):
+    return stub_model(company_id, chat=chat) if stub else None
+
+
+def _spawn(st: RunState, fn) -> None:
+    ctx = contextvars.copy_context()
+    threading.Thread(target=lambda: ctx.run(fn), daemon=True).start()
+
+
+# --------------------------------------------------------------------------- мета и данные
+
+def _llm_configured() -> bool:
+    e = Env()
+    return bool(e.llm_api_key and e.llm_api_key != "changeme" and e.llm_strong_model and e.llm_api_base_url)
+
+
+def _taxonomy() -> dict:
+    p = ROOT.parent / "news_parser" / "config" / "taxonomy.yaml"
+    out: dict = {"macro_factors": [], "okved_sections": []}
+    if p.exists():
+        t = yaml.safe_load(p.read_text(encoding="utf-8"))
+        out = {k: t.get(k, {}).get("values", []) for k in out}
+    return out
+
+
+@app.get("/api/meta")
+def meta():
+    return {"roles": ROLES, "views": VIEWS, "default_view": cfg.company.view, "llm_configured": _llm_configured(),
+            "now": cfg.mock.now.isoformat(), "limits": cfg.limits.model_dump(), "taxonomy": _taxonomy(),
+            "settings": {"max_tokens": cfg.model_settings.max_tokens, "alfa_source": cfg.alfa_kb.source,
+                         "model_id": cfg.models.agent_id or Env().llm_strong_model},
+            "real_alfa_available": (ROOT.parent / "parsing_baseline").exists()}
+
+
+def _companies():
+    from .repos.mock import MockCompanyRepo
+    return MockCompanyRepo(cfg.data_dir)
+
+
+@app.get("/api/companies")
+def companies():
+    repo = _companies()
+    out = []
+    for cid in repo.ids():
+        b = repo.get(cid)
+        out.append({"id": cid, "name": b.name, "okved": b.raw.row.get("MAINOKVED_NAME"), "size": b.tags.size,
+                    "revenue_mln_rub": b.raw.derived.get("revenue_mln_rub"), "client_type": b.raw.row.get("CL_TYPE"),
+                    "products": b.tags.products, "drivers": b.tags.drivers,
+                    "users": [u.model_dump() for u in repo.users(cid)]})
+    return out
+
+
+@app.get("/api/companies/{cid}")
+def company(cid: str):
+    repo = _companies()
+    b = repo.get(cid)
+    if not b:
+        raise HTTPException(404, "компания не найдена")
+    return {**b.model_dump(mode="json"), "users": [u.model_dump() for u in repo.users(cid)]}
+
+
+@app.post("/api/companies", status_code=201)
+def add_company(body: NewCompany):
+    try:
+        return {"id": create_company(cfg.data_dir, body)}
+    except (ValueError, ValidationError) as e:
+        raise HTTPException(422, str(e)) from e
+
+
+def _jsonl(p: Path) -> list[dict]:
+    return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()] if p.exists() else []
+
+
+def _read(p: Path):
+    if not p.exists():
+        raise HTTPException(404, "не найдено")
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
+@app.get("/api/data/news")
+def news_list():
+    return sorted(_jsonl(cfg.data_dir / "news/feed/_index.jsonl"), key=lambda x: x["published_at"], reverse=True)
+
+
+@app.get("/api/data/news/{aid}")
+def news_item(aid: str):
+    return _read(cfg.data_dir / "news/feed" / f"{Path(aid).name}.json")
+
+
+@app.get("/api/data/web")
+def web_list():
+    return _jsonl(cfg.data_dir / "web/index.jsonl")
+
+
+@app.get("/api/data/web/{slug}")
+def web_item(slug: str):
+    return _read(cfg.data_dir / "web/pages" / f"{Path(slug).name}.json")
+
+
+@app.get("/api/data/alfa")
+def alfa_list():
+    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted((cfg.data_dir / "alfa_kb").glob("*.json"))]
+
+
+@app.get("/api/data/macro")
+def macro():
+    return {"snapshot": _read(cfg.data_dir / "macro/snapshot.json"),
+            "elasticities_csv": (cfg.data_dir / "macro/elasticities.csv").read_text(encoding="utf-8")}
+
+
+@app.get("/api/data/eval")
+def eval_data():
+    return {f: (cfg.data_dir / "eval" / f).read_text(encoding="utf-8") for f in ("scenarios.yaml", "labels.yaml")
+            if (cfg.data_dir / "eval" / f).exists()}
+
+
+# --------------------------------------------------------------------------- прогоны
+
+class RunIn(BaseModel):
+    company_id: str
+    role: str | None = None
+    question: str | None = None
+    view: str | None = None
+    stub: bool = False                    # True — AI-выводы заглушкой (mock), False — настоящая LLM
+    max_tokens: int | None = None         # лимит токенов одного ответа модели; 0 — без явного лимита
+    alfa_source: str | None = None        # mock | real | both
+    model_id: str | None = None
+
+
+class AskIn(BaseModel):
+    question: str
+    stub: bool = False
+    max_tokens: int | None = None
+    fragment: str | None = None           # ключ фрагмента дайджеста, под которым задан вопрос ("<пункт>:<раздел>")
+    context: str | None = None            # текст этого фрагмента — передаётся агенту вместе с вопросом
+
+
+@app.post("/api/runs", status_code=202)
+def start_run(body: RunIn):
+    if body.role and body.role not in ROLES:
+        raise HTTPException(422, "неизвестная роль")
+    if body.view and body.view not in VIEWS:
+        raise HTTPException(422, "неизвестный режим профиля")
+    if not body.stub and not _llm_configured():
+        raise HTTPException(409, "LLM не настроена (agent/.env) — включите режим заглушки")
+    if _companies().get(body.company_id) is None:
+        raise HTTPException(404, "компания не найдена")
+    if body.alfa_source and body.alfa_source not in ("mock", "real", "both"):
+        raise HTTPException(422, "alfa_source: mock | real | both")
+    settings = {"max_tokens": body.max_tokens, "alfa_source": body.alfa_source, "model_id": (body.model_id or "").strip() or None}
+    run_cfg = _apply_settings(settings)
+    run_id = f"{datetime.now():%Y%m%d_%H%M%S}_{body.company_id}"
+    d = run_cfg.runs_dir / run_id
+    d.mkdir(parents=True, exist_ok=True)
+    st = RunState(run_id, d, run_cfg)
+    st.status, st.busy = "running", True
+    STATES[run_id] = st
+    RUN_ID.set(run_id)
+
+    def work():
+        try:
+            st.result = run_digest(run_cfg, body.company_id, body.role, (body.question or "").strip() or None, body.view,
+                                   model=_model_for(body.stub, body.company_id), run_id=run_id)
+            st.status = "done"
+        except Exception as e:  # noqa: BLE001
+            st.status = "error"
+            st.emit({"kind": "error", "level": "error", "msg": _hint(e)})
+        finally:
+            st.busy = False
+            st.emit({"kind": "status", "level": "info", "msg": st.status, "data": {"status": st.status}})
+
+    (d / "run.json").write_text(json.dumps(
+        {"run_id": run_id, "company_id": body.company_id, "role": body.role, "question": body.question,
+         "view": body.view or cfg.company.view, "stub": body.stub, "settings": settings,
+         "created_at": datetime.now().isoformat(timespec="seconds")}, ensure_ascii=False, indent=2), encoding="utf-8")
+    _spawn(st, work)
+    return {"run_id": run_id}
+
+
+@app.get("/api/runs")
+def runs():
+    out = []
+    for d in sorted(cfg.runs_dir.iterdir(), reverse=True) if cfg.runs_dir.exists() else []:
+        if not d.is_dir() or d.name.startswith("eval_") or not (d / "run.json").exists() and not (d / "digest.json").exists():
+            continue
+        m = json.loads((d / "run.json").read_text(encoding="utf-8")) if (d / "run.json").exists() else {
+            "run_id": d.name, "company_id": d.name.split("_", 2)[-1], "role": None, "question": None, "stub": None}
+        st = STATES.get(d.name)
+        m["status"] = st.status if st else ("done" if (d / "digest.json").exists() else "error")
+        out.append(m)
+    return out
+
+
+@app.get("/api/runs/{run_id}")
+def run_detail(run_id: str):
+    st = _state(run_id)
+    d = st.dir
+    rd = lambda n: json.loads((d / n).read_text(encoding="utf-8")) if (d / n).exists() else None  # noqa: E731
+    return {"run": rd("run.json") or {"run_id": run_id}, "status": st.status, "digest": rd("digest.json"),
+            "usage": rd("usage.json"), "chat": _jsonl(d / "chat.jsonl"), "busy": st.busy,
+            "files": sorted(p.name for p in d.iterdir()), "events_total": len(st.events)}
+
+
+@app.get("/api/runs/{run_id}/file/{name}")
+def run_file(run_id: str, name: str):
+    p = cfg.runs_dir / run_id / Path(name).name
+    if not p.is_file():
+        raise HTTPException(404)
+    return FileResponse(p, filename=p.name)
+
+
+@app.get("/api/runs/{run_id}/events")
+async def run_events(run_id: str, after: int = 0):
+    """SSE: воспроизводит накопленные события и дальше шлёт новые; закрывается после status done/error."""
+    st = _state(run_id)
+
+    async def gen():
+        i = after
+        while True:
+            while i < len(st.events):
+                ev = st.events[i]
+                i += 1
+                yield f"data: {json.dumps(ev, ensure_ascii=False, default=str)}\n\n"
+                if ev["kind"] == "status":
+                    return
+            if not st.busy and st.status != "running":
+                return
+            await asyncio.sleep(0.15)
+
+    return StreamingResponse(gen(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
+
+
+@app.post("/api/runs/{run_id}/ask", status_code=202)
+def ask(run_id: str, body: AskIn):
+    st = _state(run_id)
+    if st.busy:
+        raise HTTPException(409, "агент ещё работает")
+    if not body.question.strip():
+        raise HTTPException(422, "пустой вопрос")
+    if not body.stub and not _llm_configured():
+        raise HTTPException(409, "LLM не настроена (agent/.env) — включите режим заглушки")
+    prev = _restore(st)
+    if body.max_tokens is not None:
+        ms = st.cfg.model_settings.model_copy(update={"max_tokens": body.max_tokens or None})
+        st.cfg = st.cfg.model_copy(update={"model_settings": ms})
+    st.busy, st.status = True, "running"
+    RUN_ID.set(run_id)
+    q = body.question.strip()
+    full_q = f"Контекст фрагмента дайджеста:\n{body.context.strip()}\n\nВопрос: {q}" if body.context else q
+    record = {"question": q, **({"fragment": body.fragment} if body.fragment else {})}
+    st.emit({"kind": "question", "level": "info", "msg": q})
+
+    def work():
+        try:
+            ans = ask_followup(st.cfg, prev, full_q, _model_for(body.stub, prev.deps.company_id, chat=True), record)
+            st.status = "done"
+            st.emit({"kind": "answer", "level": "info", "msg": ans.text, "data": ans.model_dump(mode="json")})
+        except Exception as e:  # noqa: BLE001
+            st.status = "error"
+            st.emit({"kind": "error", "level": "error", "msg": _hint(e)})
+        finally:
+            st.busy = False
+            st.emit({"kind": "status", "level": "info", "msg": st.status, "data": {"status": st.status}})
+
+    _spawn(st, work)
+    return {"events_from": len(st.events)}
+
+
+# --------------------------------------------------------------------------- статика фронтенда
+
+DIST = ROOT / "web" / "dist"
+if DIST.exists():
+    app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
+
+    @app.get("/{path:path}")
+    def spa(path: str):
+        f = DIST / path
+        return FileResponse(f if path and f.is_file() else DIST / "index.html")
+
+
+def main() -> None:
+    import argparse
+
+    import uvicorn
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=8000)
+    a = ap.parse_args()
+    uvicorn.run(app, host=a.host, port=a.port)
+
+
+if __name__ == "__main__":
+    main()

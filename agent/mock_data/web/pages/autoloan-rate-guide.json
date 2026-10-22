@@ -1,0 +1,45 @@
+{
+  "id": "autoloan-rate-guide",
+  "kind": "web",
+  "event_id": null,
+  "title": "Как выбрать ставку по автокредиту: кредит, ставка, платёж",
+  "url": "https://money-blog.example/autoloan-rate-guide",
+  "source": "money-blog.example",
+  "source_type": "blog",
+  "trust": 0.5,
+  "published_at": "2026-10-18T09:00:00+03:00",
+  "header": {
+    "summary": "Совет физлицам по автокредитам.",
+    "event_type": "other",
+    "okved_sections": [
+      "K"
+    ],
+    "okved_codes": [],
+    "products_affected": [],
+    "macro_factors": [],
+    "regions": [
+      "RU"
+    ],
+    "trade_countries": [],
+    "company_size_relevance": [],
+    "ownership_relevance": [],
+    "direction": "neutral",
+    "horizon": "months",
+    "business_relevance": 0.2
+  },
+  "paragraphs": [
+    "Если вы выбираете автокредит, сравнивайте ставку, платёж и срок кредита в нескольких банках.",
+    "Ключевая ставка влияет на стоимость кредита для физических лиц, но не определяет её полностью."
+  ],
+  "chunks": [
+    {
+      "idx": 0,
+      "text": "Если вы выбираете автокредит, сравнивайте ставку, платёж и срок кредита в нескольких банках."
+    },
+    {
+      "idx": 1,
+      "text": "Ключевая ставка влияет на стоимость кредита для физических лиц, но не определяет её полностью."
+    }
+  ],
+  "facts": []
+}

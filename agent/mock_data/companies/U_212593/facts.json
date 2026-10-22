@@ -1,0 +1,129 @@
+[
+  {
+    "id": "U_212593:f01",
+    "statement": "Основной вид деятельности: Деятельность ресторанов и кафе с полным ресторанным обслуживанием, кафетериев, ресторанов быстрого питания и самообслуживания (ОКВЭД 56.10.1, секция I).",
+    "kind": "observed",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "MAINOKVED_CODE",
+      "MAINOKVED_NAME"
+    ],
+    "reasoning": null,
+    "confidence": 0.95
+  },
+  {
+    "id": "U_212593:f02",
+    "statement": "Годовая выручка около 26.9 млрд ₽ — крупный бизнес.",
+    "kind": "derived",
+    "value": 26.9,
+    "unit": "млрд ₽",
+    "basis": [
+      "REVENUE_COMPANY"
+    ],
+    "reasoning": null,
+    "confidence": 0.9
+  },
+  {
+    "id": "U_212593:f03",
+    "statement": "Форма собственности: СОБСТВЕННОСТЬ ИНОСТРАННЫХ ГРАЖДАН И ЛИЦ БЕЗ ГРАЖДАНСТВА; тип клиента банка: CLIENT.",
+    "kind": "observed",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "OKFS_NAME",
+      "CL_TYPE"
+    ],
+    "reasoning": null,
+    "confidence": 0.95
+  },
+  {
+    "id": "U_212593:f04",
+    "statement": "Продукты банка у компании: лизинг, РКО.",
+    "kind": "observed",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "CL_PRODUCT_LEA_MARK",
+      "CL_PRODUCT_RKO_MARK"
+    ],
+    "reasoning": null,
+    "confidence": 0.95
+  },
+  {
+    "id": "U_212593:f05",
+    "statement": "Регион регистрации: Москва (г. Москва).",
+    "kind": "observed",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "REGION",
+      "CITY"
+    ],
+    "reasoning": null,
+    "confidence": 0.95
+  },
+  {
+    "id": "U_212593:f06",
+    "statement": "Стадия бизнеса «Бизнес в новой реальности», возраст компании 8-15 лет; принадлежит группе group_132690_sb.",
+    "kind": "observed",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "ECO_MARK_LABEL",
+      "COMPANY_AGE_YEARS_GRADATION",
+      "GROUP_ID"
+    ],
+    "reasoning": null,
+    "confidence": 0.9
+  },
+  {
+    "id": "U_212593:f07",
+    "statement": "Основные поставщики по доле платежей: секция G — 53%, секция L — 4%.",
+    "kind": "derived",
+    "value": 0.5286,
+    "unit": "доля",
+    "basis": [
+      "df_Uid_payment_hack"
+    ],
+    "reasoning": null,
+    "confidence": 0.8
+  },
+  {
+    "id": "U_212593:f08",
+    "statement": "Основные покупатели по доле поступлений: секция G — 90%.",
+    "kind": "derived",
+    "value": 0.8962,
+    "unit": "доля",
+    "basis": [
+      "df_Uid_payment_hack"
+    ],
+    "reasoning": null,
+    "confidence": 0.8
+  },
+  {
+    "id": "U_212593:f09",
+    "statement": "Крупнейший контрагент даёт 39% оборота; доля контрагентов с ВЭД — 3% (покрытие профилями 42%).",
+    "kind": "derived",
+    "value": 0.3918,
+    "unit": "доля",
+    "basis": [
+      "df_Uid_payment_hack"
+    ],
+    "reasoning": null,
+    "confidence": 0.7
+  },
+  {
+    "id": "U_212593:f10",
+    "statement": "Вероятно, чувствительна к ключевой ставке: есть кредитные/лизинговые обязательства.",
+    "kind": "estimate",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "CL_PRODUCT_LOA_MARK",
+      "CL_PRODUCT_LEA_MARK"
+    ],
+    "reasoning": "Наличие кредита или лизинга означает обслуживание долга по плавающей или пересматриваемой ставке; размер долга в данных отсутствует.",
+    "confidence": 0.6
+  }
+]

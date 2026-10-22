@@ -1,0 +1,63 @@
+{
+  "id": "7",
+  "kind": "article",
+  "event_id": "ev_duty",
+  "title": "Импортная техника подорожает: пошлины вырастут до 12%",
+  "url": "https://example.test/news/7",
+  "source": "Коммерсантъ",
+  "source_type": "media",
+  "trust": 0.85,
+  "published_at": "2026-10-18T13:48:00+03:00",
+  "header": {
+    "summary": "Пересказ решения ЕЭК: пошлины до 12% (расходится с первоисточником).",
+    "event_type": "foreign_trade",
+    "okved_sections": [
+      "G",
+      "C"
+    ],
+    "okved_codes": [],
+    "products_affected": [
+      "FOREIGN_TRADE"
+    ],
+    "macro_factors": [],
+    "regions": [
+      "RU"
+    ],
+    "trade_countries": [
+      "КИТАЙ"
+    ],
+    "company_size_relevance": [],
+    "ownership_relevance": [],
+    "direction": "risk",
+    "horizon": "months",
+    "business_relevance": 0.75
+  },
+  "paragraphs": [
+    "Ввозные пошлины на бытовую технику вырастут до 12% с декабря, сообщили в ЕЭК.",
+    "Ритейлеры допускают рост розничных цен на 5–8%."
+  ],
+  "chunks": [
+    {
+      "idx": 0,
+      "text": "Ввозные пошлины на бытовую технику вырастут до 12% с декабря, сообщили в ЕЭК."
+    },
+    {
+      "idx": 1,
+      "text": "Ритейлеры допускают рост розничных цен на 5–8%."
+    }
+  ],
+  "facts": [
+    {
+      "text": "Ввозные пошлины на бытовую технику вырастут до 12% с декабря",
+      "quote": "Ввозные пошлины на бытовую технику вырастут до 12% с декабря",
+      "chunk_idx": 0,
+      "kind": "fact"
+    },
+    {
+      "text": "Ритейлеры допускают рост розничных цен на 5–8%",
+      "quote": "Ритейлеры допускают рост розничных цен на 5–8%",
+      "chunk_idx": 1,
+      "kind": "forecast"
+    }
+  ]
+}

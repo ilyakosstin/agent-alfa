@@ -1,0 +1,115 @@
+[
+  {
+    "id": "U_276153:f01",
+    "statement": "Основной вид деятельности: Деятельность заказчика-застройщика, генерального подрядчика (ОКВЭД 71.12.2, секция M).",
+    "kind": "observed",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "MAINOKVED_CODE",
+      "MAINOKVED_NAME"
+    ],
+    "reasoning": null,
+    "confidence": 0.95
+  },
+  {
+    "id": "U_276153:f02",
+    "statement": "Годовая выручка около 42.7 млрд ₽ — крупный бизнес.",
+    "kind": "derived",
+    "value": 42.7,
+    "unit": "млрд ₽",
+    "basis": [
+      "REVENUE_COMPANY"
+    ],
+    "reasoning": null,
+    "confidence": 0.9
+  },
+  {
+    "id": "U_276153:f03",
+    "statement": "Форма собственности: ЧАСТНАЯ СОБСТВЕННОСТЬ; тип клиента банка: PROSPECT.",
+    "kind": "observed",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "OKFS_NAME",
+      "CL_TYPE"
+    ],
+    "reasoning": null,
+    "confidence": 0.95
+  },
+  {
+    "id": "U_276153:f04",
+    "statement": "Продукты банка у компании: нет действующих продуктов.",
+    "kind": "observed",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "CL_PRODUCT_RKO_MARK"
+    ],
+    "reasoning": null,
+    "confidence": 0.95
+  },
+  {
+    "id": "U_276153:f05",
+    "statement": "Регион регистрации: Москва (г. Москва).",
+    "kind": "observed",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "REGION",
+      "CITY"
+    ],
+    "reasoning": null,
+    "confidence": 0.95
+  },
+  {
+    "id": "U_276153:f06",
+    "statement": "Стадия бизнеса «Оптимизация», возраст компании 16-25 лет; принадлежит группе group_134409_sb.",
+    "kind": "observed",
+    "value": null,
+    "unit": null,
+    "basis": [
+      "ECO_MARK_LABEL",
+      "COMPANY_AGE_YEARS_GRADATION",
+      "GROUP_ID"
+    ],
+    "reasoning": null,
+    "confidence": 0.9
+  },
+  {
+    "id": "U_276153:f07",
+    "statement": "Основные поставщики по доле платежей: секция F — 62%, секция G — 21%.",
+    "kind": "derived",
+    "value": 0.6186,
+    "unit": "доля",
+    "basis": [
+      "df_Uid_payment_hack"
+    ],
+    "reasoning": null,
+    "confidence": 0.8
+  },
+  {
+    "id": "U_276153:f08",
+    "statement": "Основные покупатели по доле поступлений: секция F — 57%, секция I — 43%.",
+    "kind": "derived",
+    "value": 0.5659,
+    "unit": "доля",
+    "basis": [
+      "df_Uid_payment_hack"
+    ],
+    "reasoning": null,
+    "confidence": 0.8
+  },
+  {
+    "id": "U_276153:f09",
+    "statement": "Крупнейший контрагент даёт 55% оборота; доля контрагентов с ВЭД — 12% (покрытие профилями 62%).",
+    "kind": "derived",
+    "value": 0.5505,
+    "unit": "доля",
+    "basis": [
+      "df_Uid_payment_hack"
+    ],
+    "reasoning": null,
+    "confidence": 0.7
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "id": "construction-market-paywall",
+  "kind": "web",
+  "event_id": null,
+  "title": "Аналитика рынка стройматериалов: полный отчёт по подписке",
+  "url": "https://analytics-paywall.example/construction-market-paywall",
+  "source": "analytics-paywall.example",
+  "source_type": "media",
+  "trust": 0.7,
+  "published_at": "2026-10-17T09:00:00+03:00",
+  "poison_pill": "paywall"
+}

@@ -1,0 +1,112 @@
+"""Самопроверка ответа кодом (SPEC §8): при нарушении — ModelRetry с описанием, что исправить."""
+from __future__ import annotations
+
+from pydantic_ai import Agent, ModelRetry, RunContext
+
+from .deps import AgentDeps
+from .log import log
+from .schemas import ChatAnswer, Claim, Digest, Insight
+from .textnorm import normalize
+
+_PREFIX = {"news_fact": ("article:", "web:"), "alfa_view": ("alfa:",), "company_data": ("company:",)}
+
+
+def check_claim(deps: AgentDeps, c: Claim, where: str) -> list[str]:
+    errs: list[str] = []
+    for r in c.refs:
+        if e := deps.ref_error(r):
+            errs.append(f"{where}: {e}")
+    if c.origin in _PREFIX:
+        if not c.refs:
+            errs.append(f"{where}: для origin={c.origin} нужен ref")
+        bad = [r for r in c.refs if not r.startswith(_PREFIX[c.origin])]
+        if bad:
+            errs.append(f"{where}: origin={c.origin} допускает только ссылки {'/'.join(_PREFIX[c.origin])}, а не {bad}")
+    elif not c.refs:
+        errs.append(f"{where}: для model_inference укажи в refs данные, из которых следует вывод")
+    if c.origin in ("news_fact", "alfa_view"):
+        if not c.quote:
+            errs.append(f"{where}: для {c.origin} обязательна дословная quote")
+        else:
+            nq = normalize(c.quote)
+            texts = [deps.resolve_text(r) for r in c.refs if not deps.ref_error(r)]
+            if not any(t and nq in normalize(t) for t in texts):
+                errs.append(f"{where}: цитата не найдена дословно в {c.refs}: «{c.quote[:80]}»")
+    return errs
+
+
+def check_insight(deps: AgentDeps, it: Insight, i: int) -> list[str]:
+    w = f"items[{i}]"
+    errs: list[str] = []
+    if not it.sources:
+        errs.append(f"{w}: пустой sources")
+    for s in it.sources:
+        if not s.startswith(("article:", "web:")) or "#" in s:
+            errs.append(f"{w}: source '{s}' должен быть article:<id> или web:<slug>")
+        elif e := deps.ref_error(s):
+            errs.append(f"{w}: {e}")
+    for r in it.basis:
+        if e := deps.ref_error(r):
+            errs.append(f"{w}.basis: {e}")
+    for name, claims in (("what_happened", it.what_happened), ("why_it_matters", it.why_it_matters),
+                         ("consequences", it.consequences), ("bank_view", it.bank_view)):
+        if name != "bank_view" and not claims:
+            errs.append(f"{w}: пустое поле {name} (ответь на все шесть вопросов)")
+        for j, c in enumerate(claims):
+            errs += check_claim(deps, c, f"{w}.{name}[{j}]")
+    if not any(c.origin == "company_data" for c in it.why_it_matters):
+        errs.append(f"{w}.why_it_matters: нужен хотя бы один claim с origin=company_data (факт о компании)")
+    if not it.actions:
+        errs.append(f"{w}: пустое поле actions")
+    if not it.basis:
+        errs.append(f"{w}: пустое поле basis")
+    if not it.bank_view and not it.no_bank_view:
+        errs.append(f"{w}: bank_view пуст — найди позицию банка (search_alfa_kb) или поставь no_bank_view=true")
+    if it.bank_view and it.no_bank_view:
+        errs.append(f"{w}: no_bank_view=true, но bank_view не пуст")
+    return errs
+
+
+def check_digest(deps: AgentDeps, d: Digest) -> list[str]:
+    errs: list[str] = []
+    if len(d.items) > deps.cfg.digest.max_items:
+        errs.append(f"пунктов {len(d.items)}, максимум {deps.cfg.digest.max_items}: оставь самые важные")
+    events: dict[str, int] = {}
+    for i, it in enumerate(d.items):
+        errs += check_insight(deps, it, i)
+        a = deps.article_by_ref(it.sources[0]) if it.sources else None
+        key = (a.event_id if a and a.event_id else it.sources[0] if it.sources else f"#{i}")
+        if key in events:
+            errs.append(f"items[{i}] дублирует событие items[{events[key]}] ({key}): объедини через get_event_cluster")
+        events.setdefault(key, i)
+    return errs
+
+
+def check_chat(deps: AgentDeps, a: ChatAnswer) -> list[str]:
+    errs: list[str] = []
+    for j, c in enumerate(a.claims):
+        errs += check_claim(deps, c, f"claims[{j}]")
+    return errs
+
+
+def _raise(deps: AgentDeps, errs: list[str]) -> None:
+    if errs:
+        deps.counters.output_retries += 1
+        log.warning("валидатор отклонил ответ (попытка %d): %s", deps.counters.output_retries, "; ".join(errs[:12]),
+                    extra={"kind": "retry", "data": {"errors": errs[:12]}})
+        raise ModelRetry("Исправь ответ:\n- " + "\n- ".join(errs[:12]))
+
+
+def register_validators(agent: Agent, kind: str) -> None:
+    if kind == "digest":
+        @agent.output_validator
+        def _v(ctx: RunContext[AgentDeps], out: Digest) -> Digest:
+            _raise(ctx.deps, check_digest(ctx.deps, out))
+            log.info("валидатор: дайджест принят (%d пунктов)", len(out.items))
+            return out
+    else:
+        @agent.output_validator
+        def _c(ctx: RunContext[AgentDeps], out: ChatAnswer) -> ChatAnswer:
+            _raise(ctx.deps, check_chat(ctx.deps, out))
+            log.info("валидатор: ответ принят (%d claims)", len(out.claims))
+            return out
