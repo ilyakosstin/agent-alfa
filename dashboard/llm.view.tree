@@ -1,0 +1,52 @@
+$bog_agentalfa_dashboard_llm $mol_page
+	api $bog_agentalfa_dashboard_api
+	title \LLM
+	days 7
+	body /
+		<= Cards $mol_view
+			sub /
+				<= Spent $bog_agentalfa_dashboard_card
+					title \Потрачено сегодня
+					value <= spent \
+				<= Remaining $bog_agentalfa_dashboard_card
+					title \Остаток бюджета
+					value <= remaining \
+					note <= budget \
+				<= Calls $bog_agentalfa_dashboard_card
+					title <= calls_title \
+					value <= calls \
+		<= Budget $mol_portion
+			portion <= budget_portion 0
+		<= Days_section $mol_section
+			title \Расход по дням, ₽
+			content /
+				<= Days_chart $mol_chart
+					graphs /
+						<= Cost_bars $mol_plot_bar
+							title \Стоимость, ₽
+							color \var(--bog_agentalfa_dashboard_accent)
+							series_y <= cost_y /number
+						<= Cost_ruler $mol_plot_ruler_vert
+							title \₽
+						<= Cost_marks $mol_plot_mark_hor
+							labels <= day_labels /string
+		<= Days_table_section $mol_section
+			title \По дням
+			content /
+				<= Days_table $mol_grid
+					records <= day_records *
+		<= Stages_section $mol_section
+			title \По стадиям
+			content /
+				<= Stages $mol_grid
+					records <= stage_records *
+		<= Models_section $mol_section
+			title \По моделям
+			content /
+				<= Models $mol_grid
+					records <= model_records *
+		<= Errors_section $mol_section
+			title \Последние ошибки
+			content /
+				<= Errors $mol_grid
+					records <= error_records *

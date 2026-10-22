@@ -1,0 +1,15 @@
+$bog_agentalfa_dashboard_dist $mol_section
+	api $bog_agentalfa_dashboard_api
+	axis \
+	counts /
+	content <= rows /
+	Row* $mol_view
+		sub /
+			<= Row_label* $mol_view
+				attr *
+					title <= row_hint* \
+				sub / <= row_label* \
+			<= Row_portion* $mol_portion
+				portion <= row_portion* 0
+			<= Row_count* $mol_view
+				sub / <= row_count* \

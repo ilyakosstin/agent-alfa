@@ -1,0 +1,35 @@
+$bog_agentalfa_dashboard_sources $mol_page
+	api $bog_agentalfa_dashboard_api
+	title \Источники
+	tools /
+		<= Summary $mol_view
+			sub / <= summary \
+	body /
+		<= Table $mol_list
+			rows <= rows /
+	Head $mol_view
+		sub /
+			<= Head_name $mol_view sub / <= head_name \Источник
+			<= Head_type $mol_view sub / <= head_type \Тип
+			<= Head_method $mol_view sub / <= head_method \Discovery
+			<= Head_ok $mol_view sub / <= head_ok \Последний успех
+			<= Head_error $mol_view sub / <= head_error \Ошибка
+			<= Head_count $mol_view sub / <= head_count \За 24 ч
+	Row* $mol_view
+		attr *
+			^
+			bog_agentalfa_dashboard_sources_stale <= row_stale* false
+		sub /
+			<= Name* $mol_link
+				uri <= row_homepage* \
+				target \_blank
+				hint <= row_description* \
+				title <= row_name* \
+			<= Type* $mol_view sub / <= row_type* \
+			<= Method* $mol_view sub / <= row_method* \
+			<= Ok* $mol_view
+				attr *
+					title <= row_ok_exact* \
+				sub / <= row_ok* \
+			<= Error* $mol_view sub / <= row_error* \
+			<= Count* $mol_view sub / <= row_count* \

@@ -1,0 +1,96 @@
+# Все пороги и настройки пайплайна. Код их только читает (SPEC §11).
+
+pipeline:
+  tick_sec: 60
+  batch_size: 20                 # статей за один проход очереди на стадию
+  max_article_age_days: 3
+  max_attempts: 3                # повторы для failed_* статей
+  stages: [fetch, extract, filter, header, body]   # можно отключать стадии
+
+discovery:
+  chain: [rss, sitemap, homepage_heuristic, fallback]
+  rss_candidate_paths: [/rss, /rss.xml, /feed, /rss/news, /export/rss2/index.xml]
+  sitemap_candidate_paths: [/sitemap-news.xml, /sitemap_news.xml, /news-sitemap.xml, /sitemap.xml]
+  sitemap_max_children: 3
+  heuristic_min_group_size: 5
+  heuristic_min_score: 10
+  max_links_per_source: 100
+
+http:
+  user_agent: "AlfaHackNewsBot/0.1 (+https://github.com/ilyakosstin/agent-alfa)"
+  connect_timeout_sec: 10
+  read_timeout_sec: 20
+  max_retries: 3
+  min_interval_per_domain_sec: 2
+  domain_intervals_sec:          # сайты с жёстким антиботом — реже
+    tass.ru: 10
+  host_cooldown_min: 15          # после отказа (сеть, 5xx, 403/429) хост не трогаем N минут
+  robots_cache_ttl_min: 360
+  max_response_mb: 10
+
+urls:
+  strip_params: ["utm_*", fbclid, gclid, yclid, from, ref, rss]
+
+extraction:
+  min_text_chars: 500
+  junk_paragraph_chars: 40       # абзац короче — «мусорный»
+  junk_paragraph_share: 0.6      # доля мусорных абзацев, при которой включается фолбэк
+  llm_fallback: true
+  llm_fallback_max_chars: 30000
+  llm_fallback_min_overlap: 0.9
+
+relevance:
+  rubrics_file: config/rubrics.yaml
+  classifier_path: models/relevance_clf.joblib
+  metrics_path: models/relevance_metrics.json
+  dataset_path: datasets/relevance/labeled.jsonl
+  label_sample_size: 300
+  label_max_source_share: 0.25
+  label_lead_chars: 500
+  target_recall: 0.95
+  features: tfidf                # tfidf | embedding
+
+header:
+  model: fast
+  max_input_chars: 6000
+  max_facts: 3
+  taxonomy_file: config/taxonomy.yaml
+
+body:
+  model: strong
+  min_business_relevance: 0.3
+  chunk_min_tokens: 300
+  chunk_max_tokens: 500
+  chunk_overlap_tokens: 50
+  max_chunks_per_call: 4         # длинные материалы (аналитика) идут в body несколькими вызовами
+  token_counter: chars_div_4     # chars_div_4 | tiktoken
+
+embeddings:
+  provider: api                  # api | local | none (на API кейса /embeddings сейчас нет → эмбеддинги выключены)
+  model: intfloat/multilingual-e5-small   # для provider: local; для api — LLM_EMBEDDING_MODEL
+  dim: 384
+  batch_size: 32
+
+alfa_analytics:
+  source_id: alfa
+  dirs: [../parsing_baseline]    # каталоги с Markdown аналитики (относительно news_parser/)
+  glob: "*.md"
+
+llm:
+  temperature: 0
+  request_timeout_sec: 180
+  max_retries: 1
+  request_params:                # доп. параметры запроса по ролям
+    strong: {reasoning_effort: none}   # GLM — рассуждающая; для извлечения рассуждения не нужны, без них в ~10 раз быстрее
+  daily_budget_rub: 200          # из общих 500 ₽ команды; остальное — ранжирование и интерпретация
+  budget_timezone: Europe/Moscow
+  # Стоимость берётся из usage.cost ответа API кейса (рубли, лимит ключа 500 ₽/сутки).
+  # Цены ниже — запасной вариант, если API перестанет её отдавать.
+  prices_rub_per_1k:
+    fast:   {input: 0.006, output: 0.006}
+    strong: {input: 0.04, output: 0.04}
+
+logging:
+  level: INFO
+  file: logs/pipeline.log
+  rotate_mb: 20

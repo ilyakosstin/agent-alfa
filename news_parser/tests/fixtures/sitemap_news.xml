@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+<url><loc>https://example.ru/news/fresh-article-about-rates</loc>
+<news:news><news:publication_date>__FRESH__</news:publication_date><news:title>Свежая статья</news:title></news:news></url>
+<url><loc>https://example.ru/news/old-article-about-rates</loc>
+<news:news><news:publication_date>2020-01-01T00:00:00Z</news:publication_date><news:title>Старая статья</news:title></news:news></url>
+</urlset>
