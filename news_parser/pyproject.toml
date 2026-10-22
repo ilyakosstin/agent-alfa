@@ -29,7 +29,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # Локальные эмбеддинги (embeddings.provider: local). Тянут torch, поэтому вынесены отдельно.
-local-embeddings = ["sentence-transformers>=3.0"]
+local-embeddings = ["sentence-transformers>=3.0", "torch>=2.4"]
 
 [project.scripts]
 news-parser = "news_parser.__main__:main"
@@ -47,3 +47,12 @@ packages = ["src/news_parser"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+# В Docker (Linux) — CPU-сборка torch без CUDA (~200 МБ вместо ~2,5 ГБ)
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

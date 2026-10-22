@@ -50,7 +50,7 @@ relevance:
   label_max_source_share: 0.25
   label_lead_chars: 500
   target_recall: 0.95
-  features: tfidf                # tfidf | embedding
+  features: embedding            # tfidf | embedding
 
 header:
   model: fast
@@ -68,9 +68,9 @@ body:
   token_counter: chars_div_4     # chars_div_4 | tiktoken
 
 embeddings:
-  provider: api                  # api | local | none (на API кейса /embeddings сейчас нет → эмбеддинги выключены)
-  model: intfloat/multilingual-e5-small   # для provider: local; для api — LLM_EMBEDDING_MODEL
-  dim: 384
+  provider: local                # api | local | none (на API кейса /embeddings нет → локальная модель, sentence-transformers)
+  model: intfloat/multilingual-e5-base    # для provider: local; для api — LLM_EMBEDDING_MODEL (выбор — rag/README.md)
+  dim: 768
   batch_size: 32
 
 alfa_analytics:

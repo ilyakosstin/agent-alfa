@@ -92,7 +92,7 @@ uv run python -m news_parser models
 | `LLM_API_BASE_URL`, `LLM_API_KEY` | OpenAI-совместимый API с моделями из Приложения 3 кейса |
 | `LLM_FAST_MODEL` | Gemma 4 26B A4B: фолбэк извлечения, разметка датасета, header |
 | `LLM_STRONG_MODEL` | GLM-5.3-Flash: body |
-| `LLM_EMBEDDING_MODEL` | модель эмбеддингов на том же API; пусто — эмбеддинги не считаются |
+| `LLM_EMBEDDING_MODEL` | только для `embeddings.provider: api` (на API кейса `/embeddings` нет); по умолчанию эмбеддинги локальные — `intfloat/multilingual-e5-base`, см. `config/pipeline.yaml` |
 | `POSTGRES_*`, `DATABASE_URL` | БД (в compose хост — `db`, локально — `localhost`) |
 
 ### Docker
@@ -106,7 +106,7 @@ open http://localhost:8000/docs    # Swagger API
 ### Локально
 
 ```bash
-uv sync
+uv sync --extra local-embeddings   # с локальной моделью эмбеддингов (torch; в Docker ставится CPU-сборка)
 docker compose up -d db            # или свой PostgreSQL с pgvector; DATABASE_URL=...@localhost:5432/news
 uv run python -m news_parser migrate
 uv run python -m news_parser seed-sources
@@ -129,7 +129,30 @@ uv run pytest                                   # тесты, без сети и
 | `reprocess --stage <stage> [--since YYYY-MM-DD] [--source <id>]` | откатить статьи на вход стадии (например, после смены промпта) |
 | `label-relevance [--n 300] [--no-collect]` | набрать и разметить датасет релевантности |
 | `train-relevance` | обучить классификатор |
+| `score-relevance [--apply]` | прогнать классификатор по уже прошедшим фильтр статьям (`prefilter_score`); `--apply` отсеивает ещё не размеченные LLM (`prefiltered`) ниже порога |
+| `embed [--all]` | досчитать эмбеддинги статей (заголовок + summary) и чанков; `--all` — пересчитать после смены модели |
 | `models` | id моделей на LLM API |
+
+### Эмбеддинги и классификатор
+
+На LLM API кейса нет `/embeddings`, поэтому эмбеддинги считает локальная модель `intfloat/multilingual-e5-base`
+(768, sentence-transformers, CPU; ~50 мс на чанк). Модель выбрана сравнением e5-small / base / large и
+`deepvk/USER-bge-m3` на вопросах к аналитике ([`../rag/README.md`](../rag/README.md)). Эмбеддинги нужны для:
+
+- **поиска** `GET /api/v1/news/search` (гибрид full-text + векторы через RRF, [`docs/api_v1.md`](docs/api_v1.md));
+- **классификатора релевантности** (`relevance.features: embedding`);
+- кластеризации событий в будущем (`events.embedding`).
+
+Классификатор на 600 размеченных Gemma статьях (556 business / 44 not_business), 5-fold CV при recall(business) = 0,95:
+
+| Признаки | Датасет | precision / recall not_business | Отсев |
+|---|---|---|---|
+| TF-IDF (было) | 300 | 0,33 / 0,39 | 7% |
+| TF-IDF | 600 | 0,46 / 0,52 | 8% |
+| **e5-base** | 600 | **0,48 / 0,57** | 9% |
+
+Ниже порога оказываются, например, «Памятник драматургу Шварцу», «Ватикан об обследовании папы», «ДТП в Тюменской
+области». Классификатор применяется только к рубрикам вне `allow`/`stop` из `config/rubrics.yaml`.
 
 ## 6. Сопровождение
 
@@ -137,11 +160,12 @@ uv run pytest                                   # тесты, без сети и
 
 **Переобучить классификатор:**
 ```bash
-uv run python -m news_parser label-relevance --n 300   # дополняет datasets/relevance/labeled.jsonl
+uv run python -m news_parser label-relevance --n 600   # дополнить datasets/relevance/labeled.jsonl до 600
 # при желании поправить разметку руками
 uv run python -m news_parser train-relevance           # models/relevance_clf.joblib + relevance_metrics.json
+uv run python -m news_parser score-relevance --apply   # применить к уже прошедшим фильтр
 ```
-Порог `drop_threshold` подбирается на 5-fold CV так, чтобы recall класса business был ≥ `relevance.target_recall` (0.95). Признаки — `relevance.features`: `tfidf` по умолчанию (не требует внешних моделей) или `embedding`. Метрики после обучения — в `models/relevance_metrics.json` и в `/api/stats` → `quality.classifier_metrics`. Без классификатора фильтр работает только по рубрикам (warning в логе).
+Порог `drop_threshold` подбирается на 5-fold CV так, чтобы recall класса business был ≥ `relevance.target_recall` (0.95). Признаки — `relevance.features`: `embedding` (по умолчанию, e5-base + логистическая регрессия) или `tfidf` (без внешних моделей). Метрики после обучения — в `models/relevance_metrics.json` и в `/api/stats` → `quality.classifier_metrics`. Без классификатора фильтр работает только по рубрикам (warning в логе).
 
 **Поменять промпт:** правка в `prompts/*.md`, затем `reprocess --stage header` (или `body`). Статьи вернутся в очередь.
 
@@ -169,11 +193,10 @@ uv run python -m news_parser train-relevance           # models/relevance_clf.jo
 - Агент онбординга сайтов, на которых цепочка не сработала (сейчас: `edisclosure` — 403, `minfin` — 503, `rosstat` — сертификат НУЦ Минцифры, `economy`, `regulation` — не резолвятся из сети разработки; из другой сети могут заработать).
 - Playwright для JS-сайтов.
 - PDF-аналитика сейчас приходит через внешний PDF-парсер (`../bank_parser3`) в Markdown; встроить его как стадию.
-- Локальная embedding-модель (`embeddings.provider: local`, `uv sync --extra local-embeddings`) — **согласовать с организаторами** (в списке кейса только LLM). По умолчанию эмбеддинги берутся с API кейса, если он их отдаёт, иначе не считаются.
+- Векторный индекс (HNSW) в pgvector — когда статей станет больше десятков тысяч; сейчас поиск — полный перебор.
 
 ### Отличия от SPEC
 
-- Классификатор по умолчанию на TF-IDF (`relevance.features: tfidf`), а не на эмбеддингах: не зависит от неразрешённой embedding-модели. Эмбеддинги поддержаны (`features: embedding`).
 - В промпт header подставляется компактная выжимка таксономии (`код — описание`, длинные списки одной строкой), а не YAML целиком: меньше токенов на каждую статью.
 - Чанки строятся сразу после фильтра (не на стадии body), чтобы работать при исчерпанном бюджете.
 - body для длинных материалов вызывается несколькими пачками (`body.max_chunks_per_call`).

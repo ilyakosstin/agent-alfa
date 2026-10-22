@@ -46,6 +46,7 @@ services:
     volumes:
       - ./config:/app/config:ro
       - ./models:/app/models:ro
+      - hf_cache:/root/.cache/huggingface      # модель эмбеддингов для поиска /api/v1/news/search
     ports:
       - "8000:8000"
     restart: unless-stopped

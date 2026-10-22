@@ -17,8 +17,8 @@ flowchart LR
 
     PDF --> BP3[bank_parser3<br/>PDF → чистый Markdown<br/>VLM + очистка + OCR-фикс]
     BP3 -->|clean/*.md| NP
-    BP3 -->|clean/*.blocks.jsonl| RAG[rag<br/>BM25 + LLM-реранкинг<br/>ответы с цитатами]
-    WEB --> NP[news_parser<br/>сбор, извлечение, фильтр,<br/>header/body LLM]
+    BP3 -->|clean/*.blocks.jsonl| RAG[rag<br/>BM25 + векторы + LLM-реранкинг<br/>ответы с цитатами]
+    WEB --> NP[news_parser<br/>сбор, извлечение, фильтр,<br/>header/body LLM, эмбеддинги]
     NP --> PG[(PostgreSQL)]
     PG --> API[news_parser API v1<br/>/news, /news/search, /parse]
 
@@ -39,7 +39,7 @@ flowchart LR
 |---|---|---|---|
 | [`news_parser/`](news_parser) | Сбор новостей с 13 источников (Интерфакс, РБК, ПРАЙМ, Ведомости, Коммерсантъ, ЦБ, Мосбиржа …) и аналитики Альфы: извлечение текста, дедупликация, фильтр «не про бизнес», LLM-разметка в осях клиентских данных (header) и атомарные факты/числа с проверенными цитатами (body). PostgreSQL, FastAPI, Docker | работает: 6–7 источников дают статьи, ~450 статей в БД, ~0,15 ₽ на статью | [README](news_parser/README.md), [SPEC](news_parser/SPEC.md), [API v1](news_parser/docs/api_v1.md) |
 | [`bank_parser3/`](bank_parser3) | PDF аналитики → чистый Markdown: opendataloader-pdf + docling + OCR, графики описывает VLM; постобработка убирает логотипы, текст графиков, дисклеймеры, колонтитулы и чинит ошибки OCR (детерминированно + LLM с проверкой) | работает на 9 материалах кейса | [README](bank_parser3/README.md) |
-| [`rag/`](rag) | База знаний по аналитике Альфы: чанки по секциям, LLM-разметка, BM25 с лемматизацией, переформулировка запроса + RRF, LLM-реранкинг, ответы с дословными цитатами и ссылкой на страницу; адаптер под инструменты агента | работает, метрики — в README | [README](rag/README.md) |
+| [`rag/`](rag) | База знаний по аналитике Альфы: чанки по секциям, LLM-разметка, BM25 с лемматизацией + векторный поиск (e5-base), переформулировка запроса + RRF, LLM-реранкинг, ответы с дословными цитатами и ссылкой на страницу; адаптер под инструменты агента | работает, метрики — в README | [README](rag/README.md) |
 | `agent/` | Агент (Илья) | спецификация, мок-версия в работе | [SPEC](agent/SPEC.md), [TOOLS](agent/TOOLS.md) |
 | `dashboard/` | Админский дашборд парсера на $mol | работает | [README](dashboard/README.md) |
 | `parsing_baseline/` | Markdown аналитики от первой версии PDF-парсера (до очистки) — оставлен для сравнения; актуальные — `bank_parser3/clean/` | архив | — |
@@ -54,7 +54,7 @@ flowchart LR
    стадии, что у новостей. Блоки индексирует `rag build`.
 2. **Новости.** `news_parser` worker раз в `tick_sec` опрашивает источники (`config/sources.yaml`) → canonical URL → скачивание
    (robots.txt, rate limit, защита от SSRF) → trafilatura + JSON-LD → дедупликация по тексту → фильтр по рубрикам и
-   классификатору (TF-IDF + logreg, recall 0,95) → чанки → **header** (Gemma 4 26B: тип события, ОКВЭД, продукты банка,
+   классификатору (эмбеддинги e5-base + logreg, recall 0,95) → чанки → **header** (Gemma 4 26B: тип события, ОКВЭД, продукты банка,
    регионы, страны ВЭД, макрофакторы, размер бизнеса, `business_relevance`) → **body** (GLM-5.3-Flash: факты
    `fact/forecast/opinion` и числа, каждое с дословной цитатой, проверенной кодом).
 3. **Разбор по запросу.** Агент присылает URL в `POST /api/v1/parse` → worker прогоняет его вне очереди за 20–40 с.
@@ -78,7 +78,9 @@ flowchart LR
 | bank_parser3 описание графиков | Qwen3-VL-30B-A3B (`qwen/qwen3-vl-30b-a3b-instruct`) | картинки |
 | rag генерация вопросов и LLM-судья | DeepSeek-V4.1-Flash | оценка другой моделью |
 
-Эндпоинта эмбеддингов на API нет, поэтому поиск — лексический (BM25 / full-text PostgreSQL) с LLM-переформулировкой и реранкингом.
+Эндпоинта эмбеддингов на API нет, поэтому эмбеддинги считает локальная модель `intfloat/multilingual-e5-base`
+(sentence-transformers, CPU, без бюджета). Поиск везде гибридный: BM25 / full-text PostgreSQL + векторы через RRF;
+в `rag` — ещё LLM-переформулировка и реранкинг. Классификатор «бизнес / не бизнес» в `news_parser` — тоже на эмбеддингах.
 
 **Бюджет.** Лимит ключа 500 ₽/сутки делится: `news_parser` — `llm.daily_budget_rub: 200` (считается по `llm_calls`,
 при исчерпании LLM-стадии ждут следующих суток, остальные работают), агент — `limits.daily_budget_rub: 250`

@@ -313,3 +313,15 @@ def taxonomy(settings: Settings = Depends(settings_dep)):
 from .v1 import router as v1_router  # noqa: E402  (роутер ссылается на db/settings этого пакета)
 
 app.include_router(v1_router)
+
+
+@app.on_event("startup")
+def _warm_embedder() -> None:
+    """Загрузить модель эмбеддингов в фоне, чтобы первый /api/v1/news/search не ждал её ~5 с."""
+    import threading
+
+    from .v1 import _embedder
+
+    if get_settings().cfg.embeddings.provider == "local":
+        threading.Thread(target=lambda: _embedder().embed_one("прогрев", kind="query", stage="search"),
+                         daemon=True).start()

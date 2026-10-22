@@ -10,7 +10,7 @@ WORKDIR /app
 
 # Зависимости отдельным слоем: пересобираются только при смене lock-файла
 COPY pyproject.toml uv.lock README.md ./
-RUN uv sync --frozen --no-dev --no-install-project
+RUN uv sync --frozen --no-dev --extra local-embeddings --no-install-project
 
 COPY src ./src
 COPY config ./config
@@ -18,6 +18,6 @@ COPY prompts ./prompts
 COPY db ./db
 COPY models ./models
 COPY datasets ./datasets
-RUN uv sync --frozen --no-dev
+RUN uv sync --frozen --no-dev --extra local-embeddings
 
 CMD ["python", "-m", "news_parser", "run"]

@@ -1,5 +1,5 @@
 """Оценка RAG: вопросы генерирует отдельная модель (LLM_EVAL_MODEL) по случайным фрагментам; метрики поиска
-hit@1 / hit@5 / MRR@10 (по фрагменту и по документу) для режимов bm25 / +rewrite / +rewrite+rerank;
+hit@1 / hit@5 / MRR@10 (по фрагменту и по документу) для режимов из MODES (bm25, векторы, гибрид, +rewrite, +rerank);
 для ответов — доля подтверждённых цитат и оценка правильности LLM-судьёй."""
 from __future__ import annotations
 
@@ -68,18 +68,28 @@ def _metrics(ranks: list[int | None], k_list=(1, 5)) -> dict:
     return out
 
 
-MODES = {"bm25": (False, False), "bm25+rewrite": (True, False), "bm25+rewrite+rerank": (True, True)}
+# режим → (rewrite, rerank, bm25, dense)
+MODES = {
+    "bm25": (False, False, True, False),
+    "bm25+rewrite": (True, False, True, False),
+    "bm25+rewrite+rerank": (True, True, True, False),
+    "dense": (False, False, False, True),
+    "hybrid": (False, False, True, True),
+    "hybrid+rewrite": (True, False, True, True),
+    "hybrid+rerank": (False, True, True, True),
+    "hybrid+rewrite+rerank": (True, True, True, True),
+}
 
 
 def run(index: Index, searcher: Searcher, questions: list[dict], modes: list[str]) -> dict:
     res = {}
     for mode in modes:
-        rw, rr = MODES[mode]
+        rw, rr, bm, dn = MODES[mode]
         chunk_ranks, doc_ranks = [], []
         t0 = time.monotonic()
         cost0 = searcher.llm.cost_rub if searcher.llm else 0.0
         for q in questions:
-            hits, _ = searcher.search(q["question"], k=10, use_rewrite=rw, use_rerank=rr)
+            hits, _ = searcher.search(q["question"], k=10, use_rewrite=rw, use_rerank=rr, use_bm25=bm, use_dense=dn)
             ids = [h.chunk.chunk_id for h in hits]
             docs = []
             for h in hits:
