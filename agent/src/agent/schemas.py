@@ -102,7 +102,7 @@ class Article(BaseModel):
     title: str
     url: str
     source: str
-    source_type: Literal["media", "regulator", "company_disclosure", "blog", "alfa_analytics"] = "media"
+    source_type: Literal["media", "news_agency", "regulator", "company_disclosure", "blog", "alfa_analytics", "external"] = "media"
     trust: float = Field(ge=0, le=1)
     published_at: datetime
     header: ArticleHeader | None = None

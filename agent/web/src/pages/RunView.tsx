@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { api, ChatEntry, Claim, Digest, Insight, Meta, ROLE_RU, RunDetail, useApi, useRunEvents } from "../api";
+import { AgentEvent, api, Claim, Digest, Partial, refHref, Insight, Meta, ROLE_RU, RunDetail, useApi, useRunEvents } from "../api";
 import { ActionLog, NowPanel } from "../components/ActionLog";
-import { AskApi, Fragment } from "../components/Fragment";
+import { AskApi, AskBox, Fragment } from "../components/Fragment";
 import { Newspaper } from "../components/Newspaper";
-import { ClaimList, Err, fmtDate, Ref, Tabs, Tag } from "../ui";
+import { ClaimList, Collapsible, Err, fmtDate, NewsSrc, Ref, Tabs, Tag } from "../ui";
 
 export function RunView({ runId, meta }: { runId: string; meta: Meta }) {
   const detail = useApi<RunDetail>(`/runs/${runId}`);
@@ -16,8 +16,12 @@ export function RunView({ runId, meta }: { runId: string; meta: Meta }) {
   const setVerboseP = (v: boolean) => { setVerbose(v); try { localStorage.setItem("verbose", v ? "1" : "0"); } catch { /* ignore */ } };
   const events = useRunEvents(runId, session, from, (s) => { setStatus(s); setPending(null); detail.reload(); });
   const d = detail.data;
+  const newsSrc = d?.run.settings?.news_source ?? "mock";
   useEffect(() => { if (d && !d.busy) setStatus(d.status); }, [d]);
   const running = status === "running";
+  const lastErr = [...events].reverse().find((e) => e.kind === "error");
+  const lastQ = [...events].reverse().find((e) => e.kind === "question");
+  const chatError = lastErr && lastQ && lastErr.i > lastQ.i ? lastErr.msg : null;
   const company = useApi<any>(d ? `/companies/${d.run.company_id}` : null);
 
   if (detail.error && !d) return <Err e={detail.error} />;
@@ -35,7 +39,7 @@ export function RunView({ runId, meta }: { runId: string; meta: Meta }) {
   };
 
   return (
-    <>
+    <NewsSrc.Provider value={newsSrc}>
       <div className="page-h">
         <div>
           <a className="muted small" href="#/runs">← Прогоны</a>
@@ -44,7 +48,8 @@ export function RunView({ runId, meta }: { runId: string; meta: Meta }) {
             <Tag>{d.run.role ? ROLE_RU[d.run.role] : "роль не указана"}</Tag><Tag>{d.run.view}</Tag>
             <Tag tone={d.run.stub ? "warn" : "ai"}>AI: {d.run.stub ? "заглушка" : d.run.settings?.model_id || "LLM"}</Tag>
             {d.run.settings?.alfa_source && d.run.settings.alfa_source !== "mock" && <Tag tone="bank">Альфа: {d.run.settings.alfa_source}</Tag>}
-            {!d.run.stub && d.run.settings?.max_tokens != null && <Tag>max_tokens {d.run.settings.max_tokens || "—"}</Tag>}<Tag tone={status === "done" ? "co" : status === "error" ? "warn" : "ai"}>{running ? "работает…" : status}</Tag>
+            {!d.run.stub && d.run.settings?.max_tokens != null && <Tag>max_tokens {d.run.settings.max_tokens || "—"}</Tag>}
+            {d.run.settings?.max_tool_calls && <Tag>вызовов ≤ {d.run.settings.max_tool_calls}</Tag>}<Tag tone={status === "done" ? "co" : status === "error" ? "warn" : "ai"}>{running ? "работает…" : status}</Tag>
             <span className="muted small">{runId}</span>
           </div>
           {d.run.question && <p className="question">Вопрос: {d.run.question}</p>}
@@ -62,15 +67,47 @@ export function RunView({ runId, meta }: { runId: string; meta: Meta }) {
       <div className="run-grid">
         <div className="stack">
           {running && <NowPanel events={events} />}
-          {!d.digest && status === "error" && <div className="alert">Прогон завершился ошибкой — см. ленту действий.</div>}
+          {!d.digest && !running && (d.partial ? <PartialResult p={d.partial} events={events} companyId={d.run.company_id} />
+            : status === "error" && <div className="alert">Прогон завершился ошибкой до первого результата — см. ленту действий.</div>)}
+          {d.digest && !running && chatError && <div className="alert">Не удалось ответить на вопрос: {chatError}</div>}
           {d.digest && <Tabs value={view} onChange={setView} tabs={[["digest", "Дайджест"], ["paper", "Газета"]]} />}
           {d.digest && view === "digest" && <DigestView digest={d.digest} api={askApi} />}
-          {d.digest && view === "paper" && <Newspaper digest={d.digest} company={company.data?.name ?? d.run.company_id} />}
+          {d.digest && view === "paper" && <Newspaper newsSrc={newsSrc} digest={d.digest} company={company.data?.name ?? d.run.company_id} />}
           {d.digest && <Usage usage={d.usage} files={d.files} runId={runId} />}
           {d.digest && <Chat chat={d.chat.filter((m) => !m.fragment)} pending={pending && !pending.fragment ? pending.question : null} running={running} defaultStub={defaultStub}
             llm={meta.llm_configured} onAsk={ask} />}
         </div>
         <ActionLog events={events} running={running} verbose={verbose} onVerbose={setVerboseP} />
+      </div>
+    </NewsSrc.Provider>
+  );
+}
+
+function PartialResult({ p, events, companyId }: { p: Partial; events: AgentEvent[]; companyId: string }) {
+  const thoughts = events.filter((e) => e.kind === "thinking" || e.kind === "model_text").slice(-2);
+  return (
+    <>
+      <div className="alert"><b>Прогон остановлен ошибкой — ниже то, что агент успел сделать.</b>
+        <div style={{ whiteSpace: "pre-wrap", marginTop: 4 }}>{p.error}</div>
+        <div className="small" style={{ marginTop: 6 }}>Вызовов инструментов: {p.usage.tool_calls} · отказов самопроверки: {p.usage.output_retries}.{" "}
+          <a href={`#/new/${companyId}`}>Запустить снова с другими настройками →</a></div></div>
+      {p.draft && p.draft.items.length > 0 && <>
+        <div className="panel"><h3>Черновик ответа модели — не прошёл проверку</h3>
+          <p className="muted small">Цитаты и ссылки в нём не подтверждены, важность не рассчитана. Читайте как набросок.</p>
+          {p.draft_errors.length > 0 && <Collapsible title={`замечания проверки (${p.draft_errors.length})`}><ul>{p.draft_errors.map((x, i) => <li key={i}>{x}</li>)}</ul></Collapsible>}
+        </div>
+        <DigestView digest={p.draft} api={null} draft />
+      </>}
+      {!p.draft && p.raw_output && <div className="panel"><h3>Сырой ответ модели</h3>
+        <p className="muted small">Модель вернула ответ, который не удалось разобрать.</p>
+        <Collapsible title="показать"><pre className="json">{p.raw_output}</pre></Collapsible></div>}
+      {thoughts.length > 0 && <div className="panel"><h3>Последние рассуждения модели</h3>
+        {thoughts.map((e) => <blockquote key={e.i} className="thought">{e.data.text}</blockquote>)}</div>}
+      <div className="panel"><h3>Что агент нашёл и прочитал</h3>
+        {p.sources.length === 0 ? <p className="muted">Источники получить не успел.</p> : (
+          <table><tbody>{p.sources.map((s) => (
+            <tr key={s.ref}><td><a href={refHref(s.ref) ?? "#"}><b>{s.title}</b></a><div className="muted small">{s.source} · {fmtDate(s.published_at)}</div></td>
+              <td>{s.read ? <Tag tone="co">прочитано</Tag> : <Tag>в подборке</Tag>}</td></tr>))}</tbody></table>)}
       </div>
     </>
   );
@@ -78,11 +115,11 @@ export function RunView({ runId, meta }: { runId: string; meta: Meta }) {
 
 const claimsText = (cs: Claim[]) => cs.map((c) => `- ${c.text}${c.quote ? ` («${c.quote}»)` : ""}`).join("\n");
 
-function DigestView({ digest, api }: { digest: Digest; api: AskApi }) {
+function DigestView({ digest, api, draft = false }: { digest: Digest; api: AskApi | null; draft?: boolean }) {
   return (
     <>
       <div className="panel">
-        <h2>Дайджест</h2>
+        <h2>{draft ? "Черновик дайджеста" : "Дайджест"}</h2>
         <div className="muted small">Сформирован {fmtDate(digest.generated_at)} · новостей: {digest.items.length}</div>
         {digest.items.length === 0 && <p>Важных событий нет.</p>}
       </div>
@@ -97,32 +134,27 @@ function DigestView({ digest, api }: { digest: Digest; api: AskApi }) {
   );
 }
 
-function InsightCard({ idx, it, api }: { idx: number; it: Insight; api: AskApi }) {
+function InsightCard({ idx, it, api }: { idx: number; it: Insight; api: AskApi | null }) {
   const [bd, setBd] = useState(false);
-  const ctx = (section: string, body: string) => () => `Новость: «${it.title}» (${it.sources.join(", ")})\nРаздел: ${section}\n${body}`;
+  const ctx = () => [`Новость: «${it.title}»`,
+    `Что произошло:\n${claimsText(it.what_happened)}`, `Последствия:\n${claimsText(it.consequences)}`,
+    `Позиция банка:\n${claimsText(it.bank_view) || "нет"}`, `Действия:\n${it.actions.map((a) => `- ${a}`).join("\n")}`,
+    `Почему важно компании:\n${claimsText(it.why_it_matters)}`].join("\n\n");
   return (
     <article className="panel insight">
       <div className="insight-h">
         <h3>{it.title}</h3>
-        <button className="imp" onClick={() => setBd(!bd)} title="Показать разбивку">важность {it.importance.toFixed(2)}</button>
+        {it.importance > 0 && <button className="imp" onClick={() => setBd(!bd)} title="Показать разбивку">важность {it.importance.toFixed(2)}</button>}
       </div>
-      <div className="row gap wrap">{it.sources.map((s) => <Ref key={s} r={s} />)}</div>
       {bd && <div className="breakdown">{Object.entries(it.importance_breakdown).map(([k, v]) => <div key={k}><span>{k}</span><b>{v.toFixed(2)}</b></div>)}</div>}
-      <Fragment title="Что произошло" fragKey={`${idx}:what`} api={api} context={ctx("Что произошло", claimsText(it.what_happened))}>
-        <ClaimList claims={it.what_happened} />
-      </Fragment>
-      <Fragment title="Возможные последствия" fragKey={`${idx}:cons`} api={api} context={ctx("Возможные последствия", claimsText(it.consequences))}>
-        <ClaimList claims={it.consequences} />
-      </Fragment>
-      <Fragment title="Как это оценивает банк" fragKey={`${idx}:bank`} api={api} context={ctx("Позиция банка", claimsText(it.bank_view))}>
+      <Fragment title="Что произошло"><ClaimList claims={it.what_happened} /></Fragment>
+      <Fragment title="Возможные последствия"><ClaimList claims={it.consequences} /></Fragment>
+      <Fragment title="Как это оценивает банк">
         {it.bank_view.length ? <ClaimList claims={it.bank_view} /> : <p className="muted">Позиции банка по теме нет.</p>}
       </Fragment>
-      <Fragment title="Какие действия возможны" fragKey={`${idx}:act`} api={api} context={ctx("Действия", it.actions.map((a) => `- ${a}`).join("\n"))}>
-        <ul>{it.actions.map((a, i) => <li key={i}>{a}</li>)}</ul>
-      </Fragment>
-      <Fragment title="Почему это важно для нас" fragKey={`${idx}:why`} collapsible api={api} context={ctx("Почему важно для компании", claimsText(it.why_it_matters))}>
-        <ClaimList claims={it.why_it_matters} />
-      </Fragment>
+      <Fragment title="Какие действия возможны"><ul>{it.actions.map((a, i) => <li key={i}>{a}</li>)}</ul></Fragment>
+      <Fragment title="Почему это важно для нас" collapsible><ClaimList claims={it.why_it_matters} /></Fragment>
+      {api && <AskBox fragKey={String(idx)} api={api} context={ctx} />}
     </article>
   );
 }

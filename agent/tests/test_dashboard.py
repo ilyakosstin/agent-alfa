@@ -38,3 +38,48 @@ def test_agent_runs_on_created_company(cfg, tmp_path):
     run = tmp_path / "runs" / res.run_id
     for f in ("digest.json", "digest.md", "agent.log", "trace.jsonl", "messages.json", "run.json"):
         assert (run / f).exists(), f
+
+
+def test_partial_result_saved_on_limit(cfg, tmp_path):
+    import json
+
+    import pytest
+    from pydantic_ai.exceptions import UsageLimitExceeded
+
+    c = cfg.model_copy(update={"limits": cfg.limits.model_copy(update={"max_tool_calls": 3}),
+                               "trace": cfg.trace.model_copy(update={"dir": str(tmp_path)})})
+    with pytest.raises(UsageLimitExceeded):
+        run_digest(c, "U_5658", "cfo", model=stub_model("U_5658"), run_id="r1")
+    part = json.loads((tmp_path / "r1" / "partial.json").read_text(encoding="utf-8"))
+    assert "UsageLimitExceeded" in part["error"] and part["sources"] and part["usage"]["tool_calls"] == 3
+
+
+def test_news_from_api_service(cfg, tmp_path):
+    """Режим news.source: api — ApiNewsRepo против заглушки сервиса news_parser (без сети)."""
+    import sys
+    from datetime import datetime, timedelta
+
+    from fastapi.testclient import TestClient
+
+    from agent.repos.api import ApiNewsRepo
+
+    sys.path.insert(0, str(cfg.data_dir.parent / "scripts"))
+    from fake_news_api import make_app
+
+    client = TestClient(make_app(), base_url="http://news.test")
+    repo = ApiNewsRepo(now=datetime.now().astimezone(), window_days=60, client=client, cache_sec=0)
+    arts = repo.all()
+    assert len(arts) >= 20 and all(a.header and a.chunks for a in arts)
+    a = repo.get(next(x for x in arts if x.facts).id)
+    assert a.paragraphs and a.facts[0].quote
+    assert repo.search("ключевая ставка", 5)
+
+    news_cfg = cfg.news.model_copy(update={"source": "api"})
+    c = cfg.model_copy(update={"news": news_cfg, "trace": cfg.trace.model_copy(update={"dir": str(tmp_path)})})
+    import agent.agent as A
+    A.ApiNewsRepo = lambda *a_, **k: ApiNewsRepo(*a_, **{**k, "client": client, "window_days": 60})
+    try:
+        res = run_digest(c, "U_5658", "cfo", model=stub_model("U_5658"), run_id="api1")
+    finally:
+        A.ApiNewsRepo = ApiNewsRepo
+    assert res.digest.items

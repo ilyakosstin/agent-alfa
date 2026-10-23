@@ -93,6 +93,11 @@ function Row({ e, verbose }: { e: AgentEvent; verbose: boolean }) {
       </div>
     );
   }
+  if (e.kind === "rag") return (
+    <div className="ev tool"><div className="ev-h">🏦 Поиск по базе аналитики Альфы</div>
+      <div className="muted small">{e.data.candidates} кандидатов{e.data.llm_calls ? ` · LLM: ${e.data.llm_calls} вызова, ${e.data.cost_rub} ₽` : ""}</div>
+      {e.data.rewrites?.length > 0 && <ul className="snips">{e.data.rewrites.slice(0, verbose ? 5 : 2).map((x: string, i: number) => <li key={i}>{verbose ? x : clip(x, 80)}</li>)}</ul>}</div>
+  );
   if (e.kind === "retry") return (
     <div className="ev retry"><div className="ev-h">{humanize(e)}</div>
       <div className="muted small">замечаний: {e.data.errors.length}</div>

@@ -357,7 +357,7 @@ def get_shown_history(ctx: Ctx, company_id: str, days: int = 14) -> dict:
 def search_alfa_kb(ctx: Ctx, query: str, macro_factors: list[str] | None = None,
                    okved_sections: list[str] | None = None, event_types: list[str] | None = None,
                    top_k: int = 5) -> dict:
-    """Найти позицию Альфа-Банка по теме (BM25 по абзацам + фильтр по тегам). Возвращает абзацы со ссылками
+    """Найти позицию Альфа-Банка по теме (поиск по абзацам + фильтр по тегам). Возвращает абзацы со ссылками
     alfa:<doc>#<para> и датой документа — проверяй актуальность."""
     tags = {k: v for k, v in (("macro_factors", macro_factors), ("okved_sections", okved_sections),
                               ("event_types", event_types)) if v}

@@ -1,4 +1,4 @@
-import { ReactNode, useState } from "react";
+import { createContext, ReactNode, useContext, useState } from "react";
 import { Claim, Origin, refHref } from "./api";
 
 export const Tag = ({ children, tone }: { children: ReactNode; tone?: string }) => <span className={`tag ${tone ?? ""}`}>{children}</span>;
@@ -45,8 +45,11 @@ const ORIGIN: Record<Origin, [string, string]> = {
   news_fact: ["новость", "news"], alfa_view: ["банк", "bank"], company_data: ["компания", "co"], model_inference: ["AI", "ai"],
 };
 
+/** Откуда новости текущего прогона: mock или api (news_parser) — от этого зависит, куда ведёт ссылка article:<id>. */
+export const NewsSrc = createContext("mock");
+
 export function Ref({ r }: { r: string }) {
-  const href = refHref(r);
+  const href = refHref(r, useContext(NewsSrc));
   return href ? <a className="ref" href={href}>{r}</a> : <span className="ref">{r}</span>;
 }
 
@@ -60,12 +63,12 @@ function ClaimRow({ c }: { c: Claim }) {
   return (
     <li className={`claim ${open ? "open" : ""}`}>
       <button className="claim-h" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <Tag tone={ORIGIN[c.origin][1]}>{ORIGIN[c.origin][0]}</Tag>
         <span className="claim-t">{c.text}</span>
         <span className="chev">{open ? "▴" : "▾"}</span>
       </button>
       {open && (
         <div className="claim-more">
+          <div className="muted small">Источник: {ORIGIN[c.origin][0]}</div>
           {c.quote && <blockquote>«{c.quote}»</blockquote>}
           {c.reasoning && <div className="reasoning"><b>Как получен вывод:</b> {c.reasoning}</div>}
           {c.origin === "model_inference" && !c.reasoning && <div className="muted small">Вывод модели; пояснение не приложено.</div>}

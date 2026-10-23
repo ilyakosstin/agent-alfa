@@ -12,7 +12,8 @@ function useHash() {
     addEventListener("hashchange", f);
     return () => removeEventListener("hashchange", f);
   }, []);
-  return h.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
+  const [path, query = ""] = h.replace(/^#\/?/, "").split("?");
+  return { parts: path.split("/").filter(Boolean).map(decodeURIComponent), src: new URLSearchParams(query).get("src") ?? "mock" };
 }
 
 const NAV: [string, string, string][] = [
@@ -21,7 +22,7 @@ const NAV: [string, string, string][] = [
 ];
 
 export default function App() {
-  const parts = useHash();
+  const { parts, src } = useHash();
   const meta = useApi<Meta>("/meta");
   const [section, a, b] = [parts[0] ?? "companies", parts[1], parts[2]];
   const m = meta.data;
@@ -45,7 +46,7 @@ export default function App() {
       <main className="main">
         {!m ? <p className="muted">Загрузка…</p> : <>
           {section === "companies" && (a ? <CompanyDetail id={a} /> : <Companies meta={m} />)}
-          {section === "data" && <DataBrowser tab={a ?? "news"} id={b} />}
+          {section === "data" && <DataBrowser tab={a ?? "news"} id={b} src={src} />}
           {section === "new" && <NewRun meta={m} presetCompany={a} />}
           {section === "runs" && (a ? <RunView runId={a} meta={m} /> : <RunsList />)}
         </>}

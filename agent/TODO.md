@@ -14,8 +14,8 @@ eval с метриками и судьёй, мок-данные и тесты. �
 - [ ] Горизонт и срочность в `news_strength` почти не влияют; учесть дедлайны («с 1 ноября») относительно `now`.
 
 ## Данные и интеграции
-- [ ] `ApiNewsRepo` поверх `news_parser /api/articles` (+ параметр `macro_factor` в API); сейчас `MockNewsRepo`.
-- [ ] `PgAlfaKB` (pgvector) по статьям `alfa_analytics` вместо BM25 по мок-документам; режим `alfa_kb.source: real` читает
+- [x] `ApiNewsRepo` поверх `news_parser /api/v1` (`news.source: api`). Осталось: кластеризация событий (`event_id`) на стороне парсера.
+- [x] База знаний Альфы: `alfa_kb.source: rag` подключает `../rag` (BM25 + LLM-реранкинг). Осталось: `PgAlfaKB` (pgvector) по статьям `alfa_analytics`; режим `alfa_kb.source: real` читает
       `../parsing_baseline/*.md` без разметки тегов (все абзацы проходят фильтр по тегам).
 - [ ] Боевые `WebSearch` (SearXNG / Google News RSS, `plan/agentsurf.md`) и `fetch_article` через бэкенд `news_parser` (extract → header → body).
 - [ ] `CsvCompanyRepo` + **LLM-профайлер**: `facts.json`, `narrative.md`, `drivers` сейчас собираются шаблонами в

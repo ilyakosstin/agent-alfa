@@ -21,16 +21,21 @@ export interface CompanyRow {
 }
 export interface Meta {
   roles: string[]; views: string[]; default_view: string; llm_configured: boolean; now: string;
-  settings: { max_tokens: number | null; alfa_source: string; model_id: string }; real_alfa_available: boolean;
+  settings: { max_tokens: number | null; max_tool_calls: number; max_requests: number; alfa_source: string; model_id: string }; news: { default: string; host: string; port: number; up: boolean }; real_alfa_available: boolean; rag_available: boolean;
   taxonomy: { macro_factors: { code: string; description: string }[]; okved_sections: { code: string; description: string }[] };
 }
 export interface RunMeta {
   run_id: string; company_id: string; role?: string | null; question?: string | null; view?: string; stub?: boolean | null;
-  created_at?: string; status?: string; settings?: { max_tokens?: number | null; alfa_source?: string | null; model_id?: string | null };
+  created_at?: string; status?: string; settings?: { news_source?: string | null; max_tokens?: number | null; max_tool_calls?: number | null; max_requests?: number | null; alfa_source?: string | null; model_id?: string | null };
 }
 export interface RunDetail {
-  run: RunMeta; status: string; digest: Digest | null; usage: Record<string, number> | null;
+  run: RunMeta; status: string; digest: Digest | null; partial: Partial | null; usage: Record<string, number> | null;
   chat: ChatEntry[]; busy: boolean; files: string[]; events_total: number;
+}
+export interface Partial {
+  error: string; draft: Digest | null; draft_errors: string[]; raw_output: string | null;
+  sources: { ref: string; title: string; source: string; published_at: string; read: boolean }[];
+  usage: { tool_calls: number; output_retries: number };
 }
 export interface AgentEvent {
   i: number; ts: string; kind: string; level: string; msg: string; data?: any;
@@ -93,9 +98,9 @@ export function useRunEvents(runId: string, session: number, from: number, onSta
   return events;
 }
 
-export function refHref(ref: string): string | null {
+export function refHref(ref: string, src = "mock"): string | null {
   const base = ref.split("#")[0];
-  if (base.startsWith("article:")) return `#/data/news/${base.slice(8)}`;
+  if (base.startsWith("article:")) return `#/data/news/${base.slice(8)}${src === "api" ? "?src=api" : ""}`;
   if (base.startsWith("web:")) return `#/data/web/${base.slice(4)}`;
   if (base.startsWith("alfa:")) return `#/data/alfa/${base.slice(5)}`;
   if (base.startsWith("company:")) return `#/companies/${base.split(":")[1]}`;
