@@ -7,7 +7,7 @@ models: {agent: strong, helper: fast, judge: judge}
 # max_tokens — потолок токенов одного ответа модели (ошибка IncompleteToolCall = ответ не влез: увеличьте)
 model_settings: {max_tokens: 16384}
 limits: {max_requests: 25, max_tool_calls: 40, max_web_searches: 5, max_web_fetches: 8,
-         max_output_retries: 2, daily_budget_rub: 450}
+         max_output_retries: 2, daily_budget_rub: 250}
 # Цена токенов для оценки ₽, если API не отдаёт стоимость (см. TODO.md)
 pricing: {rub_per_1m_input: 20.0, rub_per_1m_output: 60.0}
 digest: {window_days: 7, max_items: 5, min_importance: 0.35}

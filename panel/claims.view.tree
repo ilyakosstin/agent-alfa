@@ -1,0 +1,7 @@
+$bog_agentalfa_panel_claims $mol_list
+	claims /
+	news_src \mock
+	rows <= items /
+	Claim* $bog_agentalfa_panel_claim
+		claim <= claim* null
+		news_src <= news_src

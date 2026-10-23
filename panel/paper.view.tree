@@ -1,0 +1,81 @@
+$bog_agentalfa_panel_paper $mol_list
+	api $bog_agentalfa_panel_api
+	digest null
+	company \
+	news_src \mock
+	plugins /
+		<= Hotkey $mol_hotkey
+			key *
+				left? <=> prev? null
+				right? <=> next? null
+	rows /
+		<= Book $mol_view
+			sub <= sheets /
+		<= Nav $mol_view
+			sub /
+				<= Prev $mol_button_minor
+					title \←
+					enabled <= prev_enabled true
+					click? <=> prev? null
+				<= Counter $mol_view
+					sub / <= counter \
+				<= Next $mol_button_major
+					title \→
+					enabled <= next_enabled true
+					click? <=> next? null
+	Front $mol_view
+		attr *
+			^
+			bog_agentalfa_panel_paper_sheet true
+			bog_agentalfa_panel_paper_flipped <= front_flipped false
+		sub /
+			<= Front_np $mol_list
+				attr *
+					bog_agentalfa_panel_paper_np true
+				rows /
+					<= Mast $mol_view
+						sub / \Вестник бизнеса
+					<= Mast_sub $mol_view
+						sub /
+							<= Mast_for $mol_view
+								sub / <= mast_for \
+							<= Mast_date $mol_view
+								sub / <= mast_date \
+					<= Toc_title $mol_view
+						sub / \В номере
+					<= Toc $mol_list
+						rows <= toc /
+					<= Turn $mol_view
+						sub / \Листайте →
+	Toc_row* $mol_view
+		sub /
+			<= Toc_name* $mol_view
+				sub / <= toc_name* \
+			<= Toc_source* $mol_view
+				sub / <= toc_source* \
+			<= Toc_page* $mol_view
+				sub / <= toc_page* \
+	Sheet* $mol_view
+		attr *
+			^
+			bog_agentalfa_panel_paper_sheet true
+			bog_agentalfa_panel_paper_flipped <= sheet_flipped* false
+		sub /
+			<= Np* $mol_list
+				attr *
+					bog_agentalfa_panel_paper_np true
+				rows /
+					<= Np_top* $mol_view
+						sub /
+							<= Np_kicker* $mol_view
+								sub / <= kicker* \
+							<= Np_page* $mol_view
+								sub / <= page_no* \
+					<= Np_title* $mol_view
+						sub / <= page_title* \
+					<= Np_by* $mol_view
+						sub / <= page_by* \
+					<= Np_lead* $mol_view
+						sub / <= page_lead* \
+					<= Np_cols* $mol_text
+						text <= page_body* \
