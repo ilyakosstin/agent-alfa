@@ -1,0 +1,29 @@
+$bog_agentalfa_panel_runs $mol_book2
+	api $bog_agentalfa_panel_api
+	pages /
+		<= List $mol_page
+			title \Прогоны
+			tools /
+				<= New $mol_link
+					arg * section \launch
+					sub / \+ Новый прогон
+			body /
+				<= Rows $mol_list
+					rows <= rows /
+					Empty <= Empty $mol_view
+						sub / \Прогонов пока нет
+	Row* $mol_link
+		arg <= row_arg* *
+		sub /
+			<= Row_title* $mol_view
+				sub / <= row_title* \
+			<= Row_meta* $mol_view
+				sub / <= row_meta* \
+			<= Row_status* $mol_view
+				sub <= row_tags* /
+	Tag* $bog_agentalfa_panel_tag
+		text <= tag_text* \
+		tone <= tag_tone* \
+	Run* $bog_agentalfa_panel_run
+		api <= api
+		id <= run_id* \

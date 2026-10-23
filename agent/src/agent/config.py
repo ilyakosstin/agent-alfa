@@ -41,11 +41,11 @@ class CompanyCfg(BaseModel):
 
 class RagCfg(BaseModel):
     root: str = "../rag"
-    rerank: bool = True               # LLM-реранкинг кандидатов (точнее, но ~13 с и ~0,07 ₽ на запрос)
+    rerank: bool = True               # LLM-реранкинг кандидатов (точнее, но ~14 с и ~0,07 ₽ на запрос)
 
 
 class AlfaCfg(BaseModel):
-    # rag — ../rag с LLM-переформулировкой запроса; rag_bm25 — тот же индекс, только BM25 (без LLM)
+    # rag — ../rag с LLM-переформулировкой запроса; rag_bm25 — тот же индекс без LLM (BM25 + векторы)
     source: Literal["mock", "real", "both", "rag", "rag_bm25"] = "mock"
     rag: RagCfg = RagCfg()
 
@@ -68,7 +68,7 @@ class LimitsCfg(BaseModel):
     max_web_searches: int = 5
     max_web_fetches: int = 8
     max_output_retries: int = 2
-    daily_budget_rub: float = 450
+    daily_budget_rub: float = 250        # доля агента в общем ключе 500 ₽/сутки (SPEC §3)
 
 
 class PricingCfg(BaseModel):

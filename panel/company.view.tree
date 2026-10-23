@@ -1,0 +1,54 @@
+$bog_agentalfa_panel_company $mol_page
+	api $bog_agentalfa_panel_api
+	id \
+	title <= name \
+	tools /
+		<= Launch $mol_link
+			arg <= launch_arg *
+			sub / \Запустить анализ новостей →
+		<= Close $mol_link
+			arg * company null
+			sub / <= Close_icon $mol_icon_close
+	body /
+		<= Users $mol_view
+			sub <= users /
+		<= Tabs $mol_switch
+			value? <=> tab? \narrative
+			options *
+				narrative \Описание
+				facts \Факты
+				tags \Теги
+				cp \Контрагенты
+				raw \Сырые данные
+		<= Content $mol_list
+			rows <= content /
+	Narrative $mol_text
+		text <= narrative \
+	Facts $mol_list
+		rows <= facts /
+	Fact* $mol_view
+		sub /
+			<= Fact_id* $mol_view
+				sub / <= fact_id* \
+			<= Fact_body* $mol_list
+				rows /
+					<= Fact_statement* $mol_view
+						sub / <= fact_statement* \
+					<= Fact_note* $mol_view
+						sub / <= fact_note* \
+	Tags_json $mol_text_code
+		text <= tags_json \
+	Cp_json $mol_text_code
+		text <= cp_json \
+	Raw $mol_list
+		rows <= raw_rows /
+	Raw_row* $mol_view
+		sub /
+			<= Raw_key* $mol_view
+				sub / <= raw_key* \
+			<= Raw_value* $mol_view
+				sub / <= raw_value* \
+			<= Raw_hint* $mol_view
+				sub / <= raw_hint* \
+	User* $bog_agentalfa_panel_tag
+		text <= user_text* \
