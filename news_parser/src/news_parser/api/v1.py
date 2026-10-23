@@ -1,6 +1,6 @@
 """Публичный API v1 для других сервисов (агента): последние новости и разбор URL по запросу.
 
-Без ранжирования и без LLM: новости отдаются строго по дате публикации. `business_relevance` — общая оценка
+Без ранжирования под клиента и без LLM: новости отдаются по дате публикации; поиск — full-text и/или локальные эмбеддинги. `business_relevance` — общая оценка
 из header (не персональная), ранжирование под клиента — на стороне потребителя.
 """
 from __future__ import annotations
@@ -9,6 +9,7 @@ import asyncio
 import hmac
 import os
 from datetime import datetime, timezone
+from functools import lru_cache
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
@@ -16,6 +17,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 from .. import db
+from ..embeddings import Embedder
 from ..http import BlockedAddress, FetchError, ensure_public
 from ..settings import Settings, get_settings
 from ..urls import canonicalize, same_site
@@ -203,27 +205,78 @@ def news(limit: int = Query(20, ge=1, le=200),
             "items": serialize(conn, rows, _include(include, {"facts", "numbers"}))}
 
 
+@lru_cache(maxsize=1)
+def _embedder() -> Embedder:
+    return Embedder(get_settings())         # provider local не требует LLM-клиента; api — вне бюджета не вызывается
+
+
+def _fts_ids(conn, q: str, where: list[str], params: list, n: int) -> list[tuple[int, float]]:
+    """websearch-синтаксис (все слова); если ничего не нашлось — любое из слов запроса (OR)."""
+    out: list[tuple[int, float]] = []
+    for tsq in ("websearch_to_tsquery('russian', %s)",
+                "replace(plainto_tsquery('russian', %s)::text, ' & ', ' | ')::tsquery"):
+        sql = (f"SELECT a.id, ts_rank({TSV}, {tsq}) AS score FROM articles a "
+               f"JOIN sources s ON s.id = a.source_id WHERE {' AND '.join(where)} "
+               f"AND {TSV} @@ {tsq} ORDER BY score DESC LIMIT %s")
+        out = [(r["id"], float(r["score"])) for r in conn.execute(sql, [q, *params, q, n]).fetchall()]
+        if out:
+            break
+    return out
+
+
+def _semantic_ids(conn, vec: list[float], where: list[str], params: list, n: int) -> list[tuple[int, float]]:
+    """Косинусная близость запроса к заголовку+summary статьи и к её лучшему чанку (берётся максимум)."""
+    v = db.to_vector(vec)
+    sql = (f"WITH ch AS (SELECT article_id, min(embedding <=> %s::vector) AS d FROM chunks "
+           f"WHERE embedding IS NOT NULL GROUP BY article_id) "
+           f"SELECT a.id, 1 - least(coalesce(a.embedding <=> %s::vector, 2), coalesce(ch.d, 2)) AS sim "
+           f"FROM articles a JOIN sources s ON s.id = a.source_id LEFT JOIN ch ON ch.article_id = a.id "
+           f"WHERE {' AND '.join(where)} AND (a.embedding IS NOT NULL OR ch.d IS NOT NULL) "
+           f"ORDER BY sim DESC LIMIT %s")
+    return [(r["id"], float(r["sim"])) for r in conn.execute(sql, [v, v, *params, n]).fetchall()]
+
+
 @router.get("/news/search")
 def news_search(q: str = Query(..., min_length=2, description="запрос: «поставки зерна», «маркировка»"),
                 since: datetime | None = None, limit: int = Query(10, ge=1, le=50),
                 type: str | None = Query(None, description="типы источников через запятую"),
+                mode: Literal["hybrid", "fts", "semantic"] = Query(
+                    "hybrid", description="fts — полнотекстовый; semantic — по эмбеддингам; hybrid — оба через RRF"),
                 include: str | None = Query(None), conn=Depends(_conn)):
-    """Полнотекстовый поиск PostgreSQL (русская морфология) по заголовку, summary и тексту; `score` — ts_rank."""
-    where, params = ["a.status = ANY(%s)", "a.duplicate_of IS NULL", f"{TSV} @@ websearch_to_tsquery('russian', %s)"], \
-        [list(DONE | PARTIAL), q]
+    """Поиск: PostgreSQL full-text (русская морфология; заголовок, summary, текст) и/или векторный по эмбеддингам
+    статей и чанков. Без эмбеддингов (`embeddings.provider: none` или модель недоступна) — только full-text."""
+    where, params = ["a.status = ANY(%s)", "a.duplicate_of IS NULL"], [list(DONE | PARTIAL)]
     if since:
         where.append("a.published_at >= %s")
         params.append(since)
     if type:
         where.append("s.type = ANY(%s)")
         params.append(type.split(","))
-    sql = (f"SELECT * FROM (SELECT x.*, ts_rank({TSV.replace('a.', 'x.')}, websearch_to_tsquery('russian', %s)) AS score "
-           f"FROM ({ITEM_SQL} WHERE {' AND '.join(where)}) x) y ORDER BY score DESC LIMIT %s")
-    rows = conn.execute(sql, [q, *params, limit]).fetchall()
+    n = max(limit * 3, 30)
+    rankings: dict[str, list[tuple[int, float]]] = {}
+    if mode in ("fts", "hybrid"):
+        rankings["fts"] = _fts_ids(conn, q, where, params, n)
+    vec = _embedder().embed_one(q, kind="query", stage="search") if mode in ("semantic", "hybrid") else None
+    if vec is not None:
+        rankings["semantic"] = _semantic_ids(conn, vec, where, params, n)
+    used = "hybrid" if len(rankings) == 2 else next(iter(rankings), "fts")
+    if len(rankings) == 1:
+        ordered = next(iter(rankings.values()))
+    else:                                   # Reciprocal Rank Fusion
+        fused: dict[int, float] = {}
+        for ranked in rankings.values():
+            for rank, (aid, _) in enumerate(ranked):
+                fused[aid] = fused.get(aid, 0.0) + 1.0 / (60 + rank + 1)
+        ordered = sorted(fused.items(), key=lambda x: -x[1])
+    ordered = ordered[:limit]
+    by_id = {r["id"]: r for r in conn.execute(f"{ITEM_SQL} WHERE a.id = ANY(%s)", ([a for a, _ in ordered],)).fetchall()}
+    rows = [by_id[a] for a, _ in ordered if a in by_id]
     items = serialize(conn, rows, _include(include, set()))
-    for it, r in zip(items, rows):
-        it["score"] = round(float(r["score"]), 4)
-    return {"query": q, "items": items}
+    pos = {name: {aid: (i, sc) for i, (aid, sc) in enumerate(r)} for name, r in rankings.items()}
+    for it, (aid, score) in zip(items, [(a, sc) for a, sc in ordered if a in by_id]):
+        it["score"] = round(score, 4)
+        it["match"] = {name: {"rank": p[aid][0] + 1, "score": round(p[aid][1], 4)} for name, p in pos.items() if aid in p}
+    return {"query": q, "mode": used, "items": items}
 
 
 @router.get("/news/{article_id}")
