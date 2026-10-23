@@ -4,10 +4,10 @@ import { fmtDate } from "../ui";
 
 interface Page { title: string; source: string; date: string; kicker: string; lead: string; body: string[]; importance: number }
 
-async function loadPage(src: string, importance: number, title: string): Promise<Page> {
+async function loadPage(src: string, importance: number, title: string, newsSrc: string): Promise<Page> {
   const [kind, id] = [src.split(":")[0], src.split(":").slice(1).join(":")];
   try {
-    const a = await api<any>(`/data/${kind === "web" ? "web" : "news"}/${encodeURIComponent(id)}`);
+    const a = await api<any>(`/data/${kind === "web" ? "web" : "news"}/${encodeURIComponent(id)}?src=${newsSrc}`);
     return { title: a.title, source: a.source, date: a.published_at, kicker: a.header?.event_type ?? "новости",
       lead: a.header?.summary ?? "", body: a.paragraphs ?? [], importance };
   } catch {
@@ -15,11 +15,11 @@ async function loadPage(src: string, importance: number, title: string): Promise
   }
 }
 
-export function Newspaper({ digest, company }: { digest: Digest; company: string }) {
+export function Newspaper({ digest, company, newsSrc }: { digest: Digest; company: string; newsSrc: string }) {
   const [pages, setPages] = useState<Page[] | null>(null);
   const [cur, setCur] = useState(0);
   useEffect(() => {
-    Promise.all(digest.items.map((it) => loadPage(it.sources[0], it.importance, it.title))).then(setPages);
+    Promise.all(digest.items.map((it) => loadPage(it.sources[0], it.importance, it.title, newsSrc))).then(setPages);
   }, [digest]);
   const total = (pages?.length ?? 0) + 1;
   const go = (d: number) => setCur((c) => Math.max(0, Math.min(total - 1, c + d)));

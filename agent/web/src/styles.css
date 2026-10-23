@@ -129,3 +129,4 @@ a.ref { color: var(--news); }
 .np-foot { margin-top: auto; text-align: right; font-style: italic; color: #6a604b; }
 .np-nav { display: flex; align-items: center; gap: 16px; }
 @media (max-width: 760px) { .np-cols { column-count: 1; } .np-h { font-size: 24px; } .mast { font-size: 34px; } .paper { height: 680px; } }
+.askbox { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }

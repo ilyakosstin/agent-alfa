@@ -11,6 +11,9 @@ export function NewRun({ meta, presetCompany }: { meta: Meta; presetCompany?: st
   const [stub, setStub] = useState(!meta.llm_configured);
   const [maxTokens, setMaxTokens] = useState(String(meta.settings.max_tokens ?? 0));
   const [modelId, setModelId] = useState("");
+  const [maxCalls, setMaxCalls] = useState(String(meta.settings.max_tool_calls));
+  const [maxReq, setMaxReq] = useState(String(meta.settings.max_requests));
+  const [newsSrc, setNewsSrc] = useState(meta.news.default);
   const [alfa, setAlfa] = useState(meta.settings.alfa_source);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -24,7 +27,7 @@ export function NewRun({ meta, presetCompany }: { meta: Meta; presetCompany?: st
     try {
       const r = await api<{ run_id: string }>("/runs", {
         method: "POST", body: JSON.stringify({ company_id: id, role: role || null, question: question.trim() || null, view, stub,
-          max_tokens: Number(maxTokens) || 0, alfa_source: alfa, model_id: modelId.trim() || null }),
+          max_tokens: Number(maxTokens) || 0, max_tool_calls: Number(maxCalls) || null, max_requests: Number(maxReq) || null, alfa_source: alfa, news_source: newsSrc, model_id: modelId.trim() || null }),
       });
       location.hash = `#/runs/${r.run_id}`;
     } catch (e: any) { setErr(e.message); setBusy(false); }
@@ -60,13 +63,22 @@ export function NewRun({ meta, presetCompany }: { meta: Meta; presetCompany?: st
             <td><div className="seg">
               <button type="button" className={!stub ? "on" : ""} disabled={!meta.llm_configured} onClick={() => setStub(false)}>LLM</button>
               <button type="button" className={stub ? "on" : ""} onClick={() => setStub(true)}>Заглушка (mock)</button></div></td></tr>
+          <tr><td><b>Лента новостей</b><div className="muted small">откуда агент берёт новости</div></td>
+            <td><div className="seg">
+              <button type="button" className={newsSrc === "mock" ? "on" : ""} onClick={() => setNewsSrc("mock")}>mock</button>
+              <button type="button" className={newsSrc === "api" ? "on" : ""} disabled={!meta.news.up} onClick={() => setNewsSrc("api")}
+                title={`news_parser: ${meta.news.host}:${meta.news.port}`}>news_parser</button></div>
+              <div className="muted small">{meta.news.up ? `сервис доступен: ${meta.news.host}:${meta.news.port}` : `news_parser недоступен по ${meta.news.host}:${meta.news.port} (адрес — news.api в config.yaml)`}</div>
+              {newsSrc === "api" && <div className="muted small">«Сейчас» = системное время, окно — news.api.window_days.</div>}</td></tr>
           <tr><td><b>База знаний Альфы</b><div className="muted small">позиция банка по теме</div></td>
             <td><div className="seg">
-              {(["mock", "real", "both"] as const).map((k) => (
-                <button type="button" key={k} className={alfa === k ? "on" : ""} disabled={k !== "mock" && !meta.real_alfa_available} onClick={() => setAlfa(k)}>
-                  {{ mock: "mock", real: "реальная", both: "обе" }[k]}</button>))}</div>
-              {!meta.real_alfa_available && <div className="muted small">реальные документы (../parsing_baseline) не найдены</div>}</td></tr>
-          {[["Лента новостей", "news_parser API"], ["Поиск в интернете", "SearXNG / Google News"], ["Профили компаний", "CSV + LLM-профайлер"], ["Макро-данные", "ЦБ / Росстат"]].map(([n, r]) => (
+              {([["mock", "mock"], ["rag", "RAG + LLM"], ["rag_bm25", "RAG (BM25)"], ["real", "сырые .md"], ["both", "mock + сырые"]] as const).map(([k, l]) => (
+                <button type="button" key={k} title={k === "rag" ? "../rag: переформулировка запроса и реранкинг через LLM (~13 с, ~0,07 ₽ на запрос)" : k === "rag_bm25" ? "../rag: только BM25, без LLM" : undefined}
+                  className={alfa === k ? "on" : ""} disabled={(k.startsWith("rag") && !meta.rag_available) || ((k === "real" || k === "both") && !meta.real_alfa_available)} onClick={() => setAlfa(k)}>{l}</button>))}</div>
+              {!meta.rag_available && <div className="muted small">RAG недоступен: нет индекса ../rag/index или не установлен alfa-rag</div>}
+              {alfa === "rag" && <div className="muted small">Поиск по базе тоже использует LLM (отдельные вызовы, ~0,07 ₽ за запрос).</div>}
+            </td></tr>
+          {[["Поиск в интернете", "SearXNG / Google News"], ["Профили компаний", "CSV + LLM-профайлер"], ["Макро-данные", "ЦБ / Росстат"]].map(([n, r]) => (
             <tr key={n}><td><b>{n}</b></td><td><div className="seg"><button type="button" className="on" disabled>mock</button></div>
               <div className="muted small">боевой источник ({r}) ещё не реализован — см. TODO.md</div></td></tr>))}
         </tbody></table>
@@ -75,6 +87,13 @@ export function NewRun({ meta, presetCompany }: { meta: Meta; presetCompany?: st
         <label>Лимит токенов одного ответа модели (0 — без явного лимита, по умолчанию провайдера)
           <input type="number" min={0} step={512} value={maxTokens} onChange={(e) => setMaxTokens(e.target.value)} disabled={stub} />
         </label>
+        <div className="grid2">
+          <label>Макс. вызовов инструментов за прогон
+            <input type="number" min={1} value={maxCalls} onChange={(e) => setMaxCalls(e.target.value)} /></label>
+          <label>Макс. запросов к модели за прогон
+            <input type="number" min={1} value={maxReq} onChange={(e) => setMaxReq(e.target.value)} /></label>
+        </div>
+        <div className="muted small">При достижении лимита прогон останавливается, но всё найденное к этому моменту показывается как промежуточный результат.</div>
         <div className="muted small">Если видите ошибку IncompleteToolCall — ответ не влез в лимит: увеличьте его.</div>
         {!meta.llm_configured && <div className="alert">LLM не настроена в agent/.env — доступна только заглушка.</div>}
         <Err e={err} />

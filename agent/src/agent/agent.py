@@ -20,7 +20,9 @@ from .deps import AgentDeps, Counters, Trace
 from .finalize import finalize_digest
 from .formatting import format_answer, format_digest
 from .log import log, log_messages, log_response, run_log
+from .repos.api import ApiNewsRepo
 from .repos.mock import MockAlfaKB, MockCompanyRepo, MockMacroRepo, MockNewsRepo, MockWebSearch
+from .repos.rag import RagAlfaKB
 from .schemas import ChatAnswer, Digest
 from .scoring import Scorer
 from .tools import register_tools
@@ -42,11 +44,32 @@ def make_model(role: str, env: Env | None = None, model_id: str | None = None) -
                                                                        api_key=env.llm_api_key))
 
 
+def now_for(cfg: Config) -> datetime:
+    n = cfg.news
+    return datetime.now(cfg.mock.now.tzinfo) if n.source == "api" and n.api.use_real_now else cfg.mock.now
+
+
+def make_news(cfg: Config, now: datetime):
+    n = cfg.news
+    if n.source == "api":
+        a = n.api
+        return ApiNewsRepo(host=a.host, port=a.port, scheme=a.scheme, now=now, window_days=a.window_days,
+                           max_articles=a.max_articles, timeout_sec=a.timeout_sec)
+    return MockNewsRepo(cfg.data_dir)
+
+
+def make_alfa(cfg: Config, data_dir: Path):
+    a = cfg.alfa_kb
+    if a.source in ("rag", "rag_bm25"):
+        return RagAlfaKB(a.rag.root, use_llm=a.source == "rag", rerank=a.rag.rerank)
+    return MockAlfaKB(data_dir, a.source)
+
+
 def make_deps(cfg: Config, company_id: str, role: str | None = None, question: str | None = None,
               view: str | None = None, run_dir: Path | None = None) -> AgentDeps:
     d = cfg.data_dir
-    news, companies, macro = MockNewsRepo(d), MockCompanyRepo(d), MockMacroRepo(d)
-    now = cfg.mock.now
+    now = now_for(cfg)
+    news, companies, macro = make_news(cfg, now), MockCompanyRepo(d), MockMacroRepo(d)
     scorer = Scorer(load_scoring(cfg), news, companies, macro, now, cfg.digest.window_days)
     if companies.get(company_id) is None:
         raise ValueError(f"неизвестная компания {company_id}; доступны: {', '.join(companies.ids())}")
@@ -54,7 +77,7 @@ def make_deps(cfg: Config, company_id: str, role: str | None = None, question: s
         if not cfg.company.allow_view_override:
             raise ValueError("config: company.allow_view_override=false")
         cfg = cfg.model_copy(update={"company": cfg.company.model_copy(update={"view": view})})
-    return AgentDeps(news=news, web=MockWebSearch(d), companies=companies, alfa=MockAlfaKB(d, cfg.alfa_kb.source),
+    return AgentDeps(news=news, web=MockWebSearch(d), companies=companies, alfa=make_alfa(cfg, d),
                      macro=macro, scorer=scorer, cfg=cfg, now=now, trace=Trace(run_dir), counters=Counters(),
                      company_id=company_id, user_role=role, company_view=cfg.company.view, question=question)
 
@@ -148,8 +171,31 @@ def _execute(agent: Agent, prompt: str, deps: AgentDeps, cfg: Config, history: l
                     log.info("шаг %d: модель думает", step, extra={"kind": "step", "data": {"step": step}})
                 elif Agent.is_call_tools_node(node):
                     log_response(node.model_response, step)
+                    for p in node.model_response.parts:
+                        if type(p).__name__ == "ToolCallPart" and p.tool_name.startswith("final_result"):
+                            deps.counters.last_raw = p.args_as_json_str()
             return run.result
     return asyncio.run(go())
+
+
+def save_partial(deps: AgentDeps, e: Exception) -> dict:
+    """Промежуточный результат при ошибке: черновик ответа модели, что он не прошёл, какие источники успел найти и прочитать."""
+    c = deps.counters
+    read = {r.get("args", {}).get("ref") for r in deps.trace.records if r["tool"] in ("get_article", "fetch_article")}
+    sources = []
+    for ref in sorted(deps.trace.seen):
+        if ref.startswith(("article:", "web:")) and "#" not in ref:
+            a = deps.article_by_ref(ref)
+            if a:
+                sources.append({"ref": ref, "title": a.title, "source": a.source, "published_at": a.published_at.isoformat(),
+                                "read": ref in read})
+    sources.sort(key=lambda x: (not x["read"], x["ref"]))
+    part = {"error": f"{type(e).__name__}: {e}", "draft": c.last_draft.model_dump(mode="json") if c.last_draft else None,
+            "draft_errors": c.last_errors, "raw_output": (c.last_raw or "")[:30000] or None, "sources": sources,
+            "usage": {"tool_calls": len(deps.trace.records), "output_retries": c.output_retries}}
+    if deps.trace.dir:
+        (deps.trace.dir / "partial.json").write_text(json.dumps(part, ensure_ascii=False, indent=2), encoding="utf-8")
+    return part
 
 
 def run_digest(cfg: Config, company_id: str, role: str | None = None, question: str | None = None,
@@ -168,6 +214,9 @@ def run_digest(cfg: Config, company_id: str, role: str | None = None, question: 
             res = _execute(agent, prompt, deps, cfg)
         except Exception as e:
             log.error("прогон %s завершился ошибкой: %s: %s", run_id, type(e).__name__, e)
+            part = save_partial(deps, e)
+            log.info("сохранён промежуточный результат: %d источников, черновик: %s", len(part["sources"]),
+                     "есть" if part["draft"] else "нет", extra={"kind": "partial", "data": {"has_draft": bool(part["draft"])}})
             raise
         log_messages(res.all_messages())
         digest = finalize_digest(deps, res.output)

@@ -90,6 +90,7 @@ def check_chat(deps: AgentDeps, a: ChatAnswer) -> list[str]:
 
 
 def _raise(deps: AgentDeps, errs: list[str]) -> None:
+    deps.counters.last_errors = list(errs)
     if errs:
         deps.counters.output_retries += 1
         log.warning("валидатор отклонил ответ (попытка %d): %s", deps.counters.output_retries, "; ".join(errs[:12]),
@@ -101,12 +102,14 @@ def register_validators(agent: Agent, kind: str) -> None:
     if kind == "digest":
         @agent.output_validator
         def _v(ctx: RunContext[AgentDeps], out: Digest) -> Digest:
+            ctx.deps.counters.last_draft = out
             _raise(ctx.deps, check_digest(ctx.deps, out))
             log.info("валидатор: дайджест принят (%d пунктов)", len(out.items))
             return out
     else:
         @agent.output_validator
         def _c(ctx: RunContext[AgentDeps], out: ChatAnswer) -> ChatAnswer:
+            ctx.deps.counters.last_draft = out
             _raise(ctx.deps, check_chat(ctx.deps, out))
             log.info("валидатор: ответ принят (%d claims)", len(out.claims))
             return out

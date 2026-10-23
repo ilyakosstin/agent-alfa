@@ -81,6 +81,9 @@ class Counters:
     fetched_slugs: set[str] = field(default_factory=set)      # загружено fetch_article
     searched_slugs: set[str] = field(default_factory=set)     # выдано search_web (можно загружать только их)
     output_retries: int = 0
+    last_draft: Any = None                                    # последний ответ модели, дошедший до валидатора
+    last_errors: list[str] = field(default_factory=list)      # чем он не прошёл проверку
+    last_raw: str | None = None                               # сырые аргументы последнего final_result (даже битые)
 
 
 @dataclass

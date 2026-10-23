@@ -1,6 +1,7 @@
 """Загрузка config.yaml, scoring.yaml и .env."""
 from __future__ import annotations
 
+import os
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
@@ -18,13 +19,35 @@ class MockCfg(BaseModel):
     data_dir: str = "mock_data"
 
 
+class NewsApiCfg(BaseModel):
+    host: str = "localhost"           # адрес и порт сервиса ../news_parser (uvicorn news_parser.api:app)
+    port: int = 8000
+    scheme: Literal["http", "https"] = "http"
+    window_days: int = 14             # как глубоко в прошлое брать ленту
+    max_articles: int = 200
+    timeout_sec: float = 30
+    use_real_now: bool = True         # «сейчас» = системное время (в ленте живые даты), а не mock.now
+
+
+class NewsCfg(BaseModel):
+    source: Literal["mock", "api"] = "mock"
+    api: NewsApiCfg = NewsApiCfg()
+
+
 class CompanyCfg(BaseModel):
     view: Literal["facts", "narrative", "tags", "raw"] = "facts"
     allow_view_override: bool = True
 
 
+class RagCfg(BaseModel):
+    root: str = "../rag"
+    rerank: bool = True               # LLM-реранкинг кандидатов (точнее, но ~13 с и ~0,07 ₽ на запрос)
+
+
 class AlfaCfg(BaseModel):
-    source: Literal["mock", "real", "both"] = "mock"
+    # rag — ../rag с LLM-переформулировкой запроса; rag_bm25 — тот же индекс, только BM25 (без LLM)
+    source: Literal["mock", "real", "both", "rag", "rag_bm25"] = "mock"
+    rag: RagCfg = RagCfg()
 
 
 class ModelsCfg(BaseModel):
@@ -66,6 +89,7 @@ class TraceCfg(BaseModel):
 class Config(BaseModel):
     mock: MockCfg
     company: CompanyCfg = CompanyCfg()
+    news: NewsCfg = NewsCfg()
     alfa_kb: AlfaCfg = AlfaCfg()
     models: ModelsCfg = ModelsCfg()
     model_settings: ModelSettingsCfg = ModelSettingsCfg()
@@ -97,7 +121,7 @@ class Env(BaseSettings):
 
 
 def load_config(path: str | Path | None = None) -> Config:
-    p = Path(path) if path else ROOT / "config.yaml"
+    p = Path(path or os.environ.get("AGENT_CONFIG") or ROOT / "config.yaml")
     return Config.model_validate(yaml.safe_load(p.read_text(encoding="utf-8")))
 
 

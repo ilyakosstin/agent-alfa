@@ -5,12 +5,12 @@ import { Err, fmtDate, Json, Tabs, Tag } from "../ui";
 const TABS: [string, string][] = [["news", "Лента новостей"], ["web", "Веб-страницы"], ["alfa", "Документы Альфы"],
   ["macro", "Макро"], ["eval", "Сценарии eval"]];
 
-export function DataBrowser({ tab, id }: { tab: string; id?: string }) {
+export function DataBrowser({ tab, id, src }: { tab: string; id?: string; src: string }) {
   return (
     <>
       <div className="page-h"><h1>Мок-данные</h1></div>
       <Tabs tabs={TABS} value={tab} onChange={(k) => (location.hash = `#/data/${k}`)} />
-      {tab === "news" && (id ? <ArticleView path={`/data/news/${id}`} back="#/data/news" /> : <NewsList />)}
+      {tab === "news" && (id ? <ArticleView path={`/data/news/${id}?src=${src}`} back="#/data/news" /> : <NewsList />)}
       {tab === "web" && (id ? <ArticleView path={`/data/web/${id}`} back="#/data/web" /> : <WebList />)}
       {tab === "alfa" && <AlfaList open={id} />}
       {tab === "macro" && <Macro />}

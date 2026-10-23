@@ -1,6 +1,6 @@
 """HTTP-API дашборда: данные, создание компаний, запуск агента с живой лентой действий, уточняющие вопросы.
 
-Запуск: python -m agent.server [--port 8000]; статику собранного фронтенда (web/dist) отдаёт сам.
+Запуск: python -m agent.server [--port 8080]; статику собранного фронтенда (web/dist) отдаёт сам.
 """
 from __future__ import annotations
 
@@ -19,11 +19,13 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ValidationError
 from pydantic_ai.messages import ModelMessagesTypeAdapter
 
-from .agent import RunResult, _usage_dict, ask_followup, make_deps, run_digest
+from .agent import RunResult, _usage_dict, ask_followup, make_deps, make_news, now_for, run_digest
 from .company_builder import NewCompany, create_company
 from .config import ROOT, Config, Env, load_config
 from .formatting import format_digest
 from .log import log
+from .repos.api import news_api_up
+from .repos.rag import rag_available
 from .schemas import Digest
 from .stub import stub_model
 
@@ -113,6 +115,11 @@ def _apply_settings(st: dict) -> Config:
     c = cfg
     if st.get("max_tokens") is not None:
         c = c.model_copy(update={"model_settings": c.model_settings.model_copy(update={"max_tokens": st["max_tokens"] or None})})
+    if st.get("news_source"):
+        c = c.model_copy(update={"news": c.news.model_copy(update={"source": st["news_source"]})})
+    lim = {k: st[k] for k in ("max_tool_calls", "max_requests") if st.get(k)}
+    if lim:
+        c = c.model_copy(update={"limits": c.limits.model_copy(update=lim)})
     if st.get("alfa_source"):
         c = c.model_copy(update={"alfa_kb": c.alfa_kb.model_copy(update={"source": st["alfa_source"]})})
     if st.get("model_id"):
@@ -122,6 +129,8 @@ def _apply_settings(st: dict) -> Config:
 
 def _hint(e: Exception) -> str:
     m = f"{type(e).__name__}: {e}"
+    if "UsageLimitExceeded" in m or "tool_calls_limit" in m or "request_limit" in m:
+        m += "\n→ Достигнут лимит шагов агента: увеличьте «Макс. вызовов инструментов» / «Макс. запросов к модели» в настройках запуска."
     if "IncompleteToolCall" in m or "token limit" in m:
         m += "\n→ Ответ модели не поместился в лимит токенов: увеличьте «Лимит токенов ответа» в настройках запуска."
     return m
@@ -156,9 +165,13 @@ def _taxonomy() -> dict:
 def meta():
     return {"roles": ROLES, "views": VIEWS, "default_view": cfg.company.view, "llm_configured": _llm_configured(),
             "now": cfg.mock.now.isoformat(), "limits": cfg.limits.model_dump(), "taxonomy": _taxonomy(),
-            "settings": {"max_tokens": cfg.model_settings.max_tokens, "alfa_source": cfg.alfa_kb.source,
+            "settings": {"max_tokens": cfg.model_settings.max_tokens, "max_tool_calls": cfg.limits.max_tool_calls,
+                         "max_requests": cfg.limits.max_requests, "alfa_source": cfg.alfa_kb.source,
                          "model_id": cfg.models.agent_id or Env().llm_strong_model},
-            "real_alfa_available": (ROOT.parent / "parsing_baseline").exists()}
+            "real_alfa_available": (ROOT.parent / "parsing_baseline").exists(),
+            "rag_available": rag_available(cfg.alfa_kb.rag.root),
+            "news": {"default": cfg.news.source, "host": cfg.news.api.host, "port": cfg.news.api.port,
+                     "up": news_api_up(cfg.news.api.host, cfg.news.api.port, cfg.news.api.scheme)}}
 
 
 def _companies():
@@ -212,7 +225,16 @@ def news_list():
 
 
 @app.get("/api/data/news/{aid}")
-def news_item(aid: str):
+def news_item(aid: str, src: str = "mock"):
+    if src == "api":                       # статья из news_parser (id там числовые и пересекаются с мок-id)
+        c = cfg.model_copy(update={"news": cfg.news.model_copy(update={"source": "api"})})
+        try:
+            a = make_news(c, now_for(c)).get(aid)
+        except Exception as e:  # noqa: BLE001
+            raise HTTPException(502, str(e)) from e
+        if a is None:
+            raise HTTPException(404, "не найдено")
+        return a.model_dump(mode="json")
     return _read(cfg.data_dir / "news/feed" / f"{Path(aid).name}.json")
 
 
@@ -252,6 +274,9 @@ class RunIn(BaseModel):
     view: str | None = None
     stub: bool = False                    # True — AI-выводы заглушкой (mock), False — настоящая LLM
     max_tokens: int | None = None         # лимит токенов одного ответа модели; 0 — без явного лимита
+    max_tool_calls: int | None = None     # лимит вызовов инструментов за прогон
+    max_requests: int | None = None       # лимит запросов к модели за прогон
+    news_source: str | None = None        # mock | api (сервис news_parser)
     alfa_source: str | None = None        # mock | real | both
     model_id: str | None = None
 
@@ -274,9 +299,15 @@ def start_run(body: RunIn):
         raise HTTPException(409, "LLM не настроена (agent/.env) — включите режим заглушки")
     if _companies().get(body.company_id) is None:
         raise HTTPException(404, "компания не найдена")
-    if body.alfa_source and body.alfa_source not in ("mock", "real", "both"):
-        raise HTTPException(422, "alfa_source: mock | real | both")
-    settings = {"max_tokens": body.max_tokens, "alfa_source": body.alfa_source, "model_id": (body.model_id or "").strip() or None}
+    if body.alfa_source and body.alfa_source not in ("mock", "real", "both", "rag", "rag_bm25"):
+        raise HTTPException(422, "alfa_source: mock | real | both | rag | rag_bm25")
+    if body.news_source and body.news_source not in ("mock", "api"):
+        raise HTTPException(422, "news_source: mock | api")
+    if body.news_source == "api":
+        a = cfg.news.api
+        if not news_api_up(a.host, a.port, a.scheme):
+            raise HTTPException(409, f"news_parser недоступен по {a.scheme}://{a.host}:{a.port} — запустите сервис или поправьте news.api в config.yaml")
+    settings = {"max_tokens": body.max_tokens, "max_tool_calls": body.max_tool_calls, "max_requests": body.max_requests, "news_source": body.news_source, "alfa_source": body.alfa_source, "model_id": (body.model_id or "").strip() or None}
     run_cfg = _apply_settings(settings)
     run_id = f"{datetime.now():%Y%m%d_%H%M%S}_{body.company_id}"
     d = run_cfg.runs_dir / run_id
@@ -327,7 +358,7 @@ def run_detail(run_id: str):
     rd = lambda n: json.loads((d / n).read_text(encoding="utf-8")) if (d / n).exists() else None  # noqa: E731
     return {"run": rd("run.json") or {"run_id": run_id}, "status": st.status, "digest": rd("digest.json"),
             "usage": rd("usage.json"), "chat": _jsonl(d / "chat.jsonl"), "busy": st.busy,
-            "files": sorted(p.name for p in d.iterdir()), "events_total": len(st.events)}
+            "partial": rd("partial.json"), "files": sorted(p.name for p in d.iterdir()), "events_total": len(st.events)}
 
 
 @app.get("/api/runs/{run_id}/file/{name}")
@@ -385,7 +416,7 @@ def ask(run_id: str, body: AskIn):
             st.status = "done"
             st.emit({"kind": "answer", "level": "info", "msg": ans.text, "data": ans.model_dump(mode="json")})
         except Exception as e:  # noqa: BLE001
-            st.status = "error"
+            st.status = "done"        # дайджест уже есть; ошибка относится только к этому вопросу
             st.emit({"kind": "error", "level": "error", "msg": _hint(e)})
         finally:
             st.busy = False
@@ -403,6 +434,8 @@ if DIST.exists():
 
     @app.get("/{path:path}")
     def spa(path: str):
+        if path.startswith("api/"):
+            raise HTTPException(404, "not found")
         f = DIST / path
         return FileResponse(f if path and f.is_file() else DIST / "index.html")
 
@@ -413,7 +446,7 @@ def main() -> None:
     import uvicorn
     ap = argparse.ArgumentParser()
     ap.add_argument("--host", default="127.0.0.1")
-    ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--port", type=int, default=8080)  # 8000 по умолчанию занят news_parser
     a = ap.parse_args()
     uvicorn.run(app, host=a.host, port=a.port)
 
