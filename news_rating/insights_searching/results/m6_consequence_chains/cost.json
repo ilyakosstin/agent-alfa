@@ -1,0 +1,14 @@
+{
+ "calls": 42,
+ "calls_uncached": 42,
+ "tokens_in": 64393,
+ "tokens_out": 17451,
+ "cost_rub_uncached": 1.8346,
+ "llm_time_s": 261.8,
+ "wall_s": 130.8,
+ "by_role": {
+  "fast": 36,
+  "strong": 6,
+  "judge": 0
+ }
+}

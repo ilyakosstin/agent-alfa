@@ -1,0 +1,2266 @@
+{
+  "version": "0.1-placeholder",
+  "schema": "tags/1",
+  "max_tags": 250,
+  "facets": [
+    {
+      "id": "INDUSTRY",
+      "name": "Отрасль",
+      "kind": "tree",
+      "source": "ОКВЭД-2 (упрощённо)",
+      "budget": 80
+    },
+    {
+      "id": "REGION",
+      "name": "Регион",
+      "kind": "tree",
+      "source": "Россия → федеральные округа → субъекты",
+      "budget": 40
+    },
+    {
+      "id": "COUNTRY",
+      "name": "Страна",
+      "kind": "tree",
+      "source": "группы стран",
+      "budget": 25
+    },
+    {
+      "id": "COMMODITY",
+      "name": "Товар",
+      "kind": "tree",
+      "roles": ["INPUT", "OUTPUT"],
+      "source": "команда",
+      "budget": 25
+    },
+    {
+      "id": "PROPERTY",
+      "name": "Свойство бизнеса",
+      "kind": "tree",
+      "source": "команда",
+      "budget": 70
+    }
+  ],
+  "tags": [
+    {
+      "id": "INDUSTRY.A",
+      "facet": "INDUSTRY",
+      "parent": null,
+      "name": "Сельское, лесное хозяйство, охота, рыболовство",
+      "description": "Раздел ОКВЭД-2 A: Сельское, лесное хозяйство, охота, рыболовство.",
+      "aliases": [],
+      "ext": {
+        "okved": "A"
+      }
+    },
+    {
+      "id": "INDUSTRY.B",
+      "facet": "INDUSTRY",
+      "parent": null,
+      "name": "Добыча полезных ископаемых",
+      "description": "Раздел ОКВЭД-2 B: Добыча полезных ископаемых.",
+      "aliases": [],
+      "ext": {
+        "okved": "B"
+      }
+    },
+    {
+      "id": "INDUSTRY.C",
+      "facet": "INDUSTRY",
+      "parent": null,
+      "name": "Обрабатывающие производства",
+      "description": "Раздел ОКВЭД-2 C: Обрабатывающие производства.",
+      "aliases": [],
+      "ext": {
+        "okved": "C"
+      }
+    },
+    {
+      "id": "INDUSTRY.D",
+      "facet": "INDUSTRY",
+      "parent": null,
+      "name": "Электроэнергия, газ и пар",
+      "description": "Раздел ОКВЭД-2 D: Электроэнергия, газ и пар.",
+      "aliases": [],
+      "ext": {
+        "okved": "D"
+      }
+    },
+    {
+      "id": "INDUSTRY.E",
+      "facet": "INDUSTRY",
+      "parent": null,
+      "name": "Водоснабжение, водоотведение, отходы",
+      "description": "Раздел ОКВЭД-2 E: Водоснабжение, водоотведение, отходы.",
+      "aliases": [],
+      "ext": {
+        "okved": "E"
+      }
+    },
+    {
+      "id": "INDUSTRY.F",
+      "facet": "INDUSTRY",
+      "parent": null,
+      "name": "Строительство",
+      "description": "Раздел ОКВЭД-2 F: Строительство.",
+      "aliases": [],
+      "ext": {
+        "okved": "F"
+      }
+    },
+    {
+      "id": "INDUSTRY.G",
+      "facet": "INDUSTRY",
+      "parent": null,
+      "name": "Торговля оптовая и розничная; ремонт автомобилей",
+      "description": "Раздел ОКВЭД-2 G: Торговля оптовая и розничная; ремонт автомобилей.",
+      "aliases": [],
+      "ext": {
+        "okved": "G"
+      }
+    },
+    {
+      "id": "INDUSTRY.H",
+      "facet": "INDUSTRY",
+      "parent": null,
+      "name": "Транспортировка и хранение",
+      "description": "Раздел ОКВЭД-2 H: Транспортировка и хранение.",
+      "aliases": [],
+      "ext": {
+        "okved": "H"
+      }
+    },
+    {
+      "id": "INDUSTRY.I",
+      "facet": "INDUSTRY",
+      "parent": null,
+      "name": "Гостиницы и общественное питание",
+      "description": "Раздел ОКВЭД-2 I: Гостиницы и общественное питание.",
+      "aliases": [],
+      "ext": {
+        "okved": "I"
+      }
+    },
+    {
+      "id": "INDUSTRY.J",
+      "facet": "INDUSTRY",
+      "parent": null,
+      "name": "Информация и связь",
+      "description": "Раздел ОКВЭД-2 J: Информация и связь.",
+      "aliases": [],
+      "ext": {
+        "okved": "J"
+      }
+    },
+    {
+      "id": "INDUSTRY.K",
+      "facet": "INDUSTRY",
+      "parent": null,
+      "name": "Финансовая и страховая деятельность",
+      "description": "Раздел ОКВЭД-2 K: Финансовая и страховая деятельность.",
+      "aliases": [],
+      "ext": {
+        "okved": "K"
+      }
+    },
+    {
+      "id": "INDUSTRY.L",
+      "facet": "INDUSTRY",
+      "parent": null,
+      "name": "Операции с недвижимостью",
+      "description": "Раздел ОКВЭД-2 L: Операции с недвижимостью.",
+      "aliases": [],
+      "ext": {
+        "okved": "L"
+      }
+    },
+    {
+      "id": "INDUSTRY.M",
+      "facet": "INDUSTRY",
+      "parent": null,
+      "name": "Профессиональная, научная и техническая деятельность",
+      "description": "Раздел ОКВЭД-2 M: Профессиональная, научная и техническая деятельность.",
+      "aliases": [],
+      "ext": {
+        "okved": "M"
+      }
+    },
+    {
+      "id": "INDUSTRY.N",
+      "facet": "INDUSTRY",
+      "parent": null,
+      "name": "Административная деятельность и сопутствующие услуги",
+      "description": "Раздел ОКВЭД-2 N: Административная деятельность и сопутствующие услуги.",
+      "aliases": [],
+      "ext": {
+        "okved": "N"
+      }
+    },
+    {
+      "id": "INDUSTRY.O",
+      "facet": "INDUSTRY",
+      "parent": null,
+      "name": "Государственное управление",
+      "description": "Раздел ОКВЭД-2 O: Государственное управление.",
+      "aliases": [],
+      "ext": {
+        "okved": "O"
+      }
+    },
+    {
+      "id": "INDUSTRY.P",
+      "facet": "INDUSTRY",
+      "parent": null,
+      "name": "Образование",
+      "description": "Раздел ОКВЭД-2 P: Образование.",
+      "aliases": [],
+      "ext": {
+        "okved": "P"
+      }
+    },
+    {
+      "id": "INDUSTRY.Q",
+      "facet": "INDUSTRY",
+      "parent": null,
+      "name": "Здравоохранение и социальные услуги",
+      "description": "Раздел ОКВЭД-2 Q: Здравоохранение и социальные услуги.",
+      "aliases": [],
+      "ext": {
+        "okved": "Q"
+      }
+    },
+    {
+      "id": "INDUSTRY.R",
+      "facet": "INDUSTRY",
+      "parent": null,
+      "name": "Культура, спорт, развлечения",
+      "description": "Раздел ОКВЭД-2 R: Культура, спорт, развлечения.",
+      "aliases": [],
+      "ext": {
+        "okved": "R"
+      }
+    },
+    {
+      "id": "INDUSTRY.S",
+      "facet": "INDUSTRY",
+      "parent": null,
+      "name": "Прочие услуги",
+      "description": "Раздел ОКВЭД-2 S: Прочие услуги.",
+      "aliases": [],
+      "ext": {
+        "okved": "S"
+      }
+    },
+    {
+      "id": "INDUSTRY.T",
+      "facet": "INDUSTRY",
+      "parent": null,
+      "name": "Деятельность домашних хозяйств",
+      "description": "Раздел ОКВЭД-2 T: Деятельность домашних хозяйств.",
+      "aliases": [],
+      "ext": {
+        "okved": "T"
+      }
+    },
+    {
+      "id": "INDUSTRY.U",
+      "facet": "INDUSTRY",
+      "parent": null,
+      "name": "Экстерриториальные организации",
+      "description": "Раздел ОКВЭД-2 U: Экстерриториальные организации.",
+      "aliases": [],
+      "ext": {
+        "okved": "U"
+      }
+    },
+    {
+      "id": "INDUSTRY.01",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.A",
+      "name": "Растениеводство и животноводство",
+      "description": "Класс ОКВЭД-2 01: Растениеводство и животноводство.",
+      "aliases": ["сельхоз", "агро"],
+      "ext": {
+        "okved": "01"
+      }
+    },
+    {
+      "id": "INDUSTRY.01.11",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.01",
+      "name": "Выращивание зерновых культур",
+      "description": "Класс ОКВЭД-2 01.11: Выращивание зерновых культур.",
+      "aliases": ["пшеница", "зерно"],
+      "ext": {
+        "okved": "01.11"
+      }
+    },
+    {
+      "id": "INDUSTRY.01.41",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.01",
+      "name": "Молочное скотоводство",
+      "description": "Класс ОКВЭД-2 01.41: Молочное скотоводство.",
+      "aliases": ["молоко"],
+      "ext": {
+        "okved": "01.41"
+      }
+    },
+    {
+      "id": "INDUSTRY.02",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.A",
+      "name": "Лесоводство и лесозаготовки",
+      "description": "Класс ОКВЭД-2 02: Лесоводство и лесозаготовки.",
+      "aliases": [],
+      "ext": {
+        "okved": "02"
+      }
+    },
+    {
+      "id": "INDUSTRY.05",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.B",
+      "name": "Добыча угля",
+      "description": "Класс ОКВЭД-2 05: Добыча угля.",
+      "aliases": [],
+      "ext": {
+        "okved": "05"
+      }
+    },
+    {
+      "id": "INDUSTRY.06",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.B",
+      "name": "Добыча нефти и природного газа",
+      "description": "Класс ОКВЭД-2 06: Добыча нефти и природного газа.",
+      "aliases": ["нефтегаз"],
+      "ext": {
+        "okved": "06"
+      }
+    },
+    {
+      "id": "INDUSTRY.07",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.B",
+      "name": "Добыча металлических руд",
+      "description": "Класс ОКВЭД-2 07: Добыча металлических руд.",
+      "aliases": [],
+      "ext": {
+        "okved": "07"
+      }
+    },
+    {
+      "id": "INDUSTRY.10",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.C",
+      "name": "Производство пищевых продуктов",
+      "description": "Класс ОКВЭД-2 10: Производство пищевых продуктов.",
+      "aliases": ["пищепром", "food"],
+      "ext": {
+        "okved": "10"
+      }
+    },
+    {
+      "id": "INDUSTRY.10.71",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.10",
+      "name": "Производство хлеба и мучных кондитерских изделий",
+      "description": "Класс ОКВЭД-2 10.71: Производство хлеба и мучных кондитерских изделий.",
+      "aliases": ["пекарня", "хлеб"],
+      "ext": {
+        "okved": "10.71"
+      }
+    },
+    {
+      "id": "INDUSTRY.10.51",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.10",
+      "name": "Производство молочной продукции",
+      "description": "Класс ОКВЭД-2 10.51: Производство молочной продукции.",
+      "aliases": ["молоко"],
+      "ext": {
+        "okved": "10.51"
+      }
+    },
+    {
+      "id": "INDUSTRY.11",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.C",
+      "name": "Производство напитков",
+      "description": "Класс ОКВЭД-2 11: Производство напитков.",
+      "aliases": [],
+      "ext": {
+        "okved": "11"
+      }
+    },
+    {
+      "id": "INDUSTRY.19",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.C",
+      "name": "Производство нефтепродуктов",
+      "description": "Класс ОКВЭД-2 19: Производство нефтепродуктов.",
+      "aliases": ["нпз"],
+      "ext": {
+        "okved": "19"
+      }
+    },
+    {
+      "id": "INDUSTRY.20",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.C",
+      "name": "Производство химических веществ",
+      "description": "Класс ОКВЭД-2 20: Производство химических веществ.",
+      "aliases": ["химия", "удобрения"],
+      "ext": {
+        "okved": "20"
+      }
+    },
+    {
+      "id": "INDUSTRY.21",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.C",
+      "name": "Производство лекарственных средств и материалов",
+      "description": "Класс ОКВЭД-2 21: Производство лекарственных средств и материалов.",
+      "aliases": ["фарма"],
+      "ext": {
+        "okved": "21"
+      }
+    },
+    {
+      "id": "INDUSTRY.22",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.C",
+      "name": "Производство резиновых и пластмассовых изделий",
+      "description": "Класс ОКВЭД-2 22: Производство резиновых и пластмассовых изделий.",
+      "aliases": [],
+      "ext": {
+        "okved": "22"
+      }
+    },
+    {
+      "id": "INDUSTRY.23",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.C",
+      "name": "Производство прочей неметаллической минеральной продукции",
+      "description": "Класс ОКВЭД-2 23: Производство прочей неметаллической минеральной продукции.",
+      "aliases": ["стройматериалы"],
+      "ext": {
+        "okved": "23"
+      }
+    },
+    {
+      "id": "INDUSTRY.23.32",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.23",
+      "name": "Производство кирпича, черепицы и изделий из обожжённой глины",
+      "description": "Класс ОКВЭД-2 23.32: Производство кирпича, черепицы и изделий из обожжённой глины.",
+      "aliases": ["кирпич"],
+      "ext": {
+        "okved": "23.32"
+      }
+    },
+    {
+      "id": "INDUSTRY.24",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.C",
+      "name": "Металлургия",
+      "description": "Класс ОКВЭД-2 24: Металлургия.",
+      "aliases": ["сталь"],
+      "ext": {
+        "okved": "24"
+      }
+    },
+    {
+      "id": "INDUSTRY.25",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.C",
+      "name": "Производство готовых металлических изделий",
+      "description": "Класс ОКВЭД-2 25: Производство готовых металлических изделий.",
+      "aliases": [],
+      "ext": {
+        "okved": "25"
+      }
+    },
+    {
+      "id": "INDUSTRY.26",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.C",
+      "name": "Производство компьютеров, электроники и оптики",
+      "description": "Класс ОКВЭД-2 26: Производство компьютеров, электроники и оптики.",
+      "aliases": ["электроника"],
+      "ext": {
+        "okved": "26"
+      }
+    },
+    {
+      "id": "INDUSTRY.28",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.C",
+      "name": "Производство машин и оборудования",
+      "description": "Класс ОКВЭД-2 28: Производство машин и оборудования.",
+      "aliases": ["машиностроение"],
+      "ext": {
+        "okved": "28"
+      }
+    },
+    {
+      "id": "INDUSTRY.29",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.C",
+      "name": "Производство автотранспортных средств",
+      "description": "Класс ОКВЭД-2 29: Производство автотранспортных средств.",
+      "aliases": ["авто"],
+      "ext": {
+        "okved": "29"
+      }
+    },
+    {
+      "id": "INDUSTRY.35",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.D",
+      "name": "Производство и распределение электроэнергии, газа, пара",
+      "description": "Класс ОКВЭД-2 35: Производство и распределение электроэнергии, газа, пара.",
+      "aliases": ["энергетика"],
+      "ext": {
+        "okved": "35"
+      }
+    },
+    {
+      "id": "INDUSTRY.38",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.E",
+      "name": "Сбор, обработка и утилизация отходов",
+      "description": "Класс ОКВЭД-2 38: Сбор, обработка и утилизация отходов.",
+      "aliases": [],
+      "ext": {
+        "okved": "38"
+      }
+    },
+    {
+      "id": "INDUSTRY.41",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.F",
+      "name": "Строительство зданий",
+      "description": "Класс ОКВЭД-2 41: Строительство зданий.",
+      "aliases": ["девелопмент", "застройщик"],
+      "ext": {
+        "okved": "41"
+      }
+    },
+    {
+      "id": "INDUSTRY.42",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.F",
+      "name": "Строительство инженерных сооружений",
+      "description": "Класс ОКВЭД-2 42: Строительство инженерных сооружений.",
+      "aliases": [],
+      "ext": {
+        "okved": "42"
+      }
+    },
+    {
+      "id": "INDUSTRY.43",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.F",
+      "name": "Специализированные строительные работы",
+      "description": "Класс ОКВЭД-2 43: Специализированные строительные работы.",
+      "aliases": [],
+      "ext": {
+        "okved": "43"
+      }
+    },
+    {
+      "id": "INDUSTRY.45",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.G",
+      "name": "Торговля автотранспортными средствами и их ремонт",
+      "description": "Класс ОКВЭД-2 45: Торговля автотранспортными средствами и их ремонт.",
+      "aliases": [],
+      "ext": {
+        "okved": "45"
+      }
+    },
+    {
+      "id": "INDUSTRY.46",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.G",
+      "name": "Оптовая торговля",
+      "description": "Класс ОКВЭД-2 46: Оптовая торговля.",
+      "aliases": ["опт", "дистрибуция"],
+      "ext": {
+        "okved": "46"
+      }
+    },
+    {
+      "id": "INDUSTRY.46.46",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.46",
+      "name": "Оптовая торговля фармацевтической и медицинской продукцией",
+      "description": "Класс ОКВЭД-2 46.46: Оптовая торговля фармацевтической и медицинской продукцией.",
+      "aliases": ["медоборудование"],
+      "ext": {
+        "okved": "46.46"
+      }
+    },
+    {
+      "id": "INDUSTRY.47",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.G",
+      "name": "Розничная торговля",
+      "description": "Класс ОКВЭД-2 47: Розничная торговля.",
+      "aliases": ["ритейл"],
+      "ext": {
+        "okved": "47"
+      }
+    },
+    {
+      "id": "INDUSTRY.47.11",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.47",
+      "name": "Розничная торговля продуктами питания в неспециализированных магазинах",
+      "description": "Класс ОКВЭД-2 47.11: Розничная торговля продуктами питания в неспециализированных магазинах.",
+      "aliases": ["супермаркеты", "продуктовый ритейл"],
+      "ext": {
+        "okved": "47.11"
+      }
+    },
+    {
+      "id": "INDUSTRY.49",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.H",
+      "name": "Деятельность сухопутного и трубопроводного транспорта",
+      "description": "Класс ОКВЭД-2 49: Деятельность сухопутного и трубопроводного транспорта.",
+      "aliases": ["логистика", "ржд"],
+      "ext": {
+        "okved": "49"
+      }
+    },
+    {
+      "id": "INDUSTRY.50",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.H",
+      "name": "Деятельность водного транспорта",
+      "description": "Класс ОКВЭД-2 50: Деятельность водного транспорта.",
+      "aliases": ["порты"],
+      "ext": {
+        "okved": "50"
+      }
+    },
+    {
+      "id": "INDUSTRY.51",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.H",
+      "name": "Деятельность воздушного транспорта",
+      "description": "Класс ОКВЭД-2 51: Деятельность воздушного транспорта.",
+      "aliases": ["авиация"],
+      "ext": {
+        "okved": "51"
+      }
+    },
+    {
+      "id": "INDUSTRY.52",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.H",
+      "name": "Складское хозяйство и транспортная обработка",
+      "description": "Класс ОКВЭД-2 52: Складское хозяйство и транспортная обработка.",
+      "aliases": ["склад"],
+      "ext": {
+        "okved": "52"
+      }
+    },
+    {
+      "id": "INDUSTRY.55",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.I",
+      "name": "Деятельность по предоставлению мест для проживания",
+      "description": "Класс ОКВЭД-2 55: Деятельность по предоставлению мест для проживания.",
+      "aliases": ["гостиницы"],
+      "ext": {
+        "okved": "55"
+      }
+    },
+    {
+      "id": "INDUSTRY.56",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.I",
+      "name": "Деятельность по предоставлению продуктов питания и напитков",
+      "description": "Класс ОКВЭД-2 56: Деятельность по предоставлению продуктов питания и напитков.",
+      "aliases": ["общепит"],
+      "ext": {
+        "okved": "56"
+      }
+    },
+    {
+      "id": "INDUSTRY.56.10",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.56",
+      "name": "Деятельность ресторанов и услуги по доставке продуктов питания",
+      "description": "Класс ОКВЭД-2 56.10: Деятельность ресторанов и услуги по доставке продуктов питания.",
+      "aliases": ["кафе", "рестораны"],
+      "ext": {
+        "okved": "56.10"
+      }
+    },
+    {
+      "id": "INDUSTRY.58",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.J",
+      "name": "Деятельность издательская",
+      "description": "Класс ОКВЭД-2 58: Деятельность издательская.",
+      "aliases": [],
+      "ext": {
+        "okved": "58"
+      }
+    },
+    {
+      "id": "INDUSTRY.61",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.J",
+      "name": "Деятельность в сфере электросвязи",
+      "description": "Класс ОКВЭД-2 61: Деятельность в сфере электросвязи.",
+      "aliases": ["связь", "телеком"],
+      "ext": {
+        "okved": "61"
+      }
+    },
+    {
+      "id": "INDUSTRY.62",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.J",
+      "name": "Разработка программного обеспечения и консультирование",
+      "description": "Класс ОКВЭД-2 62: Разработка программного обеспечения и консультирование.",
+      "aliases": ["it", "софт"],
+      "ext": {
+        "okved": "62"
+      }
+    },
+    {
+      "id": "INDUSTRY.63",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.J",
+      "name": "Деятельность в области информационных технологий",
+      "description": "Класс ОКВЭД-2 63: Деятельность в области информационных технологий.",
+      "aliases": [],
+      "ext": {
+        "okved": "63"
+      }
+    },
+    {
+      "id": "INDUSTRY.64",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.K",
+      "name": "Деятельность по предоставлению финансовых услуг",
+      "description": "Класс ОКВЭД-2 64: Деятельность по предоставлению финансовых услуг.",
+      "aliases": ["банки"],
+      "ext": {
+        "okved": "64"
+      }
+    },
+    {
+      "id": "INDUSTRY.65",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.K",
+      "name": "Страхование",
+      "description": "Класс ОКВЭД-2 65: Страхование.",
+      "aliases": [],
+      "ext": {
+        "okved": "65"
+      }
+    },
+    {
+      "id": "INDUSTRY.68",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.L",
+      "name": "Операции с недвижимым имуществом",
+      "description": "Класс ОКВЭД-2 68: Операции с недвижимым имуществом.",
+      "aliases": ["недвижимость"],
+      "ext": {
+        "okved": "68"
+      }
+    },
+    {
+      "id": "INDUSTRY.71",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.M",
+      "name": "Архитектура, инженерные изыскания, проектирование",
+      "description": "Класс ОКВЭД-2 71: Архитектура, инженерные изыскания, проектирование.",
+      "aliases": ["проектирование"],
+      "ext": {
+        "okved": "71"
+      }
+    },
+    {
+      "id": "INDUSTRY.73",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.M",
+      "name": "Рекламная деятельность и исследование рынка",
+      "description": "Класс ОКВЭД-2 73: Рекламная деятельность и исследование рынка.",
+      "aliases": ["реклама"],
+      "ext": {
+        "okved": "73"
+      }
+    },
+    {
+      "id": "INDUSTRY.77",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.N",
+      "name": "Аренда и лизинг",
+      "description": "Класс ОКВЭД-2 77: Аренда и лизинг.",
+      "aliases": ["лизинг"],
+      "ext": {
+        "okved": "77"
+      }
+    },
+    {
+      "id": "INDUSTRY.85",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.P",
+      "name": "Образование",
+      "description": "Класс ОКВЭД-2 85: Образование.",
+      "aliases": [],
+      "ext": {
+        "okved": "85"
+      }
+    },
+    {
+      "id": "INDUSTRY.86",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.Q",
+      "name": "Деятельность в области здравоохранения",
+      "description": "Класс ОКВЭД-2 86: Деятельность в области здравоохранения.",
+      "aliases": ["медицина", "клиники"],
+      "ext": {
+        "okved": "86"
+      }
+    },
+    {
+      "id": "INDUSTRY.93",
+      "facet": "INDUSTRY",
+      "parent": "INDUSTRY.R",
+      "name": "Деятельность в области спорта, отдыха и развлечений",
+      "description": "Класс ОКВЭД-2 93: Деятельность в области спорта, отдыха и развлечений.",
+      "aliases": ["спорт"],
+      "ext": {
+        "okved": "93"
+      }
+    },
+    {
+      "id": "REGION.RU",
+      "facet": "REGION",
+      "parent": null,
+      "name": "Россия",
+      "description": "Вся территория РФ.",
+      "aliases": ["вся рф", "по всей стране"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.CFO",
+      "facet": "REGION",
+      "parent": "REGION.RU",
+      "name": "Центральный ФО",
+      "description": "Центральный ФО.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "REGION.MOSCOW",
+      "facet": "REGION",
+      "parent": "REGION.CFO",
+      "name": "Москва",
+      "description": "Москва (Центральный ФО).",
+      "aliases": ["москва"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.MO",
+      "facet": "REGION",
+      "parent": "REGION.CFO",
+      "name": "Московская область",
+      "description": "Московская область (Центральный ФО).",
+      "aliases": ["московская область"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.TULA",
+      "facet": "REGION",
+      "parent": "REGION.CFO",
+      "name": "Тульская область",
+      "description": "Тульская область (Центральный ФО).",
+      "aliases": ["тульская область"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.KALUGA",
+      "facet": "REGION",
+      "parent": "REGION.CFO",
+      "name": "Калужская область",
+      "description": "Калужская область (Центральный ФО).",
+      "aliases": ["калужская область"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.RYAZAN",
+      "facet": "REGION",
+      "parent": "REGION.CFO",
+      "name": "Рязанская область",
+      "description": "Рязанская область (Центральный ФО).",
+      "aliases": ["рязанская область"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.VORONEZH",
+      "facet": "REGION",
+      "parent": "REGION.CFO",
+      "name": "Воронежская область",
+      "description": "Воронежская область (Центральный ФО).",
+      "aliases": ["воронежская область"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.SZFO",
+      "facet": "REGION",
+      "parent": "REGION.RU",
+      "name": "Северо-Западный ФО",
+      "description": "Северо-Западный ФО.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "REGION.SPB",
+      "facet": "REGION",
+      "parent": "REGION.SZFO",
+      "name": "Санкт-Петербург",
+      "description": "Санкт-Петербург (Северо-Западный ФО).",
+      "aliases": ["санкт-петербург"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.LENOBL",
+      "facet": "REGION",
+      "parent": "REGION.SZFO",
+      "name": "Ленинградская область",
+      "description": "Ленинградская область (Северо-Западный ФО).",
+      "aliases": ["ленинградская область"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.YUFO",
+      "facet": "REGION",
+      "parent": "REGION.RU",
+      "name": "Южный ФО",
+      "description": "Южный ФО.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "REGION.KRASNODAR",
+      "facet": "REGION",
+      "parent": "REGION.YUFO",
+      "name": "Краснодарский край",
+      "description": "Краснодарский край (Южный ФО).",
+      "aliases": ["краснодарский край"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.ROSTOV",
+      "facet": "REGION",
+      "parent": "REGION.YUFO",
+      "name": "Ростовская область",
+      "description": "Ростовская область (Южный ФО).",
+      "aliases": ["ростовская область"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.VOLGOGRAD",
+      "facet": "REGION",
+      "parent": "REGION.YUFO",
+      "name": "Волгоградская область",
+      "description": "Волгоградская область (Южный ФО).",
+      "aliases": ["волгоградская область"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.CRIMEA",
+      "facet": "REGION",
+      "parent": "REGION.YUFO",
+      "name": "Крым",
+      "description": "Крым (Южный ФО).",
+      "aliases": ["крым"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.SKFO",
+      "facet": "REGION",
+      "parent": "REGION.RU",
+      "name": "Северо-Кавказский ФО",
+      "description": "Северо-Кавказский ФО.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "REGION.DAGESTAN",
+      "facet": "REGION",
+      "parent": "REGION.SKFO",
+      "name": "Дагестан",
+      "description": "Дагестан (Северо-Кавказский ФО).",
+      "aliases": ["дагестан"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.PFO",
+      "facet": "REGION",
+      "parent": "REGION.RU",
+      "name": "Приволжский ФО",
+      "description": "Приволжский ФО.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "REGION.TATARSTAN",
+      "facet": "REGION",
+      "parent": "REGION.PFO",
+      "name": "Татарстан",
+      "description": "Татарстан (Приволжский ФО).",
+      "aliases": ["татарстан"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.BASHKORTOSTAN",
+      "facet": "REGION",
+      "parent": "REGION.PFO",
+      "name": "Башкортостан",
+      "description": "Башкортостан (Приволжский ФО).",
+      "aliases": ["башкортостан"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.NNOV",
+      "facet": "REGION",
+      "parent": "REGION.PFO",
+      "name": "Нижегородская область",
+      "description": "Нижегородская область (Приволжский ФО).",
+      "aliases": ["нижегородская область"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.SAMARA",
+      "facet": "REGION",
+      "parent": "REGION.PFO",
+      "name": "Самарская область",
+      "description": "Самарская область (Приволжский ФО).",
+      "aliases": ["самарская область"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.PERM",
+      "facet": "REGION",
+      "parent": "REGION.PFO",
+      "name": "Пермский край",
+      "description": "Пермский край (Приволжский ФО).",
+      "aliases": ["пермский край"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.UFO",
+      "facet": "REGION",
+      "parent": "REGION.RU",
+      "name": "Уральский ФО",
+      "description": "Уральский ФО.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "REGION.SVERDLOVSK",
+      "facet": "REGION",
+      "parent": "REGION.UFO",
+      "name": "Свердловская область",
+      "description": "Свердловская область (Уральский ФО).",
+      "aliases": ["свердловская область"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.KHMAO",
+      "facet": "REGION",
+      "parent": "REGION.UFO",
+      "name": "ХМАО",
+      "description": "ХМАО (Уральский ФО).",
+      "aliases": ["хмао"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.TYUMEN",
+      "facet": "REGION",
+      "parent": "REGION.UFO",
+      "name": "Тюменская область",
+      "description": "Тюменская область (Уральский ФО).",
+      "aliases": ["тюменская область"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.CHELYABINSK",
+      "facet": "REGION",
+      "parent": "REGION.UFO",
+      "name": "Челябинская область",
+      "description": "Челябинская область (Уральский ФО).",
+      "aliases": ["челябинская область"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.SFO",
+      "facet": "REGION",
+      "parent": "REGION.RU",
+      "name": "Сибирский ФО",
+      "description": "Сибирский ФО.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "REGION.NOVOSIBIRSK",
+      "facet": "REGION",
+      "parent": "REGION.SFO",
+      "name": "Новосибирская область",
+      "description": "Новосибирская область (Сибирский ФО).",
+      "aliases": ["новосибирская область"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.KRASNOYARSK",
+      "facet": "REGION",
+      "parent": "REGION.SFO",
+      "name": "Красноярский край",
+      "description": "Красноярский край (Сибирский ФО).",
+      "aliases": ["красноярский край"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.KEMEROVO",
+      "facet": "REGION",
+      "parent": "REGION.SFO",
+      "name": "Кемеровская область",
+      "description": "Кемеровская область (Сибирский ФО).",
+      "aliases": ["кемеровская область"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.IRKUTSK",
+      "facet": "REGION",
+      "parent": "REGION.SFO",
+      "name": "Иркутская область",
+      "description": "Иркутская область (Сибирский ФО).",
+      "aliases": ["иркутская область"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.DFO",
+      "facet": "REGION",
+      "parent": "REGION.RU",
+      "name": "Дальневосточный ФО",
+      "description": "Дальневосточный ФО.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "REGION.PRIMORSKY",
+      "facet": "REGION",
+      "parent": "REGION.DFO",
+      "name": "Приморский край",
+      "description": "Приморский край (Дальневосточный ФО).",
+      "aliases": ["приморский край"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.KHABAROVSK",
+      "facet": "REGION",
+      "parent": "REGION.DFO",
+      "name": "Хабаровский край",
+      "description": "Хабаровский край (Дальневосточный ФО).",
+      "aliases": ["хабаровский край"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.SAKHALIN",
+      "facet": "REGION",
+      "parent": "REGION.DFO",
+      "name": "Сахалинская область",
+      "description": "Сахалинская область (Дальневосточный ФО).",
+      "aliases": ["сахалинская область"],
+      "ext": {}
+    },
+    {
+      "id": "REGION.YAKUTIA",
+      "facet": "REGION",
+      "parent": "REGION.DFO",
+      "name": "Якутия",
+      "description": "Якутия (Дальневосточный ФО).",
+      "aliases": ["якутия"],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.EAEU",
+      "facet": "COUNTRY",
+      "parent": null,
+      "name": "ЕАЭС",
+      "description": "ЕАЭС.",
+      "aliases": ["евразийский союз"],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.KZ",
+      "facet": "COUNTRY",
+      "parent": "COUNTRY.EAEU",
+      "name": "Казахстан",
+      "description": "Казахстан.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.BY",
+      "facet": "COUNTRY",
+      "parent": "COUNTRY.EAEU",
+      "name": "Беларусь",
+      "description": "Беларусь.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.AM",
+      "facet": "COUNTRY",
+      "parent": "COUNTRY.EAEU",
+      "name": "Армения",
+      "description": "Армения.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.KG",
+      "facet": "COUNTRY",
+      "parent": "COUNTRY.EAEU",
+      "name": "Киргизия",
+      "description": "Киргизия.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.CN",
+      "facet": "COUNTRY",
+      "parent": null,
+      "name": "Китай",
+      "description": "Китай.",
+      "aliases": ["кнр"],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.IN",
+      "facet": "COUNTRY",
+      "parent": null,
+      "name": "Индия",
+      "description": "Индия.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.TR",
+      "facet": "COUNTRY",
+      "parent": null,
+      "name": "Турция",
+      "description": "Турция.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.EU",
+      "facet": "COUNTRY",
+      "parent": null,
+      "name": "Европейский союз",
+      "description": "Европейский союз.",
+      "aliases": ["евросоюз", "европа"],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.DE",
+      "facet": "COUNTRY",
+      "parent": "COUNTRY.EU",
+      "name": "Германия",
+      "description": "Германия.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.IT",
+      "facet": "COUNTRY",
+      "parent": "COUNTRY.EU",
+      "name": "Италия",
+      "description": "Италия.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.FR",
+      "facet": "COUNTRY",
+      "parent": "COUNTRY.EU",
+      "name": "Франция",
+      "description": "Франция.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.PL",
+      "facet": "COUNTRY",
+      "parent": "COUNTRY.EU",
+      "name": "Польша",
+      "description": "Польша.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.ES",
+      "facet": "COUNTRY",
+      "parent": "COUNTRY.EU",
+      "name": "Испания",
+      "description": "Испания.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.US",
+      "facet": "COUNTRY",
+      "parent": null,
+      "name": "США",
+      "description": "США.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.MENA",
+      "facet": "COUNTRY",
+      "parent": null,
+      "name": "Ближний Восток и Северная Африка",
+      "description": "Ближний Восток и Северная Африка.",
+      "aliases": ["ближний восток"],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.AE",
+      "facet": "COUNTRY",
+      "parent": "COUNTRY.MENA",
+      "name": "ОАЭ",
+      "description": "ОАЭ.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.SA",
+      "facet": "COUNTRY",
+      "parent": "COUNTRY.MENA",
+      "name": "Саудовская Аравия",
+      "description": "Саудовская Аравия.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.IR",
+      "facet": "COUNTRY",
+      "parent": "COUNTRY.MENA",
+      "name": "Иран",
+      "description": "Иран.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.EG",
+      "facet": "COUNTRY",
+      "parent": "COUNTRY.MENA",
+      "name": "Египет",
+      "description": "Египет.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.DZ",
+      "facet": "COUNTRY",
+      "parent": "COUNTRY.MENA",
+      "name": "Алжир",
+      "description": "Алжир.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.LATAM",
+      "facet": "COUNTRY",
+      "parent": null,
+      "name": "Латинская Америка",
+      "description": "Латинская Америка.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.BR",
+      "facet": "COUNTRY",
+      "parent": "COUNTRY.LATAM",
+      "name": "Бразилия",
+      "description": "Бразилия.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.ASIA_OTHER",
+      "facet": "COUNTRY",
+      "parent": null,
+      "name": "Прочая Азия",
+      "description": "Прочая Азия.",
+      "aliases": ["япония", "корея", "вьетнам"],
+      "ext": {}
+    },
+    {
+      "id": "COUNTRY.OTHER",
+      "facet": "COUNTRY",
+      "parent": null,
+      "name": "Прочие страны",
+      "description": "Прочие страны.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.ENERGY",
+      "facet": "COMMODITY",
+      "parent": null,
+      "name": "Энергоресурсы",
+      "description": "Энергоресурсы.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.OIL",
+      "facet": "COMMODITY",
+      "parent": "COMMODITY.ENERGY",
+      "name": "Нефть и нефтепродукты",
+      "description": "Нефть и нефтепродукты.",
+      "aliases": ["нефть"],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.GAS",
+      "facet": "COMMODITY",
+      "parent": "COMMODITY.ENERGY",
+      "name": "Газ",
+      "description": "Газ.",
+      "aliases": ["природный газ"],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.COAL",
+      "facet": "COMMODITY",
+      "parent": "COMMODITY.ENERGY",
+      "name": "Уголь",
+      "description": "Уголь.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.ELECTRICITY",
+      "facet": "COMMODITY",
+      "parent": "COMMODITY.ENERGY",
+      "name": "Электроэнергия",
+      "description": "Электроэнергия.",
+      "aliases": ["электричество"],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.FUEL",
+      "facet": "COMMODITY",
+      "parent": "COMMODITY.ENERGY",
+      "name": "Моторное топливо",
+      "description": "Моторное топливо.",
+      "aliases": ["дизель", "бензин"],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.METALS",
+      "facet": "COMMODITY",
+      "parent": null,
+      "name": "Металлы",
+      "description": "Металлы.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.FERROUS",
+      "facet": "COMMODITY",
+      "parent": "COMMODITY.METALS",
+      "name": "Чёрные металлы",
+      "description": "Чёрные металлы.",
+      "aliases": ["сталь", "металлопрокат"],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.NONFERROUS",
+      "facet": "COMMODITY",
+      "parent": "COMMODITY.METALS",
+      "name": "Цветные металлы",
+      "description": "Цветные металлы.",
+      "aliases": ["алюминий", "медь"],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.PRECIOUS",
+      "facet": "COMMODITY",
+      "parent": "COMMODITY.METALS",
+      "name": "Драгоценные металлы",
+      "description": "Драгоценные металлы.",
+      "aliases": ["золото"],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.AGRI",
+      "facet": "COMMODITY",
+      "parent": null,
+      "name": "Сельхозпродукция",
+      "description": "Сельхозпродукция.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.GRAIN",
+      "facet": "COMMODITY",
+      "parent": "COMMODITY.AGRI",
+      "name": "Зерно и мука",
+      "description": "Зерно и мука.",
+      "aliases": ["пшеница", "мука"],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.SUGAR",
+      "facet": "COMMODITY",
+      "parent": "COMMODITY.AGRI",
+      "name": "Сахар",
+      "description": "Сахар.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.OILSEEDS",
+      "facet": "COMMODITY",
+      "parent": "COMMODITY.AGRI",
+      "name": "Масличные и растительное масло",
+      "description": "Масличные и растительное масло.",
+      "aliases": ["подсолнечник"],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.DAIRY_MEAT",
+      "facet": "COMMODITY",
+      "parent": "COMMODITY.AGRI",
+      "name": "Молочная и мясная продукция",
+      "description": "Молочная и мясная продукция.",
+      "aliases": ["молоко", "мясо"],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.CHEM",
+      "facet": "COMMODITY",
+      "parent": null,
+      "name": "Химия",
+      "description": "Химия.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.FERTILIZER",
+      "facet": "COMMODITY",
+      "parent": "COMMODITY.CHEM",
+      "name": "Минеральные удобрения",
+      "description": "Минеральные удобрения.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.CHEMICALS",
+      "facet": "COMMODITY",
+      "parent": "COMMODITY.CHEM",
+      "name": "Химическое сырьё",
+      "description": "Химическое сырьё.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.CONSTRUCTION",
+      "facet": "COMMODITY",
+      "parent": null,
+      "name": "Строительные материалы",
+      "description": "Строительные материалы.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.BRICK",
+      "facet": "COMMODITY",
+      "parent": "COMMODITY.CONSTRUCTION",
+      "name": "Кирпич",
+      "description": "Кирпич.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.CEMENT",
+      "facet": "COMMODITY",
+      "parent": "COMMODITY.CONSTRUCTION",
+      "name": "Цемент и бетон",
+      "description": "Цемент и бетон.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.TIMBER",
+      "facet": "COMMODITY",
+      "parent": null,
+      "name": "Лес и пиломатериалы",
+      "description": "Лес и пиломатериалы.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.ELECTRONICS",
+      "facet": "COMMODITY",
+      "parent": null,
+      "name": "Электронные компоненты",
+      "description": "Электронные компоненты.",
+      "aliases": ["микросхемы", "магниты"],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.MEDICAL_EQUIPMENT",
+      "facet": "COMMODITY",
+      "parent": null,
+      "name": "Медицинское оборудование",
+      "description": "Медицинское оборудование.",
+      "aliases": ["узи", "томографы"],
+      "ext": {}
+    },
+    {
+      "id": "COMMODITY.PHARMA",
+      "facet": "COMMODITY",
+      "parent": null,
+      "name": "Лекарственные средства",
+      "description": "Лекарственные средства.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.FINANCE",
+      "facet": "PROPERTY",
+      "parent": null,
+      "name": "Финансовое положение",
+      "description": "Группа свойств: Финансовое положение.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.TRADE",
+      "facet": "PROPERTY",
+      "parent": null,
+      "name": "Внешняя торговля",
+      "description": "Группа свойств: Внешняя торговля.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.STATE",
+      "facet": "PROPERTY",
+      "parent": null,
+      "name": "Государство и регулирование",
+      "description": "Группа свойств: Государство и регулирование.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.OPERATIONS",
+      "facet": "PROPERTY",
+      "parent": null,
+      "name": "Операционная модель",
+      "description": "Группа свойств: Операционная модель.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.MARKET",
+      "facet": "PROPERTY",
+      "parent": null,
+      "name": "Рынок и клиенты",
+      "description": "Группа свойств: Рынок и клиенты.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.STAGE",
+      "facet": "PROPERTY",
+      "parent": null,
+      "name": "Стадия развития",
+      "description": "Группа свойств: Стадия развития.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.SIZE",
+      "facet": "PROPERTY",
+      "parent": null,
+      "name": "Масштаб",
+      "description": "Группа свойств: Масштаб.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.ESG",
+      "facet": "PROPERTY",
+      "parent": null,
+      "name": "ESG и репутация",
+      "description": "Группа свойств: ESG и репутация.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.HAS_DEBT",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.FINANCE",
+      "name": "Есть заёмные средства",
+      "description": "Кредиты, займы, облигации.",
+      "aliases": ["кредит", "долг"],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.FLOATING_RATE_DEBT",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.HAS_DEBT",
+      "name": "Долг с плавающей ставкой",
+      "description": "Ставка по долгу привязана к ключевой.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.FIXED_RATE_DEBT",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.HAS_DEBT",
+      "name": "Долг с фиксированной ставкой",
+      "description": "Ставка по долгу зафиксирована.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.FX_DEBT",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.HAS_DEBT",
+      "name": "Валютный долг",
+      "description": "Долг или расчёты в иностранной валюте.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.HIGH_LEVERAGE",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.HAS_DEBT",
+      "name": "Высокая долговая нагрузка",
+      "description": "Долг/EBITDA выше 3.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.HAS_LEASING",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.FINANCE",
+      "name": "Есть лизинг",
+      "description": "Лизинговые договоры на технику и оборудование.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.HAS_DEPOSITS",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.FINANCE",
+      "name": "Есть крупные депозиты",
+      "description": "Избыток ликвидности, размещён на депозитах.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.USES_FACTORING",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.FINANCE",
+      "name": "Использует факторинг",
+      "description": "Факторинг или длинная дебиторская задолженность.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.LOSS_MAKING",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.FINANCE",
+      "name": "Убыточность",
+      "description": "Компания убыточна.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.LOW_MARGIN",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.FINANCE",
+      "name": "Низкая маржа",
+      "description": "Рентабельность до 5%.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.PLANS_BORROWING",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.FINANCE",
+      "name": "Планирует заимствование",
+      "description": "Планы привлечь кредит, облигации, лизинг в ближайшие 12 месяцев.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.HIGH_CAPEX_PLANNED",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.FINANCE",
+      "name": "Крупные инвестиции в планах",
+      "description": "Расширение мощностей, новые проекты.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.EXPORTER",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.TRADE",
+      "name": "Экспортёр",
+      "description": "Продаёт товары или услуги за границу.",
+      "aliases": ["экспорт"],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.REVENUE_IN_FX",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.EXPORTER",
+      "name": "Валютная выручка",
+      "description": "Значительная часть выручки в иностранной валюте.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.IMPORTER",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.TRADE",
+      "name": "Импортёр",
+      "description": "Закупает товары, сырьё, оборудование или ПО за границей.",
+      "aliases": ["импорт"],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.IMPORT_GOODS",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.IMPORTER",
+      "name": "Импорт товаров",
+      "description": "Закупает готовые товары за границей.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.IMPORT_EQUIPMENT",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.IMPORTER",
+      "name": "Импорт оборудования",
+      "description": "Использует импортное оборудование.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.IMPORT_SOFTWARE",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.IMPORTER",
+      "name": "Импорт ПО",
+      "description": "Использует иностранное ПО, облака, базы данных.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.IMPORT_RAW",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.IMPORTER",
+      "name": "Импорт сырья",
+      "description": "Импортное сырьё и комплектующие.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.FOREIGN_LINKED",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.TRADE",
+      "name": "Связь с зарубежьем",
+      "description": "Иностранные собственники, зарубежные структуры.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.EXPORT_ONE_COUNTRY_DEPENDENT",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.EXPORTER",
+      "name": "Зависимость от одной страны экспорта",
+      "description": "Более 40% экспорта в одну страну.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.STATE_OWNED",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.STATE",
+      "name": "Государственная собственность",
+      "description": "Государство или госкомпании среди собственников.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.GOV_CONTRACTS",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.STATE",
+      "name": "Госзаказ",
+      "description": "Существенная доля выручки от госконтрактов.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.REGULATED_TARIFFS",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.STATE",
+      "name": "Регулируемые цены",
+      "description": "Цены и тарифы устанавливает государство.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.SUBSIDIES",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.STATE",
+      "name": "Получает господдержку",
+      "description": "Субсидии, льготные кредиты, налоговые льготы.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.LICENSED_ACTIVITY",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.STATE",
+      "name": "Лицензируемая деятельность",
+      "description": "Нужна лицензия или обязательная регистрация продукции.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.SANCTIONS_EXPOSED",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.STATE",
+      "name": "Подвержена санкциям",
+      "description": "Прямо затрагивается санкциями и экспортными ограничениями.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.LABOR_INTENSIVE",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.OPERATIONS",
+      "name": "Трудоёмкий бизнес",
+      "description": "ФОТ более 25% затрат.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.MIGRANT_LABOR",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.LABOR_INTENSIVE",
+      "name": "Используется труд мигрантов",
+      "description": "Заметная доля персонала — мигранты по патенту.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.STAFF_SHORTAGE",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.LABOR_INTENSIVE",
+      "name": "Дефицит кадров",
+      "description": "Не хватает специалистов или рабочих.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.ENERGY_INTENSIVE",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.OPERATIONS",
+      "name": "Энергоёмкое производство",
+      "description": "Энергия более 15% затрат.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.GAS_INTENSIVE",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.ENERGY_INTENSIVE",
+      "name": "Зависит от газа",
+      "description": "Газ — основная энергетическая статья.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.ELECTRICITY_INTENSIVE",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.ENERGY_INTENSIVE",
+      "name": "Зависит от электроэнергии",
+      "description": "Электроэнергия — основная энергетическая статья.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.LOGISTICS_HEAVY",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.OPERATIONS",
+      "name": "Логистика как крупная статья",
+      "description": "Логистика более 15% затрат.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.ASSET_HEAVY",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.OPERATIONS",
+      "name": "Капиталоёмкий бизнес",
+      "description": "Много основных средств.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.SEASONAL",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.OPERATIONS",
+      "name": "Сезонность",
+      "description": "Выраженная сезонность спроса или производства.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.WEATHER_DEPENDENT",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.OPERATIONS",
+      "name": "Зависимость от погоды",
+      "description": "Результат бизнеса зависит от погоды и урожая.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.HIGH_SUPPLIER_CONCENTRATION",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.OPERATIONS",
+      "name": "Концентрация поставщиков",
+      "description": "1–3 поставщика критичны.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.HIGH_EMISSIONS",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.OPERATIONS",
+      "name": "Значимые выбросы",
+      "description": "Производство с выбросами, эко-надзор.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.AUTOMATION_PLANNED",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.OPERATIONS",
+      "name": "Планирует автоматизацию",
+      "description": "Автоматизация процессов или производства.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.B2C",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.MARKET",
+      "name": "Продажи населению",
+      "description": "Клиенты — физические лица.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.B2C_MASS",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.B2C",
+      "name": "Массовый B2C",
+      "description": "Массовый потребительский сегмент.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.B2C_PREMIUM",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.B2C",
+      "name": "Премиальный B2C",
+      "description": "Состоятельные клиенты.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.B2B",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.MARKET",
+      "name": "Продажи бизнесу",
+      "description": "Клиенты — компании.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.B2G",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.MARKET",
+      "name": "Продажи государству",
+      "description": "Клиенты — госзаказчики.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.MARKETPLACE_SELLER",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.MARKET",
+      "name": "Продаёт через маркетплейсы",
+      "description": "Заметная доля продаж через маркетплейсы.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.DELIVERY_AGGREGATOR_SELLER",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.MARKET",
+      "name": "Продаёт через агрегаторы доставки",
+      "description": "Заметная доля продаж через агрегаторы доставки.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.HIGH_CUSTOMER_CONCENTRATION",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.MARKET",
+      "name": "Концентрация клиентов",
+      "description": "Топ-3 клиента дают более 30% выручки.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.MARKET_LEADER",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.MARKET",
+      "name": "Лидер рынка",
+      "description": "Лидер или в топ-5 рынка.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.EXPANDING_REGIONS",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.MARKET",
+      "name": "Расширение географии",
+      "description": "Выход в новые регионы или страны.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.COMPETITOR_ENTRY_RISK",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.MARKET",
+      "name": "Риск выхода конкурентов",
+      "description": "Ожидается усиление конкуренции.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.STAGE_STARTUP",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.STAGE",
+      "name": "Стартап",
+      "description": "Ранняя стадия.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.STAGE_GROWTH",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.STAGE",
+      "name": "Рост",
+      "description": "Быстрый рост бизнеса.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.STAGE_MATURE",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.STAGE",
+      "name": "Зрелый бизнес",
+      "description": "Стабильный зрелый бизнес.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.STAGE_DISTRESS",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.STAGE",
+      "name": "Кризисное положение",
+      "description": "Финансовые трудности.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.SIZE_SMALL",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.SIZE",
+      "name": "Малая компания",
+      "description": "Выручка до 1 млрд ₽.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.SIZE_MEDIUM",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.SIZE",
+      "name": "Средняя компания",
+      "description": "Выручка 1–15 млрд ₽.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.SIZE_LARGE",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.SIZE",
+      "name": "Крупная компания",
+      "description": "Выручка свыше 15 млрд ₽.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.NEGATIVE_OWNER_MARK",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.ESG",
+      "name": "Негативные признаки собственника",
+      "description": "Репутационные риски владельца.",
+      "aliases": [],
+      "ext": {}
+    },
+    {
+      "id": "PROPERTY.ESG_REPORTING",
+      "facet": "PROPERTY",
+      "parent": "PROPERTY.ESG",
+      "name": "ESG-отчётность",
+      "description": "Обязательства по ESG-отчётности.",
+      "aliases": [],
+      "ext": {}
+    }
+  ],
+  "special": {
+    "max_per_company": 3,
+    "max_per_story": 2,
+    "max_chars": 200
+  }
+}

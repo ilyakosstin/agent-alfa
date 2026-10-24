@@ -1,7 +1,10 @@
 services:
   db:
     image: pgvector/pgvector:pg16
-    env_file: .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-news}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-news}
+      POSTGRES_DB: ${POSTGRES_DB:-news}
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
@@ -13,8 +16,14 @@ services:
       retries: 20
 
   worker:
-    build: .
-    env_file: .env
+    build:
+      context: ..
+      dockerfile: news_parser/Dockerfile
+    env_file:
+      - path: .env
+        required: false                  # без файла работают значения по умолчанию (без LLM-стадий)
+      - path: ../agent/.env              # общий ключ LLM кейса (LLM_API_BASE_URL, LLM_API_KEY, модели)
+        required: false
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-news}:${POSTGRES_PASSWORD:-news}@db:5432/${POSTGRES_DB:-news}
     command: >
@@ -34,8 +43,14 @@ services:
     restart: unless-stopped
 
   api:
-    build: .
-    env_file: .env
+    build:
+      context: ..
+      dockerfile: news_parser/Dockerfile
+    env_file:
+      - path: .env
+        required: false                  # без файла работают значения по умолчанию (без LLM-стадий)
+      - path: ../agent/.env              # общий ключ LLM кейса (LLM_API_BASE_URL, LLM_API_KEY, модели)
+        required: false
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-news}:${POSTGRES_PASSWORD:-news}@db:5432/${POSTGRES_DB:-news}
     command: >

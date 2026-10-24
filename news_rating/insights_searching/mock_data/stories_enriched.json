@@ -1,0 +1,601 @@
+{
+ "S01": {
+  "shock": {
+   "L.LABOR_MIGRATION": {
+    "factor": "L.LABOR_MIGRATION",
+    "direction": 1,
+    "magnitude": 3,
+    "certainty": 0.9,
+    "quote": "с 1 июля 2027 года иностранцы по патенту не смогут работать в общественном питании, розничной торговле и пищевом производстве",
+    "shock": 0.675
+   },
+   "E.LABOR_COST": {
+    "factor": "E.LABOR_COST",
+    "direction": 1,
+    "magnitude": 3,
+    "certainty": 0.6,
+    "quote": "Рестораторы и пекарни ожидают роста зарплат на 15–25% и дефицита кассиров, уборщиков и работников цехов",
+    "shock": 0.44999999999999996
+   }
+  }
+ },
+ "S02": {
+  "shock": {
+   "P.STATE_SUPPORT": {
+    "factor": "P.STATE_SUPPORT",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 0.9,
+    "quote": "Минпромторг Татарстана объявил приём заявок на субсидию до 50% стоимости автоматизированного оборудования для пищевых МСБ",
+    "shock": 0.45
+   }
+  }
+ },
+ "S03": {
+  "shock": {
+   "E.RATE": {
+    "factor": "E.RATE",
+    "direction": 1,
+    "magnitude": 3,
+    "certainty": 0.9,
+    "quote": "Совет директоров Банка России оставил ключевую ставку на уровне 14% годовых",
+    "shock": 0.675
+   },
+   "E.INFL": {
+    "factor": "E.INFL",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 0.9,
+    "quote": "инфляционные ожидания остаются повышенными",
+    "shock": 0.45
+   }
+  }
+ },
+ "S04": {
+  "shock": {
+   "E.REALTY": {
+    "factor": "E.REALTY",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 1.0,
+    "quote": "В Казани начато строительство кампуса на 22 тысячи студентов с примыкающим торговым центром",
+    "shock": 0.5
+   }
+  }
+ },
+ "S05": {
+  "shock": {
+   "E.AGRI": {
+    "factor": "E.AGRI",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 1.0,
+    "quote": "оптовые цены на муку высшего сорта выросли на 6% за месяц из-за снижения предложения зерна нового урожая",
+    "shock": 0.5
+   }
+  }
+ },
+ "S06": {
+  "shock": {
+   "E.AGRI": {
+    "factor": "E.AGRI",
+    "direction": 1,
+    "magnitude": 3,
+    "certainty": 1.0,
+    "quote": "Сахар-песок вырос в цене на 9% за месяц, подсолнечное масло — на 7%",
+    "shock": 0.75
+   },
+   "EN.CLIMATE_WEATHER": {
+    "factor": "EN.CLIMATE_WEATHER",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 0.6,
+    "quote": "Рынок реагирует на слабые прогнозы урожая подсолнечника на юге",
+    "shock": 0.3
+   }
+  }
+ },
+ "S07": {
+  "shock": {
+   "M.SUPPLY_CHAIN": {
+    "factor": "M.SUPPLY_CHAIN",
+    "direction": 1,
+    "magnitude": 3,
+    "certainty": 1.0,
+    "quote": "ФНС заблокировала счета новосибирского дистрибьютора «МедТрейд» по итогам выездной проверки",
+    "shock": 0.75
+   },
+   "L.INDUSTRY_REG": {
+    "factor": "L.INDUSTRY_REG",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 1.0,
+    "quote": "поставки приостановлены на неопределённый срок",
+    "shock": 0.5
+   }
+  }
+ },
+ "S08": {
+  "shock": {
+   "E.GOV_SPEND": {
+    "factor": "E.GOV_SPEND",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 0.9,
+    "quote": "Минздравы Новосибирской области и ещё трёх регионов СФО объявили единый тендер на закупку 38 аппаратов УЗИ и 12 томографов на 1,4 млрд ₽ в рамках программы модернизации диагностики",
+    "shock": 0.45
+   }
+  }
+ },
+ "S09": {
+  "shock": {
+   "E.GOV_SPEND": {
+    "factor": "E.GOV_SPEND",
+    "direction": -1,
+    "magnitude": 2,
+    "certainty": 0.9,
+    "quote": "Расходы на закупку медицинского оборудования в 2027 году заморожены на уровне текущего года",
+    "shock": -0.45
+   }
+  }
+ },
+ "S10": {
+  "shock": {
+   "E.FX": {
+    "factor": "E.FX",
+    "direction": 1,
+    "magnitude": 3,
+    "certainty": 1.0,
+    "quote": "Юань подорожал на 6% к рублю за две недели. Импортёры увеличили спрос на валюту для расчётов с китайскими партнёрами.",
+    "shock": 0.75
+   }
+  }
+ },
+ "S11": {
+  "shock": {
+   "E.FX": {
+    "factor": "E.FX",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 1.0,
+    "quote": "Курс доллара вырос на 2,5% за неделю",
+    "shock": 0.5
+   }
+  }
+ },
+ "S12": {
+  "shock": {
+   "P.TRADE_POLICY": {
+    "factor": "P.TRADE_POLICY",
+    "direction": 1,
+    "magnitude": 3,
+    "certainty": 0.9,
+    "quote": "Власти Турции с 1 ноября на три месяца запретили импорт пшеницы для поддержки местных фермеров",
+    "shock": 0.675
+   },
+   "E.AGRI": {
+    "factor": "E.AGRI",
+    "direction": -1,
+    "magnitude": 3,
+    "certainty": 0.9,
+    "quote": "Решение бьёт по российским экспортёрам: Турция закупала порядка трети экспортируемой российской пшеницы",
+    "shock": -0.675
+   },
+   "E.LOGISTICS": {
+    "factor": "E.LOGISTICS",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 0.6,
+    "quote": "часть партий на Чёрном море может задержаться на фрахте",
+    "shock": 0.3
+   }
+  }
+ },
+ "S13": {
+  "shock": {
+   "E.AGRI": {
+    "factor": "E.AGRI",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 0.6,
+    "quote": "Госзакупщики Алжира и Саудовской Аравии объявили тендеры суммарно на 1,5 млн т мягкой пшеницы с поставкой в декабре–феврале",
+    "shock": 0.3
+   }
+  }
+ },
+ "S14": {
+  "shock": {
+   "E.OIL": {
+    "factor": "E.OIL",
+    "direction": 1,
+    "magnitude": 3,
+    "certainty": 1.0,
+    "quote": "Оптовые цены на дизельное топливо выросли на 11% за месяц",
+    "shock": 0.75
+   },
+   "M.SUPPLY_CHAIN": {
+    "factor": "M.SUPPLY_CHAIN",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 1.0,
+    "quote": "Причина — аварийные остановки на нескольких НПЗ",
+    "shock": 0.5
+   },
+   "E.AGRI": {
+    "factor": "E.AGRI",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 0.6,
+    "quote": "Рост цен ударит по себестоимости зерна нового сезона",
+    "shock": 0.3
+   }
+  }
+ },
+ "S15": {
+  "shock": {
+   "P.TRADE_POLICY": {
+    "factor": "P.TRADE_POLICY",
+    "direction": 1,
+    "magnitude": 3,
+    "certainty": 0.9,
+    "quote": "Правительство с 1 декабря снижает базовую цену, от которой считается плавающая пошлина на экспорт пшеницы, с 18 000 до 17 000 ₽/т",
+    "shock": 0.675
+   }
+  }
+ },
+ "S16": {
+  "shock": {
+   "EN.CLIMATE_WEATHER": {
+    "factor": "EN.CLIMATE_WEATHER",
+    "direction": 1,
+    "magnitude": 3,
+    "certainty": 1.0,
+    "quote": "из-за засухи урожай озимых в Ростовской области ниже прогноза на 18%",
+    "shock": 0.75
+   },
+   "E.AGRI": {
+    "factor": "E.AGRI",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 0.6,
+    "quote": "Хозяйства сокращают предложение по форвардным контрактам",
+    "shock": 0.3
+   }
+  }
+ },
+ "S17": {
+  "shock": {
+   "E.REALTY": {
+    "factor": "E.REALTY",
+    "direction": -1,
+    "magnitude": 3,
+    "certainty": 0.6,
+    "quote": "Минфин предложил с 1 февраля 2027 года повысить первоначальный взнос по семейной ипотеке на квартиры в новостройках с 20% до 30%",
+    "shock": -0.44999999999999996
+   },
+   "P.STATE_SUPPORT": {
+    "factor": "P.STATE_SUPPORT",
+    "direction": -1,
+    "magnitude": 2,
+    "certainty": 0.6,
+    "quote": "повысить первоначальный взнос по семейной ипотеке на новостройки с 20% до 30%",
+    "shock": -0.3
+   }
+  }
+ },
+ "S18": {
+  "shock": {
+   "P.STATE_SUPPORT": {
+    "factor": "P.STATE_SUPPORT",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 0.9,
+    "quote": "Правительство расширило программу льготной ипотеки на строительство частных домов (ИЖС) под 6% на 12 регионов",
+    "shock": 0.45
+   },
+   "E.REALTY": {
+    "factor": "E.REALTY",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 0.6,
+    "quote": "Минстрой ожидает рост ИЖС на 25% в 2027 году",
+    "shock": 0.3
+   }
+  }
+ },
+ "S19": {
+  "shock": {
+   "EN.ECO_REG": {
+    "factor": "EN.ECO_REG",
+    "direction": 1,
+    "magnitude": 3,
+    "certainty": 1.0,
+    "quote": "Росприроднадзор приостановил работу четырёх кирпичных заводов в Московской области из-за превышения норм по выбросам фтора",
+    "shock": 0.75
+   },
+   "M.SUPPLY_CHAIN": {
+    "factor": "M.SUPPLY_CHAIN",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 1.0,
+    "quote": "На эти заводы приходится около 22% регионального выпуска облицовочного кирпича; сроки возобновления неизвестны",
+    "shock": 0.5
+   },
+   "M.COMPETITION": {
+    "factor": "M.COMPETITION",
+    "direction": 1,
+    "magnitude": 1,
+    "certainty": 1.0,
+    "quote": "Поставщики кирпича из соседних областей получают повышенный спрос",
+    "shock": 0.25
+   }
+  }
+ },
+ "S20": {
+  "shock": {
+   "L.INDUSTRY_REG": {
+    "factor": "L.INDUSTRY_REG",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 0.9,
+    "quote": "Мосгосстройнадзор утвердил для новых кварталов требование: не менее 60% площади фасадов должны быть выполнены из кирпича или керамики",
+    "shock": 0.45
+   },
+   "E.REALTY": {
+    "factor": "E.REALTY",
+    "direction": -1,
+    "magnitude": 1,
+    "certainty": 0.6,
+    "quote": "Девелоперы пересматривают проекты: затраты на фасады вырастут на 8–12%",
+    "shock": -0.15
+   }
+  }
+ },
+ "S21": {
+  "shock": {
+   "L.DATA_IT": {
+    "factor": "L.DATA_IT",
+    "direction": 1,
+    "magnitude": 3,
+    "certainty": 0.9,
+    "quote": "Госдума приняла в первом чтении законопроект об оборотных штрафах за утечки персональных данных — до 3% годовой выручки",
+    "shock": 0.675
+   }
+  }
+ },
+ "S22": {
+  "shock": {
+   "P.STATE_SUPPORT": {
+    "factor": "P.STATE_SUPPORT",
+    "direction": 1,
+    "magnitude": 3,
+    "certainty": 0.9,
+    "quote": "Минцифры продлило до 2031 года пониженные страховые взносы 7,6% для аккредитованных IT-компаний и запускает гранты до 15 млн ₽ на сертификацию продуктов по требованиям информационной безопасности",
+    "shock": 0.675
+   },
+   "L.TAX": {
+    "factor": "L.TAX",
+    "direction": -1,
+    "magnitude": 2,
+    "certainty": 0.9,
+    "quote": "Льготные страховые взносы 7,6% для аккредитованных IT-компаний продлены до 2031 года",
+    "shock": -0.45
+   }
+  }
+ },
+ "S23": {
+  "shock": {
+   "E.LABOR_COST": {
+    "factor": "E.LABOR_COST",
+    "direction": 1,
+    "magnitude": 3,
+    "certainty": 0.9,
+    "quote": "Средняя зарплата разработчиков в Москве выросла на 18% за год. Дефицит IT-специалистов оценивается в 120 тысяч человек.",
+    "shock": 0.675
+   },
+   "S.DEMOGRAPHY": {
+    "factor": "S.DEMOGRAPHY",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 0.9,
+    "quote": "Текучесть в интеграторах достигает 20–25%.",
+    "shock": 0.45
+   }
+  }
+ },
+ "S24": {
+  "shock": {
+   "E.RATE": {
+    "factor": "E.RATE",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 0.6,
+    "quote": "сокращают IT-бюджеты 2027 года на 10–15% из-за дорогого заимствования",
+    "shock": 0.3
+   },
+   "E.ACTIVITY": {
+    "factor": "E.ACTIVITY",
+    "direction": -1,
+    "magnitude": 2,
+    "certainty": 0.6,
+    "quote": "Новые внедрения, включая замену учётных систем, заморожены",
+    "shock": -0.3
+   }
+  }
+ },
+ "S25": {
+  "shock": {
+   "E.RATE": {
+    "factor": "E.RATE",
+    "direction": 1,
+    "magnitude": 3,
+    "certainty": 1.0,
+    "quote": "Банки повысили ставки по кредитам МСБ в среднем на 1,2 п.п.",
+    "shock": 0.75
+   }
+  }
+ },
+ "S26": {
+  "shock": {
+   "E.INFL": {
+    "factor": "E.INFL",
+    "direction": 1,
+    "magnitude": 3,
+    "certainty": 1.0,
+    "quote": "Годовая инфляция по данным Росстата достигла 8,3%, недельный прирост цен — 0,12%",
+    "shock": 0.75
+   }
+  }
+ },
+ "S27": {
+  "shock": {}
+ },
+ "S28": {
+  "shock": {
+   "E.DEMAND_CONS": {
+    "factor": "E.DEMAND_CONS",
+    "direction": 1,
+    "magnitude": 1,
+    "certainty": 0.6,
+    "quote": "Ожидается высокий спрос в первые недели продаж, предзаказы превысили прошлогодние",
+    "shock": 0.15
+   }
+  }
+ },
+ "S29": {
+  "shock": {
+   "P.SANCTIONS": {
+    "factor": "P.SANCTIONS",
+    "direction": 1,
+    "magnitude": 3,
+    "certainty": 1.0,
+    "quote": "ЕС утвердил очередной пакет санкций: ограничения на ряд российских банков и расширение списка товаров двойного назначения, запрещённых к экспорту в Россию, включая электронные компоненты",
+    "shock": 0.75
+   },
+   "T.IMPORT_TECH": {
+    "factor": "T.IMPORT_TECH",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 0.9,
+    "quote": "расширение списка товаров двойного назначения, запрещённых к экспорту в Россию, включая электронные компоненты",
+    "shock": 0.45
+   }
+  }
+ },
+ "S30": {
+  "shock": {
+   "P.TRADE_POLICY": {
+    "factor": "P.TRADE_POLICY",
+    "direction": 1,
+    "magnitude": 3,
+    "certainty": 0.9,
+    "quote": "Китай с 1 декабря вводит лицензирование экспорта редкоземельных магнитов",
+    "shock": 0.675
+   },
+   "M.SUPPLY_CHAIN": {
+    "factor": "M.SUPPLY_CHAIN",
+    "direction": 1,
+    "magnitude": 3,
+    "certainty": 0.6,
+    "quote": "Производители электроники и электродвигателей ожидают задержек поставок на 4–8 недель",
+    "shock": 0.44999999999999996
+   }
+  }
+ },
+ "S31": {
+  "shock": {
+   "E.GAS": {
+    "factor": "E.GAS",
+    "direction": 1,
+    "magnitude": 3,
+    "certainty": 0.9,
+    "quote": "Правительство утвердило индексацию оптовых цен на газ для промышленных потребителей на 10% с 1 июля 2027 года",
+    "shock": 0.675
+   }
+  }
+ },
+ "S32": {
+  "shock": {
+   "E.DEMAND_CONS": {
+    "factor": "E.DEMAND_CONS",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 1.0,
+    "quote": "оборот общепита вырос на 7% за девять месяцев в сопоставимых ценах",
+    "shock": 0.5
+   }
+  }
+ },
+ "S33": {
+  "shock": {
+   "EN.CLIMATE_WEATHER": {
+    "factor": "EN.CLIMATE_WEATHER",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 0.6,
+    "quote": "Зима в Сибири и на Урале начнётся раньше обычного, температуры ниже нормы на 3–5 градусов",
+    "shock": 0.3
+   }
+  }
+ },
+ "S34": {
+  "shock": {
+   "L.TAX": {
+    "factor": "L.TAX",
+    "direction": 1,
+    "magnitude": 3,
+    "certainty": 0.9,
+    "quote": "С 2027 года порог доходов, при котором компании на упрощённой системе освобождаются от НДС, снижается до 10 млн ₽",
+    "shock": 0.675
+   }
+  }
+ },
+ "S35": {
+  "shock": {
+   "E.AGRI": {
+    "factor": "E.AGRI",
+    "direction": -1,
+    "magnitude": 2,
+    "certainty": 0.6,
+    "quote": "Биржевые цены на пшеницу снизились на 2% за неделю",
+    "shock": -0.3
+   },
+   "EN.CLIMATE_WEATHER": {
+    "factor": "EN.CLIMATE_WEATHER",
+    "direction": -1,
+    "magnitude": 2,
+    "certainty": 0.6,
+    "quote": "прогноз мирового урожая пшеницы повышен на 3% за счёт хороших сборов в Аргентине и Австралии",
+    "shock": -0.3
+   },
+   "M.COMPETITION": {
+    "factor": "M.COMPETITION",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 0.6,
+    "quote": "Хорошие урожаи в Аргентине и Австралии усилят конкуренцию на экспортных рынках",
+    "shock": 0.3
+   }
+  }
+ },
+ "S36": {
+  "shock": {
+   "M.COMPETITION": {
+    "factor": "M.COMPETITION",
+    "direction": 1,
+    "magnitude": 2,
+    "certainty": 0.9,
+    "quote": "Федеральная сеть пекарен «Лавка» объявила о выходе в Казань — 15 точек до конца 2027 года",
+    "shock": 0.45
+   },
+   "E.ACTIVITY": {
+    "factor": "E.ACTIVITY",
+    "direction": 1,
+    "magnitude": 1,
+    "certainty": 0.6,
+    "quote": "Сеть уже ведёт переговоры об аренде в новых ТРЦ",
+    "shock": 0.15
+   }
+  }
+ }
+}

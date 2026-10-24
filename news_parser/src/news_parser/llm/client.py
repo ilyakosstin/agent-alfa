@@ -79,6 +79,11 @@ class LlmClient:
     def chat(self, stage: str, role: str, prompt_name: str, messages: list[dict[str, str]],
              article_id: int | None = None) -> str:
         """Один вызов без инструментов, ответ — JSON-объект (строкой)."""
+        return self.chat_usage(stage, role, prompt_name, messages, article_id)[0]
+
+    def chat_usage(self, stage: str, role: str, prompt_name: str, messages: list[dict[str, str]],
+                   article_id: int | None = None) -> tuple[str, int, int, float]:
+        """То же, что chat, плюс (токены на входе, токены на выходе, стоимость ₽) — для внешних потребителей (news_rating)."""
         self.budget.check()
         model = self.settings.model_id(role)
         if not model:
@@ -101,7 +106,7 @@ class LlmClient:
         self._log_call(stage, article_id, role, model, prompt_name, tin, tout, reported_cost(usage, self.cfg, role),
                        int((time.monotonic() - t0) * 1000), True, None)
         log.debug("llm response", stage=stage, article=article_id, content=content)
-        return content
+        return content, tin, tout, reported_cost(usage, self.cfg, role)
 
     def structured(self, stage: str, role: str, prompt: Prompt, schema: type[T], article_id: int | None = None,
                    **vars) -> T:

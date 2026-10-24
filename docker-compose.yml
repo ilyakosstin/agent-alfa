@@ -1,0 +1,49 @@
+# Единый запуск решения: PostgreSQL + news_parser (worker и API :8000) + агент с веб-интерфейсом на React (:8080)
+# + дашборд парсера на $mol (:9080).
+#   cp news_parser/.env.example news_parser/.env && cp agent/.env.example agent/.env   # вписать LLM_API_KEY
+#   docker compose up -d --build
+#   http://localhost:8080/#/client   — экран клиента «Альфа-Бизнес»
+#   http://localhost:8080            — консоль разработчика агента
+#   http://localhost:8080/#/rating/overview — рейтинг сюжетов под бизнес (конвейер, профили, сюжеты, оценки)
+#   http://localhost:9080            — дашборд парсера на $mol (статьи, источники, расход LLM)
+#   http://localhost:8000/docs       — API сервиса данных (Swagger)
+include:
+  - news_parser/docker-compose.yml        # db, worker, api
+
+services:
+  agent:
+    build:
+      context: .
+      dockerfile: agent/Dockerfile.server
+    env_file:
+      - path: agent/.env
+        required: false                   # без ключа доступен режим заглушки (демо без LLM)
+    environment:
+      AGENT_NEWS_SOURCE: api              # лента из news_parser; mock — встроенная мок-лента
+      AGENT_NEWS_HOST: api
+      AGENT_NEWS_PORT: "8000"
+      AGENT_ALFA_SOURCE: rag_bm25         # база знаний Альфы из rag/index (rag — с LLM-реранкингом)
+      AGENT_DATASET_DIR: /repo/data       # CSV кейса для импорта профилей компаний
+      AGENT_RATING_DATASET: parser        # инструмент rated_stories берёт готовые сюжеты news_parser (agent — строит свои из ленты)
+    volumes:
+      - ./agent/runs:/repo/agent/runs
+      - ./agent/mock_data:/repo/agent/mock_data
+      - ./data:/repo/data:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped
+
+  dashboard:                              # дашборд парсера на $mol (MAM): собирается из ./dashboard, нужна сеть при сборке
+    build:
+      context: dashboard
+    environment:
+      DASHBOARD_API: http%3A%2F%2Flocalhost%3A8000   # адрес news_parser API для браузера (url-encoded); на другом хосте — свой
+    ports:
+      - "9080:80"
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped

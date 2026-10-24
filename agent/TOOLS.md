@@ -140,6 +140,15 @@
 - **Аргументы:** `ref` (статья, чанк, страница, абзац Альфы или факт компании), `quote`.
 - **Ответ:** `{found: bool, normalized_match: bool, span: [start, end]|None, closest: str|None}`. Сравнение после нормализации пробелов, кавычек и регистра (как `textnorm` в `news_parser`).
 
+### `rated_stories`
+Сюжеты (события из нескольких статей), отранжированные под компанию модулем `../news_rating`: теги (фасеты + деревья + SPECIAL), векторы факторов риска (сила влияния сюжета × зависимость компании, без знака) и инсайты. Главный источник кандидатов для дайджеста.
+- **Аргументы:** `company_id`, `limit=8` (макс. 20), `tiers: list[str]|None` (по умолчанию `critical`, `shown`; ещё `below_floor`).
+- **Ответ:** `{company_id, dataset, degraded, note, thresholds, total_rated, tiers, items: [{story_id, title, lead, tier, S, S_pre, direction, direction_note, channels: {R_factor, R_tag, R_ins}, freshness, rank, certainty, n_outlets, drivers: [{factor, name, shock_level, dep_level, applicability, direction, why, company_basis, quote}], tags_matched, insights: [{content, grade, action, conditions}], article_refs, last_updated, flags, llm_checked}]}`.
+- **`direction`:** `threat | opportunity | mixed | neutral` — метка ИИ-проверки пары «сюжет × компания» (в числах знака нет); `degraded: true` — LLM была недоступна, `S` предварительная, `direction` не определён.
+- **Ошибки:** `no_profile` (нет анкеты рейтинга), `no_rating_data` (конвейер ещё не запускали), `disabled`.
+- **Данные:** набор `rating.tool_dataset` (`agent` — сюжеты из ленты агента; `parser` — готовые сюжеты news_parser); оценки строит конвейер в дашборде (Рейтинг) или CLI `python -m news_rating`.
+- **Ссылки:** `article_refs` — статьи сюжета, первая главная; читать через `get_article`, цитаты проверять `verify_quote`.
+
 ### `score_news`
 Объяснить оценку важности конкретных статей для компании, в том числе найденных в вебе.
 - **Аргументы:** `company_id`, `refs: list[str]`.

@@ -138,10 +138,16 @@ def test_alfa_search_and_doc(make):
 
 
 def test_macro_tools(make):
-    _, ctx = make()
+    deps, ctx = make()
     assert call(T.get_macro_snapshot, ctx)["key_rate"]["value"] == 14.0
-    assert call(T.get_sector_sensitivity, ctx, "F")["factors"][0]["factor"] in ("rate", "fx")
+    assert call(T.get_sector_sensitivity, ctx, "F")["error"] == "no_data"     # эластичности выключены
+    from agent.repos.mock import MockMacroRepo
+    deps.macro = MockMacroRepo(deps.cfg.data_dir, "illustrative")
+    r = call(T.get_sector_sensitivity, ctx, "F")
+    assert r["factors"][0]["factor"] in ("rate", "fx") and "ИЛЛЮСТРАТИВНЫЕ" in r["note"]
     assert call(T.get_sector_sensitivity, ctx, "Z")["error"] == "no_data"
+    deps.macro = MockMacroRepo(deps.cfg.data_dir, "off", snapshot=False)
+    assert call(T.get_macro_snapshot, ctx)["error"] == "no_data"
 
 
 def test_verify_quote(make):

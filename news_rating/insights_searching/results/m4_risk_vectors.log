@@ -1,0 +1,6 @@
+[m4_risk_vectors] B1: 5 пар [['S01', 'S03'], ['S01', 'S25'], ['S06', 'S25'], ['S12', 'S25'], ['S01', 'S12']]
+[m4_risk_vectors] B2: 0 пар []
+[m4_risk_vectors] B3: 4 пар [['S06', 'S12'], ['S15', 'S16'], ['S10', 'S15'], ['S06', 'S15']]
+[m4_risk_vectors] B4: 3 пар [['S19', 'S31'], ['S19', 'S25'], ['S03', 'S19']]
+[m4_risk_vectors] B5: 5 пар [['S22', 'S23'], ['S01', 'S22'], ['S01', 'S21'], ['S21', 'S23'], ['S01', 'S02']]
+[m4_risk_vectors] {'calls': 40, 'calls_uncached': 40, 'tokens_in': 86966, 'tokens_out': 11797, 'cost_rub_uncached': 2.1817, 'llm_time_s': 237.4, 'wall_s': 73.4, 'by_role': {'fast': 0, 'strong': 40, 'judge': 0}}

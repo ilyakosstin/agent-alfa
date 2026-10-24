@@ -33,5 +33,6 @@ class AlfaKB(Protocol):  # мок: MockAlfaKB (BM25) | боевой: PgAlfaKB (p
 
 
 class MacroRepo(Protocol):
-    def snapshot(self) -> dict: ...
+    elasticities_mode: str            # off | illustrative | verified
+    def snapshot(self) -> dict | None: ...   # None — нет данных, согласованных с текущей лентой
     def elasticities(self, okved_section: str) -> list[dict]: ...

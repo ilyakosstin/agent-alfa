@@ -1,0 +1,72 @@
+{
+ "company_id": "B1",
+ "name": "«Хлебный дом» — сеть пекарен-кондитерских (Казань)",
+ "answers": {
+  "Q01": [
+   {
+    "tag": "INDUSTRY.10.71",
+    "share": 70
+   },
+   {
+    "tag": "INDUSTRY.56",
+    "share": 20
+   },
+   {
+    "tag": "INDUSTRY.47",
+    "share": 10
+   }
+  ],
+  "Q02": {
+   "b2c_mass": 100
+  },
+  "Q03": [
+   "REGION.TATARSTAN"
+  ],
+  "Q04": [
+   "REGION.TATARSTAN"
+  ],
+  "Q05": "none",
+  "Q07": "lt10",
+  "Q08": [
+   "equipment"
+  ],
+  "Q10": {
+   "raw": 30,
+   "energy": 8,
+   "staff": 28,
+   "logistics": 4,
+   "rent": 15,
+   "financing": 5,
+   "other": 10
+  },
+  "Q11": [
+   {
+    "tag": "COMMODITY.GRAIN",
+    "role": "INPUT"
+   }
+  ],
+  "Q12": "floating",
+  "Q13": "1_3",
+  "Q15": [
+   "borrowing",
+   "capex",
+   "new_regions",
+   "automation"
+  ],
+  "Q16": "10_30",
+  "Q17": "yes",
+  "Q18": [
+   "none"
+  ],
+  "Q19": "1_15",
+  "Q20": "growth",
+  "Q21": "5_15",
+  "Q22": [
+   "seasonal"
+  ],
+  "Q23": [
+   "aggregators"
+  ],
+  "Q24": "Планируем открыть 20 новых точек в Казани в 2027 году, в первую очередь в торговых центрах и у станций метро. Часть продаж идёт через агрегаторы доставки. Автоматизация цеха пока не профинансирована."
+ }
+}

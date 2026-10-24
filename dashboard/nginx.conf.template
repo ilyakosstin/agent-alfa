@@ -1,0 +1,8 @@
+server {
+  listen 80;
+  absolute_redirect off;                # редирект относительный: внешний порт (9080) не теряется
+  root /usr/share/nginx/html;
+  # Открываем сразу с реальным API (по умолчанию дашборд показывает мок-данные)
+  location = / { return 302 /index.html#!data=live/api=${DASHBOARD_API}; }
+  location / { try_files $uri =404; add_header Cache-Control "no-cache"; }
+}

@@ -1,0 +1,6 @@
+[m3_business_parts] B1: 5 пар [['S01', 'S02'], ['S02', 'S05'], ['S01', 'S05'], ['S03', 'S32'], ['S03', 'S04']]
+[m3_business_parts] B2: 5 пар [['S07', 'S08'], ['S09', 'S10'], ['S08', 'S09'], ['S03', 'S08'], ['S08', 'S25']]
+[m3_business_parts] B3: 5 пар [['S12', 'S14'], ['S14', 'S35'], ['S12', 'S13'], ['S03', 'S13'], ['S14', 'S16']]
+[m3_business_parts] B4: 5 пар [['S17', 'S31'], ['S18', 'S19'], ['S19', 'S20'], ['S17', 'S18'], ['S17', 'S20']]
+[m3_business_parts] B5: 5 пар [['S23', 'S24'], ['S21', 'S24'], ['S22', 'S23'], ['S03', 'S23'], ['S03', 'S21']]
+[m3_business_parts] {'calls': 42, 'calls_uncached': 42, 'tokens_in': 87945, 'tokens_out': 21976, 'cost_rub_uncached': 2.7848, 'llm_time_s': 308.3, 'wall_s': 122.1, 'by_role': {'fast': 0, 'strong': 42, 'judge': 0}}

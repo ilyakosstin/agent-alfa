@@ -50,6 +50,16 @@ class AlfaCfg(BaseModel):
     rag: RagCfg = RagCfg()
 
 
+class MacroCfg(BaseModel):
+    # off — эластичностей нет: get_sector_sensitivity отвечает no_data, скоринг учитывает только подверженность
+    #       (кредит/лизинг → ставка, ВЭД → курс). illustrative — mock_data/macro/elasticities.csv (придуманные
+    #       значения, только для разработки, в выдаче помечаются). verified — файл с посчитанными оценками (см. TODO.md).
+    elasticities: Literal["off", "illustrative", "verified"] = "off"
+    # auto — снимок макро из mock_data только при news.source=mock (согласован с мок-лентой);
+    # при живой ленте мок-снимок противоречил бы новостям, поэтому инструмент отвечает no_data.
+    snapshot: Literal["auto", "mock", "off"] = "auto"
+
+
 class ModelsCfg(BaseModel):
     agent: str = "strong"
     helper: str = "fast"
@@ -86,11 +96,28 @@ class TraceCfg(BaseModel):
     dir: str = "runs"
 
 
+class DatasetCfg(BaseModel):
+    dir: str = "../data"              # CSV кейса (в git не коммитятся); путь относительно agent/
+
+
+class RatingCfg(BaseModel):
+    """Рейтинг сюжетов под бизнес (../news_rating): теги, векторы факторов риска, инсайты."""
+    enabled: bool = True
+    resources: str = "../news_rating/resources"   # справочники (JSON): факторы, теги, шкалы, анкета, параметры
+    var: str = "runs/rating"                      # артефакты: профили, сюжеты, оценки, кэш LLM, журнал вызовов
+    llm: Literal["auto", "live", "replay", "off"] = "auto"   # auto: настоящая модель, если настроен ключ; иначе записанные ответы
+    embedder: str = "hash"                        # hash | local | api | none (SPECIAL и склейка сюжетов)
+    tool_dataset: Literal["agent", "parser"] = "agent"   # набор данных для инструмента агента rated_stories
+    blend: float = 0.5                            # доля оценки сюжета S в «кодовой» части важности пункта дайджеста (0 — не использовать)
+
+
 class Config(BaseModel):
     mock: MockCfg
+    dataset: DatasetCfg = DatasetCfg()
     company: CompanyCfg = CompanyCfg()
     news: NewsCfg = NewsCfg()
     alfa_kb: AlfaCfg = AlfaCfg()
+    macro: MacroCfg = MacroCfg()
     models: ModelsCfg = ModelsCfg()
     model_settings: ModelSettingsCfg = ModelSettingsCfg()
     limits: LimitsCfg = LimitsCfg()
@@ -98,10 +125,21 @@ class Config(BaseModel):
     digest: DigestCfg = DigestCfg()
     scoring_file: str = "scoring.yaml"
     trace: TraceCfg = TraceCfg()
+    rating: RatingCfg = RatingCfg()
 
     @property
     def data_dir(self) -> Path:
         return ROOT / self.mock.data_dir
+
+    @property
+    def dataset_dir(self) -> Path:
+        p = Path(os.environ.get("AGENT_DATASET_DIR") or self.dataset.dir)
+        return p if p.is_absolute() else ROOT / p
+
+    @property
+    def rating_resources(self) -> Path:
+        p = Path(self.rating.resources)
+        return p if p.is_absolute() else (ROOT / p).resolve()
 
     @property
     def runs_dir(self) -> Path:
@@ -120,9 +158,22 @@ class Env(BaseSettings):
         return {"fast": self.llm_fast_model, "strong": self.llm_strong_model, "judge": self.llm_judge_model}[role]
 
 
+# Переопределения из окружения (Docker: адрес news_parser и источники без отдельного config.yaml)
+ENV_OVERRIDES = {"AGENT_NEWS_SOURCE": ("news", "source"), "AGENT_NEWS_HOST": ("news", "api", "host"),
+                 "AGENT_NEWS_PORT": ("news", "api", "port"), "AGENT_ALFA_SOURCE": ("alfa_kb", "source"),
+                 "AGENT_RATING_DATASET": ("rating", "tool_dataset"), "AGENT_RATING_LLM": ("rating", "llm")}
+
+
 def load_config(path: str | Path | None = None) -> Config:
     p = Path(path or os.environ.get("AGENT_CONFIG") or ROOT / "config.yaml")
-    return Config.model_validate(yaml.safe_load(p.read_text(encoding="utf-8")))
+    raw = yaml.safe_load(p.read_text(encoding="utf-8"))
+    for var, keys in ENV_OVERRIDES.items():
+        if os.environ.get(var):
+            node = raw
+            for k in keys[:-1]:
+                node = node.setdefault(k, {})
+            node[keys[-1]] = os.environ[var]
+    return Config.model_validate(raw)
 
 
 def load_scoring(cfg: Config) -> dict:

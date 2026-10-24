@@ -1,0 +1,70 @@
+{
+ "company_id": "B3",
+ "name": "«АгроЮг» — зерновой экспортёр (Ростовская область)",
+ "answers": {
+  "Q01": [
+   {
+    "tag": "INDUSTRY.01.11",
+    "share": 100
+   }
+  ],
+  "Q02": {
+   "b2b": 100
+  },
+  "Q03": [
+   "REGION.ROSTOV"
+  ],
+  "Q04": [
+   "REGION.RU"
+  ],
+  "Q05": "gt40",
+  "Q06": [
+   "COUNTRY.TR",
+   "COUNTRY.EG",
+   "COUNTRY.DZ"
+  ],
+  "Q07": "lt10",
+  "Q10": {
+   "raw": 22,
+   "energy": 12,
+   "staff": 9,
+   "logistics": 18,
+   "financing": 10,
+   "other": 29
+  },
+  "Q11": [
+   {
+    "tag": "COMMODITY.GRAIN",
+    "role": "OUTPUT"
+   },
+   {
+    "tag": "COMMODITY.FERTILIZER",
+    "role": "INPUT"
+   },
+   {
+    "tag": "COMMODITY.FUEL",
+    "role": "INPUT"
+   }
+  ],
+  "Q12": "floating",
+  "Q13": "1_3",
+  "Q14": [
+   "leasing"
+  ],
+  "Q15": [
+   "capex",
+   "new_regions"
+  ],
+  "Q18": [
+   "subsidies"
+  ],
+  "Q19": "1_15",
+  "Q20": "mature",
+  "Q21": "5_15",
+  "Q22": [
+   "seasonal",
+   "weather"
+  ],
+  "Q24": "Около 30% экспорта идёт в Турцию, других крупных покупателей мало. Отгрузка морем через порты Азово-Черноморского бассейна."
+ }
+}

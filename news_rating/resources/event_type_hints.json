@@ -1,0 +1,90 @@
+{
+  "version": "1",
+  "schema": "event_type_hints/1",
+  "note": "Подсказка для промпта story_impact, не ограничение.",
+  "hints": {
+    "monetary_policy": [
+      "ECON.KEY_RATE",
+      "ECON.CREDIT_MARKET",
+      "ECON.INFLATION"
+    ],
+    "fiscal_policy": [
+      "ECON.GOV_SPENDING",
+      "POL.STATE_SUPPORT",
+      "LEG.TAX"
+    ],
+    "tax": [
+      "LEG.TAX"
+    ],
+    "regulation": [
+      "LEG.INDUSTRY_REGULATION",
+      "LEG.DATA_IT",
+      "LEG.ANTITRUST_PRICES"
+    ],
+    "sanctions": [
+      "POL.SANCTIONS",
+      "POL.GEOPOLITICS",
+      "LEG.CURRENCY_CONTROL"
+    ],
+    "foreign_trade": [
+      "POL.TRADE_POLICY",
+      "ECON.LOGISTICS",
+      "ECON.SUPPLY_CHAIN"
+    ],
+    "fx": [
+      "ECON.FX_USD_EUR",
+      "ECON.FX_CNY",
+      "LEG.CURRENCY_CONTROL"
+    ],
+    "prices_commodities": [
+      "ECON.OIL_FUEL",
+      "ECON.GAS",
+      "ECON.METALS",
+      "ECON.AGRI_PRICES",
+      "ECON.FERTILIZERS_CHEM"
+    ],
+    "inflation_consumer": [
+      "ECON.INFLATION",
+      "ECON.CONSUMER_DEMAND"
+    ],
+    "labor_market": [
+      "SOC.LABOR_MARKET",
+      "LEG.LABOR_MIGRATION"
+    ],
+    "macro_statistics": [
+      "ECON.ACTIVITY"
+    ],
+    "financial_markets": [
+      "ECON.CREDIT_MARKET",
+      "ECON.KEY_RATE"
+    ],
+    "real_estate_construction": [
+      "ECON.REAL_ESTATE",
+      "ECON.KEY_RATE"
+    ],
+    "logistics_infrastructure": [
+      "ECON.LOGISTICS"
+    ],
+    "technology": [
+      "TECH.DIGITAL_AI",
+      "TECH.INDUSTRY_SHIFT",
+      "TECH.CYBER",
+      "TECH.IMPORT_ACCESS"
+    ],
+    "m_and_a": [
+      "ECON.COMPETITION"
+    ],
+    "company_report": [
+      "ECON.COMPETITION"
+    ],
+    "bankruptcy_court": [
+      "ECON.SUPPLY_CHAIN",
+      "ETH.GOVERNANCE_REPUTATION"
+    ],
+    "industry_trend": [
+      "ECON.COMPETITION",
+      "TECH.INDUSTRY_SHIFT"
+    ],
+    "other": []
+  }
+}

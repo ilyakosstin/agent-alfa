@@ -190,3 +190,6 @@ uv run python -m news_parser train-relevance           # models/relevance_clf.jo
 6. `GET /api/articles/{id}/raw` — сырой HTML первоисточника.
 7. `GET /api/llm-usage` — расход и остаток дневного бюджета.
 8. Дашборд: `../dashboard` (см. его README), переключатель «Реальный API» → `http://localhost:8000`.
+
+## Сюжеты (стадия `stories`)
+События (`events`) дополняются карточкой сюжета и анализом влияния через модуль `../news_rating` (LLM, один раз на версию состава): `python -m news_parser stories`, API `GET /api/v1/stories`. Склейка статей — с LLM-судьёй (`stories.clustering: llm`), лексическая `events.py` — запасная. Подробности: `../news_rating/docs/integration.md`.

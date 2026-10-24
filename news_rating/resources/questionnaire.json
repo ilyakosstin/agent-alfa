@@ -1,0 +1,1609 @@
+{
+ "version": "0.1-placeholder",
+ "schema": "questionnaire/1",
+ "tiers": {
+  "core": "основные",
+  "extra": "уточняющие"
+ },
+ "questions": [
+  {
+   "id": "Q01",
+   "block": "activity",
+   "tier": "core",
+   "required": true,
+   "type": "tags",
+   "text": "Чем занимается компания? Выберите до 3 направлений и укажите долю выручки каждого.",
+   "facets": [
+    "INDUSTRY"
+   ],
+   "max_choices": 3,
+   "with_share": true,
+   "help": "Отрасль определяет отраслевой приор зависимости от факторов.",
+   "prefill": {
+    "dataset_field": "MAINOKVED_CODE"
+   }
+  },
+  {
+   "id": "Q02",
+   "block": "activity",
+   "tier": "core",
+   "required": true,
+   "type": "shares",
+   "text": "Кто ваши клиенты? Распределите 100% выручки.",
+   "options": [
+    {
+     "value": "b2c_mass",
+     "label": "Население, массовый сегмент",
+     "tags": [],
+     "dependency": {},
+     "rules": [
+      {
+       "min_share": 30,
+       "tags": [
+        {
+         "tag": "PROPERTY.B2C_MASS",
+         "weight": "share"
+        },
+        {
+         "tag": "PROPERTY.B2C",
+         "weight": 1.0
+        }
+       ],
+       "dependency": {
+        "ECON.CONSUMER_DEMAND": 3,
+        "SOC.CONSUMER_TRENDS": 2
+       }
+      },
+      {
+       "min_share": 10,
+       "tags": [
+        {
+         "tag": "PROPERTY.B2C_MASS",
+         "weight": "share"
+        }
+       ],
+       "dependency": {
+        "ECON.CONSUMER_DEMAND": 2
+       }
+      }
+     ]
+    },
+    {
+     "value": "b2c_premium",
+     "label": "Население, премиальный сегмент",
+     "tags": [],
+     "dependency": {},
+     "rules": [
+      {
+       "min_share": 20,
+       "tags": [
+        {
+         "tag": "PROPERTY.B2C_PREMIUM",
+         "weight": "share"
+        },
+        {
+         "tag": "PROPERTY.B2C",
+         "weight": 1.0
+        }
+       ],
+       "dependency": {
+        "ECON.CONSUMER_DEMAND": 3
+       }
+      },
+      {
+       "min_share": 5,
+       "tags": [
+        {
+         "tag": "PROPERTY.B2C_PREMIUM",
+         "weight": "share"
+        }
+       ],
+       "dependency": {
+        "ECON.CONSUMER_DEMAND": 2
+       }
+      }
+     ]
+    },
+    {
+     "value": "b2b",
+     "label": "Другие компании",
+     "tags": [],
+     "dependency": {},
+     "rules": [
+      {
+       "min_share": 50,
+       "tags": [
+        {
+         "tag": "PROPERTY.B2B",
+         "weight": "share"
+        }
+       ],
+       "dependency": {
+        "ECON.ACTIVITY": 3
+       }
+      },
+      {
+       "min_share": 10,
+       "tags": [
+        {
+         "tag": "PROPERTY.B2B",
+         "weight": "share"
+        }
+       ],
+       "dependency": {
+        "ECON.ACTIVITY": 2
+       }
+      }
+     ]
+    },
+    {
+     "value": "b2g",
+     "label": "Государство и госкомпании",
+     "tags": [],
+     "dependency": {},
+     "rules": [
+      {
+       "min_share": 50,
+       "tags": [
+        {
+         "tag": "PROPERTY.B2G",
+         "weight": "share"
+        },
+        {
+         "tag": "PROPERTY.GOV_CONTRACTS",
+         "weight": 1.0
+        }
+       ],
+       "dependency": {
+        "ECON.GOV_SPENDING": 4,
+        "LEG.PUBLIC_PROCUREMENT": 3,
+        "POL.STATE_SUPPORT": 2
+       }
+      },
+      {
+       "min_share": 20,
+       "tags": [
+        {
+         "tag": "PROPERTY.B2G",
+         "weight": "share"
+        },
+        {
+         "tag": "PROPERTY.GOV_CONTRACTS",
+         "weight": 1.0
+        }
+       ],
+       "dependency": {
+        "ECON.GOV_SPENDING": 3,
+        "LEG.PUBLIC_PROCUREMENT": 2
+       }
+      },
+      {
+       "min_share": 5,
+       "tags": [
+        {
+         "tag": "PROPERTY.B2G",
+         "weight": "share"
+        }
+       ],
+       "dependency": {
+        "ECON.GOV_SPENDING": 2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Q03",
+   "block": "geography",
+   "tier": "core",
+   "required": true,
+   "type": "tags",
+   "text": "В каких регионах находятся производство и ключевые активы?",
+   "facets": [
+    "REGION"
+   ],
+   "max_choices": 6,
+   "base_dependency": {
+    "POL.REGIONAL_AUTHORITIES": 2
+   },
+   "prefill": {
+    "dataset_field": "REGION"
+   }
+  },
+  {
+   "id": "Q04",
+   "block": "geography",
+   "tier": "extra",
+   "required": false,
+   "type": "tags",
+   "text": "В каких регионах вы продаёте? Выберите «Россия», если по всей стране.",
+   "facets": [
+    "REGION"
+   ],
+   "max_choices": 8
+  },
+  {
+   "id": "Q05",
+   "block": "trade",
+   "tier": "core",
+   "required": true,
+   "type": "single",
+   "text": "Какая доля выручки приходится на экспорт?",
+   "options": [
+    {
+     "value": "none",
+     "label": "Экспорта нет",
+     "tags": [],
+     "dependency": {}
+    },
+    {
+     "value": "lt10",
+     "label": "Менее 10%",
+     "tags": [
+      {
+       "tag": "PROPERTY.EXPORTER",
+       "weight": 0.5
+      }
+     ],
+     "dependency": {
+      "ECON.FX_USD_EUR": 2,
+      "POL.TRADE_POLICY": 2
+     }
+    },
+    {
+     "value": "10_40",
+     "label": "10–40%",
+     "tags": [
+      {
+       "tag": "PROPERTY.EXPORTER",
+       "weight": 1.0
+      },
+      {
+       "tag": "PROPERTY.REVENUE_IN_FX",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.FX_USD_EUR": 3,
+      "ECON.FX_CNY": 2,
+      "POL.TRADE_POLICY": 3,
+      "POL.SANCTIONS": 2,
+      "LEG.CURRENCY_CONTROL": 2,
+      "ECON.LOGISTICS": 3,
+      "POL.GEOPOLITICS": 2
+     }
+    },
+    {
+     "value": "gt40",
+     "label": "Более 40%",
+     "tags": [
+      {
+       "tag": "PROPERTY.EXPORTER",
+       "weight": 1.0
+      },
+      {
+       "tag": "PROPERTY.REVENUE_IN_FX",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.FX_USD_EUR": 4,
+      "ECON.FX_CNY": 2,
+      "POL.TRADE_POLICY": 4,
+      "POL.SANCTIONS": 3,
+      "LEG.CURRENCY_CONTROL": 3,
+      "ECON.LOGISTICS": 3,
+      "POL.GEOPOLITICS": 3
+     }
+    }
+   ],
+   "prefill": {
+    "dataset_field": "FTS_FLAG"
+   }
+  },
+  {
+   "id": "Q06",
+   "block": "trade",
+   "tier": "extra",
+   "required": false,
+   "type": "tags",
+   "text": "В какие страны вы экспортируете? Отметьте основные.",
+   "facets": [
+    "COUNTRY"
+   ],
+   "max_choices": 6,
+   "tag_rules": {
+    "COUNTRY.CN": {
+     "*": {
+      "tags": [],
+      "dependency": {
+       "ECON.FX_CNY": 3
+      }
+     }
+    },
+    "COUNTRY.EU": {
+     "*": {
+      "tags": [],
+      "dependency": {
+       "POL.SANCTIONS": 3
+      }
+     }
+    },
+    "COUNTRY.US": {
+     "*": {
+      "tags": [],
+      "dependency": {
+       "POL.SANCTIONS": 3
+      }
+     }
+    },
+    "COUNTRY.TR": {
+     "*": {
+      "tags": [],
+      "dependency": {
+       "POL.TRADE_POLICY": 3
+      }
+     }
+    },
+    "COUNTRY.MENA": {
+     "*": {
+      "tags": [],
+      "dependency": {
+       "POL.GEOPOLITICS": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "Q07",
+   "block": "trade",
+   "tier": "core",
+   "required": true,
+   "type": "single",
+   "text": "Какая доля затрат приходится на импорт (сырьё, товары, оборудование, ПО)?",
+   "options": [
+    {
+     "value": "none",
+     "label": "Импорта нет",
+     "tags": [],
+     "dependency": {}
+    },
+    {
+     "value": "lt10",
+     "label": "Менее 10%",
+     "tags": [
+      {
+       "tag": "PROPERTY.IMPORTER",
+       "weight": 0.5
+      }
+     ],
+     "dependency": {
+      "ECON.FX_USD_EUR": 2,
+      "POL.TRADE_POLICY": 2
+     }
+    },
+    {
+     "value": "10_30",
+     "label": "10–30%",
+     "tags": [
+      {
+       "tag": "PROPERTY.IMPORTER",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.FX_USD_EUR": 3,
+      "POL.TRADE_POLICY": 3,
+      "POL.SANCTIONS": 2,
+      "LEG.CURRENCY_CONTROL": 2,
+      "ECON.SUPPLY_CHAIN": 3,
+      "ECON.LOGISTICS": 2
+     }
+    },
+    {
+     "value": "gt30",
+     "label": "Более 30%",
+     "tags": [
+      {
+       "tag": "PROPERTY.IMPORTER",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.FX_USD_EUR": 4,
+      "POL.TRADE_POLICY": 4,
+      "POL.SANCTIONS": 3,
+      "LEG.CURRENCY_CONTROL": 3,
+      "ECON.SUPPLY_CHAIN": 3,
+      "ECON.LOGISTICS": 3,
+      "POL.LOCALIZATION": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q08",
+   "block": "trade",
+   "tier": "extra",
+   "required": false,
+   "type": "multi",
+   "text": "Что именно вы импортируете?",
+   "options": [
+    {
+     "value": "goods",
+     "label": "Готовые товары",
+     "tags": [
+      {
+       "tag": "PROPERTY.IMPORT_GOODS",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.SUPPLY_CHAIN": 2
+     }
+    },
+    {
+     "value": "equipment",
+     "label": "Оборудование",
+     "tags": [
+      {
+       "tag": "PROPERTY.IMPORT_EQUIPMENT",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "TECH.IMPORT_ACCESS": 3
+     }
+    },
+    {
+     "value": "software",
+     "label": "ПО, облака, базы данных",
+     "tags": [
+      {
+       "tag": "PROPERTY.IMPORT_SOFTWARE",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "TECH.IMPORT_ACCESS": 3,
+      "TECH.CYBER": 1
+     }
+    },
+    {
+     "value": "raw",
+     "label": "Сырьё и комплектующие",
+     "tags": [
+      {
+       "tag": "PROPERTY.IMPORT_RAW",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.SUPPLY_CHAIN": 3,
+      "ECON.LOGISTICS": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q09",
+   "block": "trade",
+   "tier": "extra",
+   "required": false,
+   "type": "tags",
+   "text": "Из каких стран вы импортируете?",
+   "facets": [
+    "COUNTRY"
+   ],
+   "max_choices": 6,
+   "tag_rules": {
+    "COUNTRY.CN": {
+     "*": {
+      "tags": [],
+      "dependency": {
+       "ECON.FX_CNY": 3
+      }
+     }
+    },
+    "COUNTRY.EU": {
+     "*": {
+      "tags": [],
+      "dependency": {
+       "POL.SANCTIONS": 3,
+       "ECON.FX_USD_EUR": 3
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "Q10",
+   "block": "costs",
+   "tier": "core",
+   "required": true,
+   "type": "shares",
+   "text": "Из чего состоят затраты? Распределите 100%.",
+   "options": [
+    {
+     "value": "raw",
+     "label": "Сырьё и материалы",
+     "tags": [],
+     "dependency": {},
+     "rules": [
+      {
+       "min_share": 25,
+       "tags": [],
+       "dependency": {
+        "ECON.SUPPLY_CHAIN": 2
+       }
+      },
+      {
+       "min_share": 10,
+       "tags": [],
+       "dependency": {
+        "ECON.SUPPLY_CHAIN": 1
+       }
+      }
+     ]
+    },
+    {
+     "value": "energy",
+     "label": "Энергия (электричество, газ, топливо)",
+     "tags": [],
+     "dependency": {},
+     "rules": [
+      {
+       "min_share": 15,
+       "tags": [
+        {
+         "tag": "PROPERTY.ENERGY_INTENSIVE",
+         "weight": 1.0
+        }
+       ],
+       "dependency": {
+        "ECON.ENERGY_TARIFFS": 3
+       }
+      },
+      {
+       "min_share": 5,
+       "tags": [],
+       "dependency": {
+        "ECON.ENERGY_TARIFFS": 2
+       }
+      }
+     ]
+    },
+    {
+     "value": "staff",
+     "label": "Персонал",
+     "tags": [],
+     "dependency": {},
+     "rules": [
+      {
+       "min_share": 40,
+       "tags": [
+        {
+         "tag": "PROPERTY.LABOR_INTENSIVE",
+         "weight": 1.0
+        }
+       ],
+       "dependency": {
+        "SOC.LABOR_MARKET": 4
+       }
+      },
+      {
+       "min_share": 25,
+       "tags": [
+        {
+         "tag": "PROPERTY.LABOR_INTENSIVE",
+         "weight": 1.0
+        }
+       ],
+       "dependency": {
+        "SOC.LABOR_MARKET": 3
+       }
+      },
+      {
+       "min_share": 10,
+       "tags": [],
+       "dependency": {
+        "SOC.LABOR_MARKET": 2
+       }
+      }
+     ]
+    },
+    {
+     "value": "logistics",
+     "label": "Логистика",
+     "tags": [],
+     "dependency": {},
+     "rules": [
+      {
+       "min_share": 15,
+       "tags": [
+        {
+         "tag": "PROPERTY.LOGISTICS_HEAVY",
+         "weight": 1.0
+        }
+       ],
+       "dependency": {
+        "ECON.LOGISTICS": 3
+       }
+      },
+      {
+       "min_share": 5,
+       "tags": [],
+       "dependency": {
+        "ECON.LOGISTICS": 2
+       }
+      }
+     ]
+    },
+    {
+     "value": "rent",
+     "label": "Аренда",
+     "tags": [],
+     "dependency": {},
+     "rules": [
+      {
+       "min_share": 20,
+       "tags": [],
+       "dependency": {
+        "ECON.REAL_ESTATE": 3
+       }
+      },
+      {
+       "min_share": 8,
+       "tags": [],
+       "dependency": {
+        "ECON.REAL_ESTATE": 2
+       }
+      }
+     ]
+    },
+    {
+     "value": "financing",
+     "label": "Обслуживание кредитов",
+     "tags": [],
+     "dependency": {},
+     "rules": [
+      {
+       "min_share": 10,
+       "tags": [],
+       "dependency": {
+        "ECON.KEY_RATE": 3,
+        "ECON.CREDIT_MARKET": 2
+       }
+      }
+     ]
+    },
+    {
+     "value": "other",
+     "label": "Прочее",
+     "tags": [],
+     "dependency": {}
+    }
+   ]
+  },
+  {
+   "id": "Q11",
+   "block": "costs",
+   "tier": "core",
+   "required": true,
+   "type": "tags",
+   "text": "Какое сырьё или товар для вас ключевые? Отметьте роль: покупаете (сырьё) или продаёте (ваш товар).",
+   "facets": [
+    "COMMODITY"
+   ],
+   "max_choices": 6,
+   "with_role": true,
+   "tag_rules": {
+    "COMMODITY.OIL": {
+     "INPUT": {
+      "tags": [],
+      "dependency": {
+       "ECON.OIL_FUEL": 3
+      }
+     },
+     "OUTPUT": {
+      "tags": [],
+      "dependency": {
+       "ECON.OIL_FUEL": 4,
+       "POL.SANCTIONS": 3
+      }
+     }
+    },
+    "COMMODITY.FUEL": {
+     "INPUT": {
+      "tags": [],
+      "dependency": {
+       "ECON.OIL_FUEL": 3,
+       "ECON.LOGISTICS": 2
+      }
+     }
+    },
+    "COMMODITY.GAS": {
+     "INPUT": {
+      "tags": [
+       {
+        "tag": "PROPERTY.GAS_INTENSIVE",
+        "weight": 1.0
+       }
+      ],
+      "dependency": {
+       "ECON.GAS": 4
+      }
+     },
+     "OUTPUT": {
+      "tags": [],
+      "dependency": {
+       "ECON.GAS": 4
+      }
+     }
+    },
+    "COMMODITY.COAL": {
+     "*": {
+      "tags": [],
+      "dependency": {
+       "ECON.ENERGY_TARIFFS": 3
+      }
+     }
+    },
+    "COMMODITY.ELECTRICITY": {
+     "INPUT": {
+      "tags": [
+       {
+        "tag": "PROPERTY.ELECTRICITY_INTENSIVE",
+        "weight": 1.0
+       }
+      ],
+      "dependency": {
+       "ECON.ENERGY_TARIFFS": 4
+      }
+     }
+    },
+    "COMMODITY.METALS": {
+     "*": {
+      "tags": [],
+      "dependency": {
+       "ECON.METALS": 3
+      }
+     }
+    },
+    "COMMODITY.AGRI": {
+     "INPUT": {
+      "tags": [],
+      "dependency": {
+       "ECON.AGRI_PRICES": 3
+      }
+     },
+     "OUTPUT": {
+      "tags": [],
+      "dependency": {
+       "ECON.AGRI_PRICES": 4,
+       "POL.TRADE_POLICY": 3,
+       "ENV.WEATHER_CLIMATE": 3
+      }
+     }
+    },
+    "COMMODITY.CHEM": {
+     "INPUT": {
+      "tags": [],
+      "dependency": {
+       "ECON.FERTILIZERS_CHEM": 3
+      }
+     }
+    },
+    "COMMODITY.FERTILIZER": {
+     "INPUT": {
+      "tags": [],
+      "dependency": {
+       "ECON.FERTILIZERS_CHEM": 3
+      }
+     },
+     "OUTPUT": {
+      "tags": [],
+      "dependency": {
+       "ECON.FERTILIZERS_CHEM": 4,
+       "POL.TRADE_POLICY": 3
+      }
+     }
+    },
+    "COMMODITY.CONSTRUCTION": {
+     "*": {
+      "tags": [],
+      "dependency": {
+       "ECON.REAL_ESTATE": 3
+      }
+     }
+    },
+    "COMMODITY.TIMBER": {
+     "*": {
+      "tags": [],
+      "dependency": {
+       "ECON.SUPPLY_CHAIN": 2
+      }
+     }
+    },
+    "COMMODITY.ELECTRONICS": {
+     "INPUT": {
+      "tags": [],
+      "dependency": {
+       "TECH.IMPORT_ACCESS": 3,
+       "ECON.SUPPLY_CHAIN": 3
+      }
+     }
+    },
+    "COMMODITY.MEDICAL_EQUIPMENT": {
+     "*": {
+      "tags": [],
+      "dependency": {
+       "LEG.INDUSTRY_REGULATION": 3,
+       "ECON.GOV_SPENDING": 2
+      }
+     }
+    },
+    "COMMODITY.PHARMA": {
+     "*": {
+      "tags": [],
+      "dependency": {
+       "LEG.INDUSTRY_REGULATION": 3,
+       "POL.LOCALIZATION": 2
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "Q12",
+   "block": "finance",
+   "tier": "core",
+   "required": true,
+   "type": "single",
+   "text": "Есть ли у компании кредиты или займы и какая у них ставка?",
+   "options": [
+    {
+     "value": "none",
+     "label": "Нет кредитов и займов",
+     "tags": [],
+     "dependency": {}
+    },
+    {
+     "value": "fixed",
+     "label": "Да, ставка фиксированная",
+     "tags": [
+      {
+       "tag": "PROPERTY.HAS_DEBT",
+       "weight": 1.0
+      },
+      {
+       "tag": "PROPERTY.FIXED_RATE_DEBT",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.KEY_RATE": 1,
+      "ECON.CREDIT_MARKET": 2
+     }
+    },
+    {
+     "value": "floating",
+     "label": "Да, плавающая ставка",
+     "tags": [
+      {
+       "tag": "PROPERTY.HAS_DEBT",
+       "weight": 1.0
+      },
+      {
+       "tag": "PROPERTY.FLOATING_RATE_DEBT",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.KEY_RATE": 3,
+      "ECON.CREDIT_MARKET": 2,
+      "ECON.INFLATION": 1
+     }
+    }
+   ],
+   "prefill": {
+    "dataset_field": "CL_PRODUCT_LOA_MARK"
+   }
+  },
+  {
+   "id": "Q13",
+   "block": "finance",
+   "tier": "extra",
+   "required": false,
+   "type": "single",
+   "text": "Чему равно отношение долга к EBITDA?",
+   "options": [
+    {
+     "value": "na",
+     "label": "Нет долга / не знаю",
+     "tags": [],
+     "dependency": {}
+    },
+    {
+     "value": "lt1",
+     "label": "Меньше 1",
+     "tags": [],
+     "dependency": {}
+    },
+    {
+     "value": "1_3",
+     "label": "От 1 до 3",
+     "tags": [],
+     "dependency": {
+      "ECON.KEY_RATE": 3
+     }
+    },
+    {
+     "value": "gt3",
+     "label": "Больше 3",
+     "tags": [
+      {
+       "tag": "PROPERTY.HIGH_LEVERAGE",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.KEY_RATE": 4,
+      "ECON.CREDIT_MARKET": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q14",
+   "block": "finance",
+   "tier": "extra",
+   "required": false,
+   "type": "multi",
+   "text": "Что ещё есть из финансовых инструментов?",
+   "options": [
+    {
+     "value": "fx_debt",
+     "label": "Валютный долг или расчёты в валюте",
+     "tags": [
+      {
+       "tag": "PROPERTY.FX_DEBT",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.FX_USD_EUR": 3
+     }
+    },
+    {
+     "value": "leasing",
+     "label": "Лизинг",
+     "tags": [
+      {
+       "tag": "PROPERTY.HAS_LEASING",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.KEY_RATE": 2
+     }
+    },
+    {
+     "value": "deposits",
+     "label": "Крупные депозиты",
+     "tags": [
+      {
+       "tag": "PROPERTY.HAS_DEPOSITS",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.KEY_RATE": 2
+     }
+    },
+    {
+     "value": "factoring",
+     "label": "Факторинг или длинная дебиторка",
+     "tags": [
+      {
+       "tag": "PROPERTY.USES_FACTORING",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.CREDIT_MARKET": 2
+     }
+    }
+   ],
+   "prefill": {
+    "dataset_field": "CL_PRODUCT_LEA_MARK"
+   }
+  },
+  {
+   "id": "Q15",
+   "block": "plans",
+   "tier": "core",
+   "required": true,
+   "type": "multi",
+   "text": "Что планируется в ближайшие 12 месяцев?",
+   "options": [
+    {
+     "value": "borrowing",
+     "label": "Новое заимствование",
+     "tags": [
+      {
+       "tag": "PROPERTY.PLANS_BORROWING",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.KEY_RATE": 3,
+      "ECON.CREDIT_MARKET": 3
+     }
+    },
+    {
+     "value": "capex",
+     "label": "Расширение мощностей, крупные инвестиции",
+     "tags": [
+      {
+       "tag": "PROPERTY.HIGH_CAPEX_PLANNED",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.ACTIVITY": 2,
+      "ECON.KEY_RATE": 2
+     }
+    },
+    {
+     "value": "new_regions",
+     "label": "Выход в новые регионы или страны",
+     "tags": [
+      {
+       "tag": "PROPERTY.EXPANDING_REGIONS",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.REAL_ESTATE": 2,
+      "ECON.COMPETITION": 2,
+      "POL.REGIONAL_AUTHORITIES": 2
+     }
+    },
+    {
+     "value": "mna",
+     "label": "Сделки M&A",
+     "tags": [],
+     "dependency": {
+      "ECON.COMPETITION": 2,
+      "LEG.ANTITRUST_PRICES": 2
+     }
+    },
+    {
+     "value": "cuts",
+     "label": "Сокращение",
+     "tags": [],
+     "dependency": {
+      "SOC.LABOR_MARKET": 1
+     }
+    },
+    {
+     "value": "new_suppliers",
+     "label": "Смена поставщиков",
+     "tags": [],
+     "dependency": {
+      "ECON.SUPPLY_CHAIN": 3
+     }
+    },
+    {
+     "value": "automation",
+     "label": "Автоматизация",
+     "tags": [
+      {
+       "tag": "PROPERTY.AUTOMATION_PLANNED",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "TECH.INDUSTRY_SHIFT": 2,
+      "TECH.DIGITAL_AI": 2
+     }
+    },
+    {
+     "value": "none",
+     "label": "Особых планов нет",
+     "tags": [],
+     "dependency": {}
+    }
+   ]
+  },
+  {
+   "id": "Q16",
+   "block": "staff",
+   "tier": "extra",
+   "required": false,
+   "type": "single",
+   "text": "Какая доля сотрудников — мигранты по патенту?",
+   "options": [
+    {
+     "value": "none",
+     "label": "Нет",
+     "tags": [],
+     "dependency": {}
+    },
+    {
+     "value": "lt10",
+     "label": "До 10%",
+     "tags": [
+      {
+       "tag": "PROPERTY.MIGRANT_LABOR",
+       "weight": 0.5
+      }
+     ],
+     "dependency": {
+      "LEG.LABOR_MIGRATION": 2
+     }
+    },
+    {
+     "value": "10_30",
+     "label": "10–30%",
+     "tags": [
+      {
+       "tag": "PROPERTY.MIGRANT_LABOR",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "LEG.LABOR_MIGRATION": 3,
+      "SOC.LABOR_MARKET": 3
+     }
+    },
+    {
+     "value": "gt30",
+     "label": "Более 30%",
+     "tags": [
+      {
+       "tag": "PROPERTY.MIGRANT_LABOR",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "LEG.LABOR_MIGRATION": 4,
+      "SOC.LABOR_MARKET": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q17",
+   "block": "staff",
+   "tier": "extra",
+   "required": false,
+   "type": "single",
+   "text": "Есть ли дефицит ключевых специалистов?",
+   "options": [
+    {
+     "value": "no",
+     "label": "Нет",
+     "tags": [],
+     "dependency": {}
+    },
+    {
+     "value": "yes",
+     "label": "Да",
+     "tags": [
+      {
+       "tag": "PROPERTY.STAFF_SHORTAGE",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "SOC.LABOR_MARKET": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q18",
+   "block": "regulation",
+   "tier": "core",
+   "required": true,
+   "type": "multi",
+   "text": "Что относится к вашей компании?",
+   "options": [
+    {
+     "value": "licensed",
+     "label": "Лицензируемая деятельность или обязательная регистрация продукции",
+     "tags": [
+      {
+       "tag": "PROPERTY.LICENSED_ACTIVITY",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "LEG.INDUSTRY_REGULATION": 4
+     }
+    },
+    {
+     "value": "regulated_tariffs",
+     "label": "Цены или тарифы регулирует государство",
+     "tags": [
+      {
+       "tag": "PROPERTY.REGULATED_TARIFFS",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "LEG.ANTITRUST_PRICES": 3
+     }
+    },
+    {
+     "value": "subsidies",
+     "label": "Получаем господдержку (субсидии, льготные кредиты)",
+     "tags": [
+      {
+       "tag": "PROPERTY.SUBSIDIES",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "POL.STATE_SUPPORT": 3
+     }
+    },
+    {
+     "value": "state_owned",
+     "label": "Есть государственные собственники",
+     "tags": [
+      {
+       "tag": "PROPERTY.STATE_OWNED",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "POL.STATE_SUPPORT": 2,
+      "ECON.GOV_SPENDING": 2
+     }
+    },
+    {
+     "value": "sanctions",
+     "label": "Нас прямо затрагивают санкции и экспортные ограничения",
+     "tags": [
+      {
+       "tag": "PROPERTY.SANCTIONS_EXPOSED",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "POL.SANCTIONS": 4
+     }
+    },
+    {
+     "value": "emissions",
+     "label": "Производство с заметными выбросами",
+     "tags": [
+      {
+       "tag": "PROPERTY.HIGH_EMISSIONS",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ENV.ECO_REGULATION": 3
+     }
+    },
+    {
+     "value": "digital",
+     "label": "Критичны IT-системы или персональные данные клиентов",
+     "tags": [],
+     "dependency": {
+      "LEG.DATA_IT": 3,
+      "TECH.CYBER": 3,
+      "TECH.DIGITAL_AI": 2
+     }
+    },
+    {
+     "value": "none",
+     "label": "Ничего из перечисленного",
+     "tags": [],
+     "dependency": {}
+    }
+   ]
+  },
+  {
+   "id": "Q19",
+   "block": "scale",
+   "tier": "core",
+   "required": true,
+   "type": "single",
+   "text": "Какая годовая выручка компании?",
+   "options": [
+    {
+     "value": "lt1",
+     "label": "До 1 млрд ₽",
+     "tags": [
+      {
+       "tag": "PROPERTY.SIZE_SMALL",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {}
+    },
+    {
+     "value": "1_15",
+     "label": "1–15 млрд ₽",
+     "tags": [
+      {
+       "tag": "PROPERTY.SIZE_MEDIUM",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {}
+    },
+    {
+     "value": "gt15",
+     "label": "Более 15 млрд ₽",
+     "tags": [
+      {
+       "tag": "PROPERTY.SIZE_LARGE",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {}
+    }
+   ],
+   "prefill": {
+    "dataset_field": "REVENUE_COMPANY"
+   }
+  },
+  {
+   "id": "Q20",
+   "block": "scale",
+   "tier": "core",
+   "required": true,
+   "type": "single",
+   "text": "На какой стадии бизнес?",
+   "options": [
+    {
+     "value": "startup",
+     "label": "Старт",
+     "tags": [
+      {
+       "tag": "PROPERTY.STAGE_STARTUP",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {}
+    },
+    {
+     "value": "growth",
+     "label": "Быстрый рост",
+     "tags": [
+      {
+       "tag": "PROPERTY.STAGE_GROWTH",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {}
+    },
+    {
+     "value": "mature",
+     "label": "Зрелый, стабильный",
+     "tags": [
+      {
+       "tag": "PROPERTY.STAGE_MATURE",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {}
+    },
+    {
+     "value": "distress",
+     "label": "Кризис, финансовые трудности",
+     "tags": [
+      {
+       "tag": "PROPERTY.STAGE_DISTRESS",
+       "weight": 1.0
+      },
+      {
+       "tag": "PROPERTY.LOSS_MAKING",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.CREDIT_MARKET": 3,
+      "ECON.KEY_RATE": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q21",
+   "block": "scale",
+   "tier": "extra",
+   "required": false,
+   "type": "single",
+   "text": "Какая рентабельность?",
+   "options": [
+    {
+     "value": "loss",
+     "label": "Убыток",
+     "tags": [
+      {
+       "tag": "PROPERTY.LOSS_MAKING",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.INFLATION": 2
+     }
+    },
+    {
+     "value": "0_5",
+     "label": "0–5%",
+     "tags": [
+      {
+       "tag": "PROPERTY.LOW_MARGIN",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.INFLATION": 2
+     }
+    },
+    {
+     "value": "5_15",
+     "label": "5–15%",
+     "tags": [],
+     "dependency": {}
+    },
+    {
+     "value": "gt15",
+     "label": "Более 15%",
+     "tags": [],
+     "dependency": {}
+    }
+   ]
+  },
+  {
+   "id": "Q22",
+   "block": "market",
+   "tier": "extra",
+   "required": false,
+   "type": "multi",
+   "text": "Есть ли у бизнеса сезонность или зависимость от погоды?",
+   "options": [
+    {
+     "value": "seasonal",
+     "label": "Выраженная сезонность",
+     "tags": [
+      {
+       "tag": "PROPERTY.SEASONAL",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ENV.WEATHER_CLIMATE": 2
+     }
+    },
+    {
+     "value": "weather",
+     "label": "Результат зависит от погоды и урожая",
+     "tags": [
+      {
+       "tag": "PROPERTY.WEATHER_DEPENDENT",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ENV.WEATHER_CLIMATE": 4
+     }
+    },
+    {
+     "value": "none",
+     "label": "Нет",
+     "tags": [],
+     "dependency": {}
+    }
+   ]
+  },
+  {
+   "id": "Q23",
+   "block": "market",
+   "tier": "extra",
+   "required": false,
+   "type": "multi",
+   "text": "Что верно про рынок и каналы продаж?",
+   "options": [
+    {
+     "value": "marketplace",
+     "label": "Заметная доля продаж через маркетплейсы",
+     "tags": [
+      {
+       "tag": "PROPERTY.MARKETPLACE_SELLER",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "LEG.DATA_IT": 2
+     }
+    },
+    {
+     "value": "aggregators",
+     "label": "Заметная доля продаж через агрегаторы доставки",
+     "tags": [
+      {
+       "tag": "PROPERTY.DELIVERY_AGGREGATOR_SELLER",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "LEG.DATA_IT": 2
+     }
+    },
+    {
+     "value": "customer_conc",
+     "label": "Топ-3 клиента дают более 30% выручки",
+     "tags": [
+      {
+       "tag": "PROPERTY.HIGH_CUSTOMER_CONCENTRATION",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.COMPETITION": 2
+     }
+    },
+    {
+     "value": "supplier_conc",
+     "label": "1–3 поставщика критичны",
+     "tags": [
+      {
+       "tag": "PROPERTY.HIGH_SUPPLIER_CONCENTRATION",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.SUPPLY_CHAIN": 3
+     }
+    },
+    {
+     "value": "leader",
+     "label": "Мы лидер или в топ-5 рынка",
+     "tags": [
+      {
+       "tag": "PROPERTY.MARKET_LEADER",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.COMPETITION": 2
+     }
+    },
+    {
+     "value": "entry",
+     "label": "Ждём выхода новых конкурентов",
+     "tags": [
+      {
+       "tag": "PROPERTY.COMPETITOR_ENTRY_RISK",
+       "weight": 1.0
+      }
+     ],
+     "dependency": {
+      "ECON.COMPETITION": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "Q24",
+   "block": "free",
+   "tier": "core",
+   "required": false,
+   "type": "text",
+   "text": "Что ещё важно знать о вашем бизнесе: особенности, планы, главные внешние риски? (до 500 знаков)",
+   "max_chars": 500,
+   "help": "Из этого ответа ИИ выделяет до 3 особенностей (SPECIAL), которые не выражаются стандартными тегами."
+  }
+ ]
+}

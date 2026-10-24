@@ -1,0 +1,6 @@
+[m6_consequence_chains] B1: 5 пар [['S01', 'S02'], ['S25', 'S36'], ['S05', 'S32'], ['S03', 'S26'], ['S04', 'S36']]
+[m6_consequence_chains] B2: 3 пар [['S10', 'S26'], ['S03', 'S25'], ['S29', 'S30']]
+[m6_consequence_chains] B3: 5 пар [['S12', 'S13'], ['S15', 'S16'], ['S14', 'S35'], ['S03', 'S16'], ['S05', 'S12']]
+[m6_consequence_chains] B4: 5 пар [['S19', 'S20'], ['S18', 'S31'], ['S17', 'S18'], ['S03', 'S17'], ['S19', 'S31']]
+[m6_consequence_chains] B5: 5 пар [['S21', 'S22'], ['S21', 'S24'], ['S03', 'S24'], ['S22', 'S23'], ['S01', 'S02']]
+[m6_consequence_chains] {'calls': 42, 'calls_uncached': 42, 'tokens_in': 64393, 'tokens_out': 17451, 'cost_rub_uncached': 1.8346, 'llm_time_s': 261.8, 'wall_s': 130.8, 'by_role': {'fast': 36, 'strong': 6, 'judge': 0}}

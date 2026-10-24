@@ -45,7 +45,7 @@ def to_article(it: dict) -> Article:
     facts = [ArticleFact(text=f["text"], quote=f["quote"], chunk_idx=min(f.get("chunk_idx") or 0, last),
                          kind=f.get("kind") or "fact") for f in it.get("facts") or [] if f.get("quote")]
     stype = src.get("type") or "media"
-    return Article(id=str(it["id"]), kind="article", event_id=it.get("event_id"), title=it["title"], url=it.get("url") or "",
+    return Article(id=str(it["id"]), kind="article", event_id=None if it.get("event_id") is None else str(it["event_id"]), title=it["title"], url=it.get("url") or "",
                    source=src.get("name") or src.get("id") or "", source_type=stype,
                    trust=min(1.0, max(0.0, float(src.get("trust") or 0.5))),
                    published_at=datetime.fromisoformat(str(it["published_at"]).replace("Z", "+00:00")),

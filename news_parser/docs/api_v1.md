@@ -144,3 +144,18 @@ curl localhost:8000/api/v1/parse/968
 | `fetch_article(url)` | `POST /parse {"url": …, "wait_sec": 60}` → `article` |
 | `get_event_cluster` | `event_id` пока всегда `null` (кластеризация — следующий этап парсера) |
 | `search_alfa_kb`, `get_alfa_doc` | не этот API, а `../rag` (`alfa_rag.kb.AlfaKB`) |
+
+## Сюжеты: `GET /stories`, `GET /stories/{story_id}`
+
+Сюжет — событие (`events`) с карточкой и анализом влияния, который строит стадия `stories` (модуль `../news_rating`, LLM): заголовок и изложение, факты с цитатами, вектор факторов риска (`impact`: уровень 0–4 и значение 0–1, **без знака**), теги-адресат (`audience`: клаузы «ИЛИ из И»), `special_audience`, `insights`, `certainty`, `horizon`, список статей с ролями. Оценку «сюжет × компания» считает потребитель (агент).
+
+| Параметр `/stories` | По умолчанию | |
+|---|---|---|
+| `limit`, `offset` | 50, 0 | пагинация (≤ 200) |
+| `since` | — | `story_updated_at >= since` |
+| `status` | — | `new` · `developing` · `closed` |
+| `analyzed` | `true` | только сюжеты с готовым анализом (`analyzed_version = card_version`) |
+| `embeddings` | `true` | вложить векторы (нужны для канала SPECIAL); `false` — компактный ответ для списков |
+
+`GET /stories/{story_id}` (`ev_<id>`) — `{story, event_id, articles: [{id, ref, title, url, published_at, source_*}]}`. В `GET /news` у статьи есть `story_id`.
+Запуск стадии: `python -m news_parser stories [--limit N] [--force]` или в цикле `run` (настройки — блок `stories:` в `config/pipeline.yaml`).

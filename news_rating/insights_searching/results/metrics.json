@@ -1,0 +1,1021 @@
+{
+ "m1_llm_generator": {
+  "businesses": 5,
+  "pairs_out": 25,
+  "recall_primary": 0.7,
+  "recall_primary_top3": 0.7,
+  "precision_gt(primary+acceptable)": 0.44,
+  "decoy_rate": 0.0,
+  "same_factor_rate": 0.12,
+  "manual_good_rate(P+a+plausible)": 0.72,
+  "off_target_rate": 0.04,
+  "labels": {
+   "primary": 7,
+   "acceptable": 4,
+   "plausible": 7,
+   "stretch": 6,
+   "off": 1
+  },
+  "evidence_grounded": 0.96,
+  "pairs_fully_grounded": 0.92,
+  "judge_mean(1-5)": 4.6,
+  "useful_share(val,syn,spec>=4)": 0.88,
+  "useful_pairs": 22,
+  "cost_rub": 0.5772,
+  "llm_calls": 5,
+  "wall_s": 75.4,
+  "rub_per_primary_hit": 0.082,
+  "per_business": {
+   "B1": {
+    "primary_found": 1,
+    "primary_total": 2,
+    "n_pairs": 5,
+    "pairs": [
+     [
+      "S01",
+      "S02"
+     ],
+     [
+      "S03",
+      "S36"
+     ],
+     [
+      "S05",
+      "S32"
+     ],
+     [
+      "S02",
+      "S31"
+     ],
+     [
+      "S12",
+      "S15"
+     ]
+    ]
+   },
+   "B2": {
+    "primary_found": 1,
+    "primary_total": 2,
+    "n_pairs": 5,
+    "pairs": [
+     [
+      "S08",
+      "S10"
+     ],
+     [
+      "S07",
+      "S08"
+     ],
+     [
+      "S03",
+      "S09"
+     ],
+     [
+      "S08",
+      "S29"
+     ],
+     [
+      "S08",
+      "S30"
+     ]
+    ]
+   },
+   "B3": {
+    "primary_found": 1,
+    "primary_total": 2,
+    "n_pairs": 5,
+    "pairs": [
+     [
+      "S12",
+      "S13"
+     ],
+     [
+      "S15",
+      "S16"
+     ],
+     [
+      "S14",
+      "S35"
+     ],
+     [
+      "S03",
+      "S25"
+     ],
+     [
+      "S11",
+      "S12"
+     ]
+    ]
+   },
+   "B4": {
+    "primary_found": 2,
+    "primary_total": 2,
+    "n_pairs": 5,
+    "pairs": [
+     [
+      "S17",
+      "S18"
+     ],
+     [
+      "S19",
+      "S20"
+     ],
+     [
+      "S03",
+      "S31"
+     ],
+     [
+      "S19",
+      "S31"
+     ],
+     [
+      "S14",
+      "S18"
+     ]
+    ]
+   },
+   "B5": {
+    "primary_found": 2,
+    "primary_total": 2,
+    "n_pairs": 5,
+    "pairs": [
+     [
+      "S21",
+      "S22"
+     ],
+     [
+      "S23",
+      "S24"
+     ],
+     [
+      "S03",
+      "S24"
+     ],
+     [
+      "S22",
+      "S29"
+     ],
+     [
+      "S01",
+      "S02"
+     ]
+    ]
+   }
+  }
+ },
+ "m2_pairwise_judge": {
+  "businesses": 5,
+  "pairs_out": 21,
+  "recall_primary": 0.5,
+  "recall_primary_top3": 0.5,
+  "precision_gt(primary+acceptable)": 0.524,
+  "decoy_rate": 0.0,
+  "same_factor_rate": 0.095,
+  "manual_good_rate(P+a+plausible)": 0.952,
+  "off_target_rate": 0.0,
+  "labels": {
+   "primary": 5,
+   "acceptable": 6,
+   "plausible": 9,
+   "stretch": 1,
+   "off": 0
+  },
+  "evidence_grounded": 1.0,
+  "pairs_fully_grounded": 1.0,
+  "judge_mean(1-5)": 4.89,
+  "useful_share(val,syn,spec>=4)": 1.0,
+  "useful_pairs": 21,
+  "cost_rub": 5.3376,
+  "llm_calls": 490,
+  "wall_s": 240.1,
+  "rub_per_primary_hit": 1.068,
+  "per_business": {
+   "B1": {
+    "primary_found": 1,
+    "primary_total": 2,
+    "n_pairs": 2,
+    "pairs": [
+     [
+      "S01",
+      "S02"
+     ],
+     [
+      "S01",
+      "S03"
+     ]
+    ]
+   },
+   "B2": {
+    "primary_found": 1,
+    "primary_total": 2,
+    "n_pairs": 5,
+    "pairs": [
+     [
+      "S08",
+      "S10"
+     ],
+     [
+      "S09",
+      "S10"
+     ],
+     [
+      "S03",
+      "S09"
+     ],
+     [
+      "S08",
+      "S09"
+     ],
+     [
+      "S09",
+      "S11"
+     ]
+    ]
+   },
+   "B3": {
+    "primary_found": 0,
+    "primary_total": 2,
+    "n_pairs": 4,
+    "pairs": [
+     [
+      "S03",
+      "S35"
+     ],
+     [
+      "S12",
+      "S35"
+     ],
+     [
+      "S03",
+      "S12"
+     ],
+     [
+      "S03",
+      "S11"
+     ]
+    ]
+   },
+   "B4": {
+    "primary_found": 1,
+    "primary_total": 2,
+    "n_pairs": 5,
+    "pairs": [
+     [
+      "S17",
+      "S18"
+     ],
+     [
+      "S18",
+      "S20"
+     ],
+     [
+      "S17",
+      "S20"
+     ],
+     [
+      "S03",
+      "S17"
+     ],
+     [
+      "S18",
+      "S31"
+     ]
+    ]
+   },
+   "B5": {
+    "primary_found": 2,
+    "primary_total": 2,
+    "n_pairs": 5,
+    "pairs": [
+     [
+      "S23",
+      "S24"
+     ],
+     [
+      "S03",
+      "S24"
+     ],
+     [
+      "S21",
+      "S22"
+     ],
+     [
+      "S21",
+      "S24"
+     ],
+     [
+      "S21",
+      "S23"
+     ]
+    ]
+   }
+  }
+ },
+ "m3_business_parts": {
+  "businesses": 5,
+  "pairs_out": 25,
+  "recall_primary": 0.8,
+  "recall_primary_top3": 0.6,
+  "precision_gt(primary+acceptable)": 0.64,
+  "decoy_rate": 0.0,
+  "same_factor_rate": 0.04,
+  "manual_good_rate(P+a+plausible)": 0.92,
+  "off_target_rate": 0.0,
+  "labels": {
+   "primary": 8,
+   "acceptable": 8,
+   "plausible": 7,
+   "stretch": 2,
+   "off": 0
+  },
+  "evidence_grounded": 1.0,
+  "pairs_fully_grounded": 1.0,
+  "judge_mean(1-5)": 4.86,
+  "useful_share(val,syn,spec>=4)": 1.0,
+  "useful_pairs": 25,
+  "cost_rub": 2.7848,
+  "llm_calls": 42,
+  "wall_s": 122.1,
+  "rub_per_primary_hit": 0.348,
+  "per_business": {
+   "B1": {
+    "primary_found": 2,
+    "primary_total": 2,
+    "n_pairs": 5,
+    "pairs": [
+     [
+      "S01",
+      "S02"
+     ],
+     [
+      "S02",
+      "S05"
+     ],
+     [
+      "S01",
+      "S05"
+     ],
+     [
+      "S03",
+      "S32"
+     ],
+     [
+      "S03",
+      "S04"
+     ]
+    ]
+   },
+   "B2": {
+    "primary_found": 2,
+    "primary_total": 2,
+    "n_pairs": 5,
+    "pairs": [
+     [
+      "S07",
+      "S08"
+     ],
+     [
+      "S09",
+      "S10"
+     ],
+     [
+      "S08",
+      "S09"
+     ],
+     [
+      "S03",
+      "S08"
+     ],
+     [
+      "S08",
+      "S25"
+     ]
+    ]
+   },
+   "B3": {
+    "primary_found": 1,
+    "primary_total": 2,
+    "n_pairs": 5,
+    "pairs": [
+     [
+      "S12",
+      "S14"
+     ],
+     [
+      "S14",
+      "S35"
+     ],
+     [
+      "S12",
+      "S13"
+     ],
+     [
+      "S03",
+      "S13"
+     ],
+     [
+      "S14",
+      "S16"
+     ]
+    ]
+   },
+   "B4": {
+    "primary_found": 2,
+    "primary_total": 2,
+    "n_pairs": 5,
+    "pairs": [
+     [
+      "S17",
+      "S31"
+     ],
+     [
+      "S18",
+      "S19"
+     ],
+     [
+      "S19",
+      "S20"
+     ],
+     [
+      "S17",
+      "S18"
+     ],
+     [
+      "S17",
+      "S20"
+     ]
+    ]
+   },
+   "B5": {
+    "primary_found": 1,
+    "primary_total": 2,
+    "n_pairs": 5,
+    "pairs": [
+     [
+      "S23",
+      "S24"
+     ],
+     [
+      "S21",
+      "S24"
+     ],
+     [
+      "S22",
+      "S23"
+     ],
+     [
+      "S03",
+      "S23"
+     ],
+     [
+      "S03",
+      "S21"
+     ]
+    ]
+   }
+  }
+ },
+ "m4_risk_vectors": {
+  "businesses": 5,
+  "pairs_out": 17,
+  "recall_primary": 0.0,
+  "recall_primary_top3": 0.0,
+  "precision_gt(primary+acceptable)": 0.118,
+  "decoy_rate": 0.0,
+  "same_factor_rate": 0.0,
+  "manual_good_rate(P+a+plausible)": 0.412,
+  "off_target_rate": 0.176,
+  "labels": {
+   "primary": 0,
+   "acceptable": 2,
+   "plausible": 5,
+   "stretch": 7,
+   "off": 3
+  },
+  "evidence_grounded": 0.947,
+  "pairs_fully_grounded": 0.882,
+  "judge_mean(1-5)": 4.82,
+  "useful_share(val,syn,spec>=4)": 1.0,
+  "useful_pairs": 17,
+  "cost_rub": 2.1817,
+  "llm_calls": 40,
+  "wall_s": 73.4,
+  "rub_per_primary_hit": null,
+  "per_business": {
+   "B1": {
+    "primary_found": 0,
+    "primary_total": 2,
+    "n_pairs": 5,
+    "pairs": [
+     [
+      "S01",
+      "S03"
+     ],
+     [
+      "S01",
+      "S25"
+     ],
+     [
+      "S06",
+      "S25"
+     ],
+     [
+      "S12",
+      "S25"
+     ],
+     [
+      "S01",
+      "S12"
+     ]
+    ]
+   },
+   "B2": {
+    "primary_found": 0,
+    "primary_total": 2,
+    "n_pairs": 0,
+    "pairs": []
+   },
+   "B3": {
+    "primary_found": 0,
+    "primary_total": 2,
+    "n_pairs": 4,
+    "pairs": [
+     [
+      "S06",
+      "S12"
+     ],
+     [
+      "S15",
+      "S16"
+     ],
+     [
+      "S10",
+      "S15"
+     ],
+     [
+      "S06",
+      "S15"
+     ]
+    ]
+   },
+   "B4": {
+    "primary_found": 0,
+    "primary_total": 2,
+    "n_pairs": 3,
+    "pairs": [
+     [
+      "S19",
+      "S31"
+     ],
+     [
+      "S19",
+      "S25"
+     ],
+     [
+      "S03",
+      "S19"
+     ]
+    ]
+   },
+   "B5": {
+    "primary_found": 0,
+    "primary_total": 2,
+    "n_pairs": 5,
+    "pairs": [
+     [
+      "S22",
+      "S23"
+     ],
+     [
+      "S01",
+      "S22"
+     ],
+     [
+      "S01",
+      "S21"
+     ],
+     [
+      "S21",
+      "S23"
+     ],
+     [
+      "S01",
+      "S02"
+     ]
+    ]
+   }
+  }
+ },
+ "m5_hypotheses": {
+  "businesses": 5,
+  "pairs_out": 20,
+  "recall_primary": 0.6,
+  "recall_primary_top3": 0.6,
+  "precision_gt(primary+acceptable)": 0.45,
+  "decoy_rate": 0.0,
+  "same_factor_rate": 0.0,
+  "manual_good_rate(P+a+plausible)": 0.85,
+  "off_target_rate": 0.0,
+  "labels": {
+   "primary": 6,
+   "acceptable": 3,
+   "plausible": 8,
+   "stretch": 3,
+   "off": 0
+  },
+  "evidence_grounded": 0.976,
+  "pairs_fully_grounded": 0.95,
+  "judge_mean(1-5)": 4.83,
+  "useful_share(val,syn,spec>=4)": 1.0,
+  "useful_pairs": 20,
+  "cost_rub": 3.3594,
+  "llm_calls": 71,
+  "wall_s": 138.9,
+  "rub_per_primary_hit": 0.56,
+  "per_business": {
+   "B1": {
+    "primary_found": 1,
+    "primary_total": 2,
+    "n_pairs": 4,
+    "pairs": [
+     [
+      "S01",
+      "S02"
+     ],
+     [
+      "S03",
+      "S32"
+     ],
+     [
+      "S25",
+      "S32"
+     ],
+     [
+      "S02",
+      "S31"
+     ]
+    ]
+   },
+   "B2": {
+    "primary_found": 0,
+    "primary_total": 2,
+    "n_pairs": 4,
+    "pairs": [
+     [
+      "S08",
+      "S10"
+     ],
+     [
+      "S08",
+      "S25"
+     ],
+     [
+      "S03",
+      "S08"
+     ],
+     [
+      "S08",
+      "S30"
+     ]
+    ]
+   },
+   "B3": {
+    "primary_found": 1,
+    "primary_total": 2,
+    "n_pairs": 5,
+    "pairs": [
+     [
+      "S12",
+      "S13"
+     ],
+     [
+      "S13",
+      "S16"
+     ],
+     [
+      "S05",
+      "S16"
+     ],
+     [
+      "S03",
+      "S11"
+     ],
+     [
+      "S03",
+      "S10"
+     ]
+    ]
+   },
+   "B4": {
+    "primary_found": 2,
+    "primary_total": 2,
+    "n_pairs": 4,
+    "pairs": [
+     [
+      "S17",
+      "S18"
+     ],
+     [
+      "S19",
+      "S20"
+     ],
+     [
+      "S20",
+      "S31"
+     ],
+     [
+      "S03",
+      "S18"
+     ]
+    ]
+   },
+   "B5": {
+    "primary_found": 2,
+    "primary_total": 2,
+    "n_pairs": 3,
+    "pairs": [
+     [
+      "S23",
+      "S24"
+     ],
+     [
+      "S21",
+      "S22"
+     ],
+     [
+      "S22",
+      "S24"
+     ]
+    ]
+   }
+  }
+ },
+ "m6_consequence_chains": {
+  "businesses": 5,
+  "pairs_out": 23,
+  "recall_primary": 0.5,
+  "recall_primary_top3": 0.5,
+  "precision_gt(primary+acceptable)": 0.435,
+  "decoy_rate": 0.043,
+  "same_factor_rate": 0.087,
+  "manual_good_rate(P+a+plausible)": 0.739,
+  "off_target_rate": 0.087,
+  "labels": {
+   "primary": 5,
+   "acceptable": 5,
+   "plausible": 7,
+   "stretch": 4,
+   "off": 2
+  },
+  "evidence_grounded": 0.978,
+  "pairs_fully_grounded": 0.957,
+  "judge_mean(1-5)": 4.76,
+  "useful_share(val,syn,spec>=4)": 0.957,
+  "useful_pairs": 22,
+  "cost_rub": 1.8346,
+  "llm_calls": 42,
+  "wall_s": 130.8,
+  "rub_per_primary_hit": 0.367,
+  "per_business": {
+   "B1": {
+    "primary_found": 1,
+    "primary_total": 2,
+    "n_pairs": 5,
+    "pairs": [
+     [
+      "S01",
+      "S02"
+     ],
+     [
+      "S25",
+      "S36"
+     ],
+     [
+      "S05",
+      "S32"
+     ],
+     [
+      "S03",
+      "S26"
+     ],
+     [
+      "S04",
+      "S36"
+     ]
+    ]
+   },
+   "B2": {
+    "primary_found": 0,
+    "primary_total": 2,
+    "n_pairs": 3,
+    "pairs": [
+     [
+      "S10",
+      "S26"
+     ],
+     [
+      "S03",
+      "S25"
+     ],
+     [
+      "S29",
+      "S30"
+     ]
+    ]
+   },
+   "B3": {
+    "primary_found": 1,
+    "primary_total": 2,
+    "n_pairs": 5,
+    "pairs": [
+     [
+      "S12",
+      "S13"
+     ],
+     [
+      "S15",
+      "S16"
+     ],
+     [
+      "S14",
+      "S35"
+     ],
+     [
+      "S03",
+      "S16"
+     ],
+     [
+      "S05",
+      "S12"
+     ]
+    ]
+   },
+   "B4": {
+    "primary_found": 2,
+    "primary_total": 2,
+    "n_pairs": 5,
+    "pairs": [
+     [
+      "S19",
+      "S20"
+     ],
+     [
+      "S18",
+      "S31"
+     ],
+     [
+      "S17",
+      "S18"
+     ],
+     [
+      "S03",
+      "S17"
+     ],
+     [
+      "S19",
+      "S31"
+     ]
+    ]
+   },
+   "B5": {
+    "primary_found": 1,
+    "primary_total": 2,
+    "n_pairs": 5,
+    "pairs": [
+     [
+      "S21",
+      "S22"
+     ],
+     [
+      "S21",
+      "S24"
+     ],
+     [
+      "S03",
+      "S24"
+     ],
+     [
+      "S22",
+      "S23"
+     ],
+     [
+      "S01",
+      "S02"
+     ]
+    ]
+   }
+  }
+ },
+ "m7_hybrid_vector_llm": {
+  "businesses": 5,
+  "pairs_out": 12,
+  "recall_primary": 0.3,
+  "recall_primary_top3": 0.3,
+  "precision_gt(primary+acceptable)": 0.583,
+  "decoy_rate": 0.083,
+  "same_factor_rate": 0.25,
+  "manual_good_rate(P+a+plausible)": 0.75,
+  "off_target_rate": 0.167,
+  "labels": {
+   "primary": 3,
+   "acceptable": 4,
+   "plausible": 2,
+   "stretch": 1,
+   "off": 2
+  },
+  "evidence_grounded": 0.917,
+  "pairs_fully_grounded": 0.833,
+  "judge_mean(1-5)": 4.65,
+  "useful_share(val,syn,spec>=4)": 0.917,
+  "useful_pairs": 11,
+  "cost_rub": 9.8638,
+  "llm_calls": 29,
+  "wall_s": 251.6,
+  "rub_per_primary_hit": 3.288,
+  "per_business": {
+   "B1": {
+    "primary_found": 1,
+    "primary_total": 2,
+    "n_pairs": 3,
+    "pairs": [
+     [
+      "S01",
+      "S02"
+     ],
+     [
+      "S03",
+      "S25"
+     ],
+     [
+      "S12",
+      "S13"
+     ]
+    ]
+   },
+   "B2": {
+    "primary_found": 0,
+    "primary_total": 2,
+    "n_pairs": 2,
+    "pairs": [
+     [
+      "S08",
+      "S10"
+     ],
+     [
+      "S08",
+      "S09"
+     ]
+    ]
+   },
+   "B3": {
+    "primary_found": 0,
+    "primary_total": 2,
+    "n_pairs": 1,
+    "pairs": [
+     [
+      "S12",
+      "S15"
+     ]
+    ]
+   },
+   "B4": {
+    "primary_found": 1,
+    "primary_total": 2,
+    "n_pairs": 2,
+    "pairs": [
+     [
+      "S19",
+      "S20"
+     ],
+     [
+      "S19",
+      "S31"
+     ]
+    ]
+   },
+   "B5": {
+    "primary_found": 1,
+    "primary_total": 2,
+    "n_pairs": 4,
+    "pairs": [
+     [
+      "S21",
+      "S22"
+     ],
+     [
+      "S21",
+      "S24"
+     ],
+     [
+      "S22",
+      "S23"
+     ],
+     [
+      "S01",
+      "S02"
+     ]
+    ]
+   }
+  }
+ }
+}

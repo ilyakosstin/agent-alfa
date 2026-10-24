@@ -13,3 +13,6 @@ pricing: {rub_per_1m_input: 20.0, rub_per_1m_output: 60.0}
 digest: {window_days: 7, max_items: 5, min_importance: 0.35}
 scoring_file: scoring.yaml
 trace: {dir: runs}
+# Рейтинг сюжетов под бизнес (../news_rating): llm auto|live|replay|off; tool_dataset — откуда инструмент агента rated_stories берёт сюжеты:
+# agent — сюжеты строятся здесь из ленты news.source (mock | api); parser — готовые сюжеты сервиса news_parser (GET /api/v1/stories)
+rating: {enabled: true, resources: ../news_rating/resources, var: runs/rating, llm: auto, embedder: hash, tool_dataset: agent}

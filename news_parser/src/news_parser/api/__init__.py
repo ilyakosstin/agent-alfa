@@ -313,3 +313,6 @@ def taxonomy(settings: Settings = Depends(settings_dep)):
 from .v1 import router as v1_router  # noqa: E402  (роутер ссылается на db/settings этого пакета)
 
 app.include_router(v1_router)
+from .stories_v1 import router as stories_router  # noqa: E402
+
+app.include_router(stories_router)
