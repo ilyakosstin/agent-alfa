@@ -8,7 +8,9 @@ set -eu
 cd "$(dirname "$0")/.."
 : "${DEPLOY_HOST:?DEPLOY_HOST=user@host}"
 DIR="${DEPLOY_DIR:-agent-alfa}"
-SSH="ssh ${DEPLOY_SSH_OPTS:-}"
+# одно ssh-соединение на всю выкладку: сервер ограничивает частоту новых подключений
+SSH_OPTS="-o ControlMaster=auto -o ControlPath=/tmp/deploy-%C -o ControlPersist=120 ${DEPLOY_SSH_OPTS:-}"
+SSH="ssh $SSH_OPTS"
 
 # tar через ssh: на сервере не нужен rsync; удалённые из репозитория файлы на сервере остаются
 EXCLUDES="--exclude=.git --exclude=.venv --exclude=node_modules --exclude=__pycache__ --exclude=.pytest_cache \
@@ -31,7 +33,7 @@ fi
 
 if [ "${1:-}" = "--env" ]; then
 	for m in news_parser agent; do
-		scp ${DEPLOY_SSH_OPTS:-} "$m/.env" "$DEPLOY_HOST:$DIR/$m/.env"
+		scp $SSH_OPTS "$m/.env" "$DEPLOY_HOST:$DIR/$m/.env"
 	done
 fi
 
