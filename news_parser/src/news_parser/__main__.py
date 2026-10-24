@@ -249,6 +249,8 @@ COMMANDS = {
     "train-relevance": (cmd_train_relevance, "обучить классификатор релевантности"),
     "cluster-events": (cmd_cluster_events, "склеить статьи в события (--rebuild — пересобрать все)"),
     "stories": (cmd_stories, "сюжеты: карточка и анализ влияния для новых и изменившихся событий (LLM, ../news_rating)"),
+    "embed": (cmd_embed, "досчитать эмбеддинги статей и чанков"),
+    "score-relevance": (cmd_score_relevance, "прогнать классификатор релевантности по уже отфильтрованным статьям"),
     "models": (cmd_models, "показать id моделей на LLM API"),
 }
 NO_DB = {"models"}
