@@ -32,6 +32,7 @@ from .stub import stub_model
 
 cfg = load_config()
 app = FastAPI(title="Alfa news agent dashboard")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])  # фронт на $mol с дев-сервера MAM (:9080)
 from . import rating_api  # noqa: E402  (рейтинг сюжетов под бизнес: /api/rating/...)
 
 rating_api.init(cfg)

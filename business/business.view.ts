@@ -2,6 +2,60 @@ namespace $.$$ {
 
 	export class $bog_agentalfa_business extends $.$bog_agentalfa_business {
 
+		/** Экран: главная, лента «Новости для бизнеса» или карточка события — по аргументам `news` и `item`. */
+		view() {
+			const news = this.$.$mol_state_arg.value( 'news' )
+			if( news === 'item' && this.Client().item( this.item_index() ) ) return 'item'
+			return news === 'feed' || news === 'item' ? 'feed' : 'home'
+		}
+
+		override item_index() {
+			return Number( this.$.$mol_state_arg.value( 'item' ) ?? 0 )
+		}
+
+		override content() {
+			const [ top, actions, hero, tabs, widgets ] = super.content()
+			switch( this.view() ) {
+				case 'feed': return [ top, this.Feed() ]
+				case 'item': return [ top, this.Insight() ]
+				default: return [ top, actions, this.News(), hero, tabs, widgets ]
+			}
+		}
+
+		override company_id( next?: string ) {
+			return this.Client().company_id( next )
+		}
+
+		override company_options() {
+			return Object.fromEntries( this.Client().companies().map( c => [ c.id, c.name ] ) )
+		}
+
+		override role( next?: string ) {
+			return this.Client().role( next )
+		}
+
+		override role_options() {
+			return Object.fromEntries( this.Client().roles().map( r => [ r, $bog_agentalfa_business_roles[ r ] ?? r ] ) )
+		}
+
+		override company_title() {
+			return this.Client().company()?.name ?? 'Мои компании'
+		}
+
+		override company_role() {
+			const role = this.Client().role()
+			return $bog_agentalfa_business_roles[ role ] ?? role
+		}
+
+		override news_badge() {
+			const count = this.Client().items().length
+			return count ? String( count ) : 'AI'
+		}
+
+		override console_uri() {
+			return this.Client().panel_uri()
+		}
+
 		override tabs() {
 			return $bog_agentalfa_business_tabs.map( ( _, index ) => this.Tab( index ) )
 		}

@@ -1,5 +1,5 @@
 $bog_agentalfa_business $mol_view
-	agent_uri \../../panel/-/index.html
+	Client $bog_agentalfa_business_client
 	sub /
 		<= Side $mol_view
 			sub /
@@ -49,22 +49,26 @@ $bog_agentalfa_business $mol_view
 							Icon <= Nav_cards_icon $mol_icon_credit_card_outline
 							title \Карты
 						<= Nav_agent $bog_agentalfa_business_nav
-							uri <= agent_uri
+							arg * news \feed
 							Icon <= Nav_agent_icon $mol_icon_newspaper_variant_outline
 							title \Новости для бизнеса
-							badge \AI
+							badge <= news_badge \AI
 				<= Nav_extra $mol_list
 					rows /
 						<= Nav_tenders $bog_agentalfa_business_nav
 							Icon <= Nav_tenders_icon $mol_icon_trophy_outline
 							title \Госзакупки
+				<= Nav_console $bog_agentalfa_business_nav
+					uri <= console_uri \
+					Icon <= Nav_console_icon $mol_icon_robot_outline
+					title \Консоль разработчика
 				<= Nav_settings $bog_agentalfa_business_nav
 					Icon <= Nav_settings_icon $mol_icon_cog_outline
 					title \Настроить меню
 		<= Main $mol_scroll
 			sub /
 				<= Content $mol_view
-					sub /
+					sub <= content /
 						<= Top $mol_view
 							sub /
 								<= Mail $mol_button_minor
@@ -84,9 +88,9 @@ $bog_agentalfa_business $mol_view
 										<= Company_info $mol_view
 											sub /
 												<= Company_title $mol_view
-													sub / \Мои компании
+													sub / <= company_title \Мои компании
 												<= Company_owner $mol_view
-													sub / \Набоков И.Д.
+													sub / <= company_role \
 								<= User $mol_button_minor
 									sub /
 										<= User_avatar $mol_view
@@ -218,7 +222,7 @@ $bog_agentalfa_business $mol_view
 										<= Rates $mol_view
 											sub <= rates /
 								<= Story_agent $mol_link
-									uri <= agent_uri
+									arg * news \feed
 									sub /
 										<= Story_agent_badge $mol_view
 											sub / \AI
@@ -285,3 +289,21 @@ $bog_agentalfa_business $mol_view
 				sub / <= rate_sell* \
 			<= Rate_buy* $mol_view
 				sub / <= rate_buy* \
+	profile /
+		<= Company_select
+		<= Role_select
+	News $bog_agentalfa_business_news
+		client <= Client
+		tools <= profile
+	Feed $bog_agentalfa_business_feed
+		client <= Client
+		tools <= profile
+	Insight $bog_agentalfa_business_insight
+		client <= Client
+		index <= item_index 0
+	Company_select $mol_select
+		value? <=> company_id? \
+		dictionary <= company_options *
+	Role_select $mol_select
+		value? <=> role? \
+		dictionary <= role_options *

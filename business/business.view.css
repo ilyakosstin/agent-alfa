@@ -737,3 +737,387 @@
 		line-height: 30px;
 	}
 }
+
+/* новости для бизнеса: блок на главной, лента, карточка события */
+
+[bog_agentalfa_business] {
+	--bog_agentalfa_business_origin_news: #2288fa;
+	--bog_agentalfa_business_origin_bank: #ef3124;
+	--bog_agentalfa_business_origin_co: #0b9e43;
+	--bog_agentalfa_business_origin_ai: #7a4be0;
+}
+
+[bog_agentalfa_business_news],
+[bog_agentalfa_business_feed],
+[bog_agentalfa_business_insight] {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+[bog_agentalfa_business_news] {
+	padding: 20px;
+	border: 2px solid var(--bog_agentalfa_business_accent);
+	border-radius: 24px;
+	background: var(--bog_agentalfa_business_card);
+	box-shadow: var(--bog_agentalfa_business_shadow);
+}
+
+[bog_agentalfa_business_news_head],
+[bog_agentalfa_business_feed_head] {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 12px 24px;
+}
+
+[bog_agentalfa_business_news_intro] {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	flex: 1 1 320px;
+}
+
+[bog_agentalfa_business_news_kicker] {
+	color: var(--bog_agentalfa_business_accent);
+	font-size: 12px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+[bog_agentalfa_business_news_title],
+[bog_agentalfa_business_feed_title],
+[bog_agentalfa_business_insight_title] {
+	font-size: 24px;
+	line-height: 30px;
+	font-weight: 700;
+}
+
+[bog_agentalfa_business_news_text],
+[bog_agentalfa_business_feed_generated],
+[bog_agentalfa_business_disclaimer],
+[bog_agentalfa_business_insight_importance] {
+	color: var(--bog_agentalfa_business_text_secondary);
+	font-size: 13px;
+}
+
+[bog_agentalfa_business_news_tools],
+[bog_agentalfa_business_feed_tools] {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+}
+
+[bog_agentalfa_business_news_tools] [mol_select],
+[bog_agentalfa_business_feed_tools] [mol_select] {
+	border-radius: 10px;
+	background: var(--bog_agentalfa_business_control_minor);
+}
+
+[bog_agentalfa_business_news_all] {
+	align-self: center;
+	padding: 10px 18px;
+	border-radius: 10px;
+	background: var(--bog_agentalfa_business_accent);
+	color: #fff;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+[bog_agentalfa_business_news_cards] {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	gap: 12px;
+}
+
+[bog_agentalfa_business_feed_cards] {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+[bog_agentalfa_business_news_empty],
+[bog_agentalfa_business_feed_empty] {
+	color: var(--bog_agentalfa_business_text_secondary);
+}
+
+[bog_agentalfa_business_card] {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 16px;
+	border-radius: 16px;
+	background: var(--bog_agentalfa_business_page);
+	color: var(--bog_agentalfa_business_text);
+	text-decoration: none;
+}
+
+[bog_agentalfa_business_feed] [bog_agentalfa_business_card] {
+	background: var(--bog_agentalfa_business_card);
+	box-shadow: var(--bog_agentalfa_business_shadow);
+}
+
+[bog_agentalfa_business_card]:hover {
+	outline: 2px solid var(--bog_agentalfa_business_line);
+}
+
+[bog_agentalfa_business_card_badges],
+[bog_agentalfa_business_insight_badges],
+[bog_agentalfa_business_insight_legend] {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+}
+
+[bog_agentalfa_business_card_tone],
+[bog_agentalfa_business_card_bank],
+[bog_agentalfa_business_claims_origin] {
+	padding: 0 8px;
+	border-radius: 6px;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 20px;
+}
+
+[bog_agentalfa_business_card_tone="hi"] { background: rgba(239, 49, 36, 0.12); color: var(--bog_agentalfa_business_accent); }
+[bog_agentalfa_business_card_tone="mid"] { background: rgba(250, 147, 19, 0.15); color: #c46a00; }
+[bog_agentalfa_business_card_tone="lo"] { background: var(--bog_agentalfa_business_control_minor); color: var(--bog_agentalfa_business_text_secondary); }
+
+[bog_agentalfa_business_card_bank] {
+	background: rgba(239, 49, 36, 0.08);
+	color: var(--bog_agentalfa_business_origin_bank);
+}
+
+[bog_agentalfa_business_card_title] {
+	font-size: 15px;
+	line-height: 20px;
+	font-weight: 600;
+}
+
+[bog_agentalfa_business_card_lead],
+[bog_agentalfa_business_card_sources] {
+	color: var(--bog_agentalfa_business_text_secondary);
+	font-size: 13px;
+}
+
+[bog_agentalfa_business_refresh] {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+}
+
+[bog_agentalfa_business_refresh_start] {
+	border-radius: 10px;
+	background: var(--bog_agentalfa_business_control_minor);
+	color: var(--bog_agentalfa_business_text);
+	font-weight: 500;
+}
+
+[bog_agentalfa_business_refresh_error],
+[bog_agentalfa_business_insight_ask_error] {
+	color: var(--bog_agentalfa_business_accent);
+}
+
+[bog_agentalfa_business_feed_back],
+[bog_agentalfa_business_insight_back] {
+	align-self: flex-start;
+	padding: 0;
+}
+
+[bog_agentalfa_business_feed_cut] {
+	flex-wrap: wrap;
+}
+
+[bog_agentalfa_business_feed_gaps] {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 16px;
+	border-radius: 16px;
+	background: rgba(250, 147, 19, 0.1);
+}
+
+[bog_agentalfa_business_feed_gaps_title] {
+	font-weight: 600;
+}
+
+[bog_agentalfa_business_section] {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 20px;
+	border-radius: 20px;
+	background: var(--bog_agentalfa_business_card);
+	box-shadow: var(--bog_agentalfa_business_shadow);
+}
+
+[bog_agentalfa_business_section_title] {
+	font-size: 17px;
+	font-weight: 600;
+}
+
+[bog_agentalfa_business_section_content] {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+[bog_agentalfa_business_insight_bank] {
+	border: 1px solid rgba(239, 49, 36, 0.35);
+}
+
+[bog_agentalfa_business_claims_claim] {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 4px 8px;
+	padding: 6px 0;
+}
+
+[bog_agentalfa_business_claims_text] {
+	flex: 1 1 300px;
+}
+
+[bog_agentalfa_business_claims_origin="news"] { background: rgba(34, 136, 250, 0.12); color: var(--bog_agentalfa_business_origin_news); }
+[bog_agentalfa_business_claims_origin="bank"] { background: rgba(239, 49, 36, 0.12); color: var(--bog_agentalfa_business_origin_bank); }
+[bog_agentalfa_business_claims_origin="co"] { background: rgba(11, 158, 67, 0.12); color: var(--bog_agentalfa_business_origin_co); }
+[bog_agentalfa_business_claims_origin="ai"] { background: rgba(122, 75, 224, 0.12); color: var(--bog_agentalfa_business_origin_ai); }
+
+[bog_agentalfa_business_claims_claim] [mol_expander] {
+	flex: 1 0 100%;
+	font-size: 13px;
+}
+
+[bog_agentalfa_business_claims_quote_text] {
+	padding: 4px 12px;
+	border-left: 3px solid var(--bog_agentalfa_business_line);
+	color: var(--bog_agentalfa_business_text_secondary);
+	font-style: italic;
+}
+
+[bog_agentalfa_business_insight_action] {
+	padding-left: 16px;
+	position: relative;
+}
+
+[bog_agentalfa_business_insight_action]::before {
+	content: '•';
+	position: absolute;
+	left: 2px;
+}
+
+[bog_agentalfa_business_insight_offer] {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	padding: 16px;
+	border-radius: 16px;
+	background: var(--bog_agentalfa_business_page);
+}
+
+[bog_agentalfa_business_insight_offer_text] {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	flex: 1 1 260px;
+}
+
+[bog_agentalfa_business_insight_offer_ad] {
+	color: var(--bog_agentalfa_business_text_tertiary);
+	font-size: 11px;
+	text-transform: uppercase;
+}
+
+[bog_agentalfa_business_insight_offer_title] {
+	font-weight: 600;
+}
+
+[bog_agentalfa_business_insight_offer_body],
+[bog_agentalfa_business_insight_source_meta] {
+	color: var(--bog_agentalfa_business_text_secondary);
+	font-size: 13px;
+}
+
+[bog_agentalfa_business] [mol_button_major] {
+	border-radius: 10px;
+	background: var(--bog_agentalfa_business_accent);
+	color: #fff;
+}
+
+[bog_agentalfa_business_insight_source] {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 8px;
+	align-items: baseline;
+}
+
+[bog_agentalfa_business_insight_source_link] {
+	padding: 0;
+}
+
+[bog_agentalfa_business_insight_basis_text] {
+	font-family: ui-monospace, monospace;
+	font-size: 12px;
+	word-break: break-all;
+}
+
+[bog_agentalfa_business_insight_message] {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 12px 0;
+	border-bottom: 1px solid var(--bog_agentalfa_business_line);
+}
+
+[bog_agentalfa_business_insight_message_question] {
+	align-self: flex-end;
+	max-width: 80%;
+	padding: 8px 12px;
+	border-radius: 14px 14px 4px 14px;
+	background: var(--bog_agentalfa_business_dark);
+	color: #fff;
+}
+
+[bog_agentalfa_business_insight_quick],
+[bog_agentalfa_business_insight_feedback] {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+[bog_agentalfa_business_insight_quick] > [mol_button_minor],
+[bog_agentalfa_business_insight_feedback] > [mol_button_minor] {
+	border-radius: 99px;
+	background: var(--bog_agentalfa_business_control_minor);
+	color: var(--bog_agentalfa_business_text);
+	font-size: 13px;
+}
+
+[bog_agentalfa_business_insight_ask_form] {
+	display: flex;
+	gap: 8px;
+}
+
+[bog_agentalfa_business_insight_question] {
+	flex: 1 1 auto;
+	border-radius: 10px;
+	background: var(--bog_agentalfa_business_page);
+}
+
+[bog_agentalfa_business_insight_feedback_title] {
+	color: var(--bog_agentalfa_business_text_secondary);
+	font-size: 13px;
+}
+
+[bog_agentalfa_business_insight_feedback_done] {
+	color: var(--bog_agentalfa_business_origin_co);
+	font-size: 13px;
+}

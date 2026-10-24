@@ -1,0 +1,19 @@
+$bog_agentalfa_business_claims $mol_list
+	claims /
+	Claim* $mol_view
+		sub <= claim_sub* /
+	Origin* $mol_view
+		attr * bog_agentalfa_business_claims_origin <= origin_tone* \
+		sub / <= origin_title* \
+	Text* $mol_view
+		sub / <= claim_text* \
+	Quote* $mol_expander
+		title \цитата
+		content /
+			<= Quote_text* $mol_view
+				sub / <= quote* \
+	Reasoning* $mol_expander
+		title \как получен вывод
+		content /
+			<= Reasoning_text* $mol_view
+				sub / <= reasoning* \

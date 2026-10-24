@@ -1,0 +1,132 @@
+$bog_agentalfa_business_insight $mol_list
+	client $bog_agentalfa_business_client
+	index 0
+	rows /
+		<= Back $mol_link
+			arg *
+				news \feed
+				item null
+			title \← Все события
+		<= Badges $mol_view
+			sub /
+				<= Level $mol_view
+					attr * bog_agentalfa_business_card_tone <= tone \
+					sub / <= level \
+				<= Importance $mol_view
+					sub / <= importance \
+		<= Title $mol_view
+			sub / <= title \
+		<= Legend $mol_view
+			sub <= legend /
+		<= What $bog_agentalfa_business_section
+			title \Что произошло
+			content / <= What_claims $bog_agentalfa_business_claims
+				claims <= what /
+		<= Why $bog_agentalfa_business_section
+			title \Почему это важно для вашей компании
+			content / <= Why_claims $bog_agentalfa_business_claims
+				claims <= why /
+		<= Consequences $bog_agentalfa_business_section
+			title \Возможные последствия: риски и возможности
+			content / <= Consequences_claims $bog_agentalfa_business_claims
+				claims <= consequences /
+		<= Bank $bog_agentalfa_business_section
+			title \Как это оценивает Альфа-Банк
+			content <= bank_content /
+		<= Actions $bog_agentalfa_business_section
+			title \Что можно сделать
+			content /
+				<= Actions_list $mol_list
+					rows <= actions /
+				<= Offer $mol_view
+					sub /
+						<= Offer_text $mol_view
+							sub /
+								<= Offer_ad $mol_view
+									sub / \Предложение банка · реклама
+								<= Offer_title $mol_view
+									sub / <= offer_title \
+								<= Offer_body $mol_view
+									sub / <= offer_text \
+						<= Offer_button $mol_button_major
+							title \Оставить заявку
+							click? <=> offer_click? null
+		<= Sources $bog_agentalfa_business_section
+			title \На чём основан вывод
+			content /
+				<= Sources_list $mol_list
+					rows <= sources /
+				<= Basis $mol_expander
+					title <= basis_title \
+					content /
+						<= Basis_text $mol_view
+							sub / <= basis \
+		<= Ask $bog_agentalfa_business_section
+			title \Уточнить у аналитика
+			content /
+				<= Thread $mol_list
+					rows <= thread /
+				<= Quick $mol_view
+					sub <= quick /
+				<= Ask_form $mol_view
+					sub /
+						<= Question $mol_string
+							hint \Свой вопрос по этому событию…
+							value? <=> question? \
+							enabled <= ask_enabled true
+							submit? <=> ask_submit? null
+						<= Ask_button $mol_button_major
+							title <= ask_title \Спросить
+							enabled <= ask_enabled true
+							click? <=> ask_submit? null
+				<= Ask_error $mol_view
+					sub / <= ask_error \
+		<= Feedback $mol_view
+			sub /
+				<= Feedback_title $mol_view
+					sub / \Полезна ли эта новость?
+				<= Useful $mol_button_minor
+					title \👍 Полезно
+					click? <=> useful? null
+				<= Not_relevant $mol_button_minor
+					title \👎 Не про нас
+					click? <=> not_relevant? null
+				<= Wrong_profile $mol_button_minor
+					title \Неверно понят мой бизнес
+					click? <=> wrong_profile? null
+				<= Hide $mol_button_minor
+					title \Скрыть
+					click? <=> hide? null
+				<= Feedback_done $mol_view
+					sub / <= feedback_done? \
+		<= Disclaimer $bog_agentalfa_business_disclaimer
+			client <= client
+	Origin* $mol_view
+		attr * bog_agentalfa_business_claims_origin <= origin_tone* \
+		sub / <= origin_title* \
+	No_bank $mol_view
+		sub / \По этому событию в аналитике банка позиции нет.
+	Bank_claims $bog_agentalfa_business_claims
+		claims <= bank /
+	Action* $mol_view
+		sub / <= action* \
+	Source* $mol_view
+		sub /
+			<= Source_link* $mol_link
+				uri <= source_uri* \
+				target \_blank
+				title <= source_title* \
+			<= Source_meta* $mol_view
+				sub / <= source_meta* \
+	Message* $mol_view
+		sub /
+			<= Message_question* $mol_view
+				sub / <= message_question* \
+			<= Message_answer* $mol_view
+				sub / <= message_answer* \
+			<= Message_claims* $bog_agentalfa_business_claims
+				claims <= message_claims* /
+	Quick_ask* $mol_button_minor
+		title <= quick_title* \
+		enabled <= ask_enabled true
+		click? <=> quick_ask*? null
