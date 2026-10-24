@@ -14,9 +14,8 @@ cd ../../.. && npm start                            # дев-сервер MAM и
 open http://localhost:9080/bog/agent-alfa/panel/-/index.html
 ```
 
-Адрес API: `#!api=http%3A%2F%2Fhost%3A8080`, иначе `<meta name="bog_agentalfa_api" content="https://...">` в `index.html`
-(так собирается статика для GitHub Pages, `deploy/pages.sh`), иначе с дев-сервера (порт 9080) — `http://127.0.0.1:8080`,
-иначе тот же origin. Собранная панель (`panel/-`) раздаётся сервером агента по
+С дев-сервера (порт 9080) панель ходит на `http://127.0.0.1:8080`; иначе — на тот же origin. Другой адрес:
+`#!api=http%3A%2F%2Fhost%3A8080`. Собранная панель (`panel/-`) раздаётся сервером агента по
 `http://127.0.0.1:8080/mol/index.html`.
 
 ## Экраны

@@ -106,8 +106,8 @@ uv run python -m alfa_rag ask "Что банк думает о ключевой 
 
 ## Выкладка
 
-Бэкенд (news_parser + агент + Caddy с HTTPS) — на сервер одной командой `deploy/deploy.sh` или автоматически при пуше в
-`main`; фронт на $mol — на GitHub Pages публичного репозитория (`deploy/pages.sh`). Подробно — [`deploy/README.md`](deploy/README.md).
+Всё — news_parser, агент, React-панель и статика $mol — на сервере https://agent-alfa.91.188.212.151.ip.giper.dev,
+одной командой `deploy/deploy.sh` или автоматически при пуше в `main`. Подробно — [`deploy/README.md`](deploy/README.md).
 
 ## Безопасность AI-компонентов
 

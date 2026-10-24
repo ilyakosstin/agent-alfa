@@ -1,7 +1,0 @@
-# HTTPS-сертификат Let's Encrypt выпускается автоматически на имя из SITE (по умолчанию <ip>.sslip.io — DNS не нужен).
-{$SITE} {
-	encode gzip
-	reverse_proxy agent:8080 {
-		flush_interval -1          # SSE /api/runs/{id}/events — без буферизации
-	}
-}
