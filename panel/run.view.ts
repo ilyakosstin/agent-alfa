@@ -197,6 +197,14 @@ namespace $.$$ {
 			return { section: 'launch', preset: this.run_meta().company_id, run: null }
 		}
 
+		/** Без черновика и сырого ответа их блоки не показываются (прогон упал до первого ответа модели). */
+		override partial_rows() {
+			const p = this.partial()
+			return super.partial_rows().filter( ( view: $mol_view ) => !(
+				( !p.draft && ( view === this.Draft() || view === this.Draft_note() ) ) || ( !p.raw_output && view === this.Raw_output() )
+			) )
+		}
+
 		override draft() {
 			return this.partial().draft as any
 		}
