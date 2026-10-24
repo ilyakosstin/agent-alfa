@@ -1,0 +1,62 @@
+{
+ "company_id": "U_1941",
+ "name": "ТрейдИмпорт Восток",
+ "answers": {
+  "Q01": [
+   {
+    "tag": "INDUSTRY.46",
+    "share": 100
+   }
+  ],
+  "Q02": {
+   "b2b": 100
+  },
+  "Q03": [
+   "REGION.MOSCOW"
+  ],
+  "Q04": [
+   "REGION.MOSCOW"
+  ],
+  "Q05": "none",
+  "Q07": "gt30",
+  "Q08": [
+   "goods"
+  ],
+  "Q09": [
+   "COUNTRY.CN",
+   "COUNTRY.EG",
+   "COUNTRY.TR"
+  ],
+  "Q10": {
+   "raw": 70,
+   "staff": 8,
+   "logistics": 12,
+   "rent": 5,
+   "financing": 5
+  },
+  "Q11": [
+   {
+    "tag": "COMMODITY.ELECTRONICS",
+    "role": "INPUT"
+   }
+  ],
+  "Q12": "floating",
+  "Q13": "1_3",
+  "Q14": [
+   "leasing"
+  ],
+  "Q15": [
+   "new_suppliers"
+  ],
+  "Q18": [
+   "none"
+  ],
+  "Q19": "gt15",
+  "Q20": "mature",
+  "Q21": "0_5",
+  "Q23": [
+   "supplier_conc"
+  ],
+  "Q24": "Оптовый импортёр бытовых приборов и электроники из Китая, Египта и Турции; склады в Москве, поставки в сети розницы. Оборот поддерживается кредитами и лизингом транспорта."
+ }
+}

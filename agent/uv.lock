@@ -13,6 +13,7 @@ name = "alfa-news-agent"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "alfa-news-rating" },
     { name = "httpx" },
     { name = "pydantic" },
     { name = "pydantic-ai-slim", extra = ["openai"] },
@@ -40,6 +41,7 @@ web = [
 
 [package.metadata]
 requires-dist = [
+    { name = "alfa-news-rating", editable = "../news_rating" },
     { name = "httpx", specifier = ">=0.27" },
     { name = "pydantic", specifier = ">=2.8" },
     { name = "pydantic-ai-slim", extras = ["openai"], specifier = ">=2.59" },
@@ -53,13 +55,36 @@ data = [{ name = "pandas", specifier = ">=2.2" }]
 dev = [{ name = "pytest", specifier = ">=8.3" }]
 rag = [
     { name = "alfa-rag", editable = "../rag" },
-    { name = "torch", marker = "sys_platform != 'linux'", specifier = ">=2.4" },
-    { name = "torch", marker = "sys_platform == 'linux'", specifier = ">=2.4", index = "https://download.pytorch.org/whl/cpu" },
+    { name = "torch", specifier = ">=2.4" },
 ]
 web = [
     { name = "fastapi", specifier = ">=0.115" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.30" },
 ]
+
+[[package]]
+name = "alfa-news-rating"
+version = "0.1.0"
+source = { editable = "../news_rating" }
+dependencies = [
+    { name = "httpx" },
+    { name = "numpy" },
+    { name = "openai" },
+    { name = "pydantic" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "numpy", specifier = ">=1.26" },
+    { name = "openai", specifier = ">=1.40" },
+    { name = "pydantic", specifier = ">=2.8" },
+    { name = "sentence-transformers", marker = "extra == 'local-embeddings'", specifier = ">=3.0" },
+]
+provides-extras = ["local-embeddings"]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=8.3" }]
 
 [[package]]
 name = "alfa-rag"

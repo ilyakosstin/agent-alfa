@@ -77,9 +77,24 @@ embeddings:
   dim: 768
   batch_size: 32
 
+events:                         # склейка статей в события без LLM (src/news_parser/events.py)
+  enabled: true
+  window_hours: 48
+  join_threshold: 0.45           # проверено на tests/test_events.py; пересобрать после смены: cluster-events --rebuild
+  min_text_similarity: 0.15
+  weights: {text: 0.6, entities: 0.3, event_type: 0.1}
+  batch_size: 200
+
+stories:                        # сюжеты = события + карточка и анализ влияния (LLM), src/news_parser/stories.py, ../news_rating
+  enabled: true
+  clustering: llm                # llm — склейка с LLM-судьёй (точнее, судья зовётся только в серой зоне); events — лексическая events.py
+  resources: ../news_rating/resources
+  batch_size: 20
+  analyze: true
+
 alfa_analytics:
   source_id: alfa
-  dirs: [../bank_parser3/clean]  # чистый Markdown после bank_parser3/postprocess.py (относительно news_parser/)
+  dirs: [../alfa_parser/clean]   # чистый Markdown после alfa_parser/postprocess.py (относительно news_parser/)
   glob: "*.md"
 
 llm:

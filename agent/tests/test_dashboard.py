@@ -83,3 +83,42 @@ def test_news_from_api_service(cfg, tmp_path):
     finally:
         A.ApiNewsRepo = ApiNewsRepo
     assert res.digest.items
+
+
+def test_api_event_id_is_string():
+    """news_parser отдаёт event_id числом (таблица events) — в модели агента это строка."""
+    import sys
+
+    from agent.repos.api import to_article
+    from agent.config import load_config
+
+    sys.path.insert(0, str(load_config().data_dir.parent / "scripts"))
+    from fake_news_api import make_app
+    from fastapi.testclient import TestClient
+
+    it = TestClient(make_app(), base_url="http://news.test").get("/api/v1/news",
+                                                                params={"include": "header,chunks,facts"}).json()["items"][0]
+    assert to_article(it | {"event_id": 42}).event_id == "42"
+    assert to_article(it | {"event_id": None}).event_id is None
+
+
+def test_client_endpoints(cfg, tmp_path, monkeypatch):
+    """Клиентский экран: последний дайджест, первоисточники, обратная связь."""
+    from fastapi.testclient import TestClient
+
+    import agent.server as S
+
+    c = cfg.model_copy(update={"trace": cfg.trace.model_copy(update={"dir": str(tmp_path / "runs")})})
+    res = run_digest(c, "U_5658", "cfo", model=stub_model("U_5658"), run_id="20990101_000000_U_5658")
+    monkeypatch.setattr(S, "cfg", c)
+    cl = TestClient(S.app)
+    r = cl.get("/api/client/U_5658/latest", params={"role": "cfo"}).json()
+    assert r["run_id"] == res.run_id and r["digest"]["items"]
+    assert cl.get("/api/client/U_1941/latest").status_code == 404
+    refs = r["digest"]["items"][0]["sources"]
+    src = cl.get("/api/client/sources", params={"refs": ",".join(refs)}).json()
+    assert src[0]["url"].startswith("http") and src[0]["title"]
+    assert cl.post("/api/feedback", json={"company_id": "U_5658", "kind": "hide", "item_title": "x"}).status_code == 201
+    assert cl.post("/api/feedback", json={"company_id": "U_5658", "kind": "bad", "item_title": "x"}).status_code == 422
+    fb = cl.get("/api/feedback", params={"company_id": "U_5658"}).json()
+    assert fb["summary"] == {"hide": 1} and fb["items"][0]["item_title"] == "x"

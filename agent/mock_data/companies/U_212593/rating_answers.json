@@ -1,0 +1,63 @@
+{
+ "company_id": "U_212593",
+ "name": "Вкусный Двор Холдинг",
+ "answers": {
+  "Q01": [
+   {
+    "tag": "INDUSTRY.56.10",
+    "share": 100
+   }
+  ],
+  "Q02": {
+   "b2c_mass": 100
+  },
+  "Q03": [
+   "REGION.MOSCOW"
+  ],
+  "Q04": [
+   "REGION.MOSCOW"
+  ],
+  "Q05": "none",
+  "Q07": "lt10",
+  "Q10": {
+   "raw": 33,
+   "staff": 30,
+   "rent": 17,
+   "energy": 6,
+   "logistics": 4,
+   "financing": 3,
+   "other": 7
+  },
+  "Q11": [
+   {
+    "tag": "COMMODITY.GRAIN",
+    "role": "INPUT"
+   },
+   {
+    "tag": "COMMODITY.DAIRY_MEAT",
+    "role": "INPUT"
+   }
+  ],
+  "Q12": "none",
+  "Q14": [
+   "leasing"
+  ],
+  "Q15": [
+   "capex",
+   "new_regions"
+  ],
+  "Q16": "10_30",
+  "Q18": [
+   "none"
+  ],
+  "Q19": "gt15",
+  "Q20": "growth",
+  "Q22": [
+   "seasonal"
+  ],
+  "Q23": [
+   "aggregators"
+  ],
+  "Q24": "Сеть ресторанов и кафе в Москве, центральная кухня и доставка. Расширение сети финансируется лизингом оборудования."
+ }
+}

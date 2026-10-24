@@ -219,6 +219,23 @@ def cmd_models(args, settings, conn):
         print(m.id)
 
 
+def cmd_cluster_events(args, settings, conn):
+    from . import events
+
+    fn = events.rebuild if args.rebuild else events.cluster_pending
+    print(json.dumps(fn(conn, settings.cfg.events), ensure_ascii=False))
+
+
+def cmd_stories(args, settings, conn):
+    from . import stories
+    from .llm import LlmClient
+
+    llm = LlmClient(settings, conn)
+    clustered = stories.cluster_pending(conn, settings, llm, args.limit) if settings.cfg.stories.clustering == "llm" else {}
+    out = stories.sync_stories(conn, settings, llm, args.limit, force=args.force)
+    print(json.dumps({"clustered": clustered, **out, "cost_rub": round(llm.run_cost, 4)}, ensure_ascii=False))
+
+
 COMMANDS = {
     "migrate": (cmd_migrate, "применить SQL-миграции"),
     "seed-sources": (cmd_seed_sources, "загрузить config/sources.yaml в таблицу sources"),
@@ -230,8 +247,8 @@ COMMANDS = {
     "reprocess": (cmd_reprocess, "перезапустить стадию для статей"),
     "label-relevance": (cmd_label_relevance, "собрать и разметить датасет релевантности"),
     "train-relevance": (cmd_train_relevance, "обучить классификатор релевантности"),
-    "embed": (cmd_embed, "досчитать эмбеддинги статей и чанков"),
-    "score-relevance": (cmd_score_relevance, "прогнать классификатор релевантности по уже отфильтрованным статьям"),
+    "cluster-events": (cmd_cluster_events, "склеить статьи в события (--rebuild — пересобрать все)"),
+    "stories": (cmd_stories, "сюжеты: карточка и анализ влияния для новых и изменившихся событий (LLM, ../news_rating)"),
     "models": (cmd_models, "показать id моделей на LLM API"),
 }
 NO_DB = {"models"}
@@ -249,6 +266,9 @@ def main(argv: list[str] | None = None) -> None:
     parsers["reprocess"].add_argument("--stage", required=True, choices=["fetch", "extract", "filter", "header", "body"])
     parsers["reprocess"].add_argument("--since", help="YYYY-MM-DD")
     parsers["reprocess"].add_argument("--source")
+    parsers["cluster-events"].add_argument("--rebuild", action="store_true")
+    parsers["stories"].add_argument("--limit", type=int, default=200)
+    parsers["stories"].add_argument("--force", action="store_true", help="пересобрать карточки и анализ всех событий")
     parsers["label-relevance"].add_argument("--n", type=int)
     parsers["label-relevance"].add_argument("--no-collect", action="store_true", help="не запускать discovery")
     parsers["embed"].add_argument("--all", action="store_true", help="пересчитать все (после смены модели)")

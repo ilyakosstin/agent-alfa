@@ -55,7 +55,17 @@ def test_alfa_docs_and_macro(cfg):
     d = make_deps(cfg, "U_5658")
     assert len(d.alfa.all()) >= 4
     assert d.macro.snapshot()["key_rate"]["value"] == 14.0
-    assert d.macro.elasticities("F")
+    assert d.macro.elasticities("F") == []          # по умолчанию эластичности выключены (заглушка)
+    ill = cfg.model_copy(update={"macro": cfg.macro.model_copy(update={"elasticities": "illustrative"})})
+    assert make_deps(ill, "U_5658").macro.elasticities("F")
+
+
+def test_macro_snapshot_off_with_live_news(cfg):
+    live = cfg.model_copy(update={"news": cfg.news.model_copy(update={"source": "api"})})
+    from agent.repos.mock import MockMacroRepo
+    snap = live.macro.snapshot == "mock" or (live.macro.snapshot == "auto" and live.news.source == "mock")
+    assert snap is False
+    assert MockMacroRepo(cfg.data_dir, "off", snap).snapshot() is None
 
 
 def test_alfa_real_source_loads(cfg):
@@ -74,3 +84,12 @@ def test_eval_labels_reference_existing_objects(cfg):
         for ref in lb.must_include + lb.must_not_include:
             kind, _, i = ref.partition(":")
             assert (d.news.get(i) if kind == "article" else d.web.page(i)) is not None, ref
+
+
+def test_env_overrides(monkeypatch):
+    from agent.config import load_config
+    monkeypatch.setenv("AGENT_NEWS_SOURCE", "api")
+    monkeypatch.setenv("AGENT_NEWS_HOST", "api")
+    monkeypatch.setenv("AGENT_NEWS_PORT", "8000")
+    c = load_config()
+    assert (c.news.source, c.news.api.host, c.news.api.port) == ("api", "api", 8000)

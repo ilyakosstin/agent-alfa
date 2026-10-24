@@ -1,0 +1,6 @@
+[m7_hybrid_vector_llm] B1: 3 пар [['S01', 'S02'], ['S03', 'S25'], ['S12', 'S13']]
+[m7_hybrid_vector_llm] B2: 2 пар [['S08', 'S10'], ['S08', 'S09']]
+[m7_hybrid_vector_llm] B3: 1 пар [['S12', 'S15']]
+[m7_hybrid_vector_llm] B4: 2 пар [['S19', 'S20'], ['S19', 'S31']]
+[m7_hybrid_vector_llm] B5: 4 пар [['S21', 'S22'], ['S21', 'S24'], ['S22', 'S23'], ['S01', 'S02']]
+[m7_hybrid_vector_llm] {'calls': 29, 'calls_uncached': 29, 'tokens_in': 48640, 'tokens_out': 89237, 'cost_rub_uncached': 9.8638, 'llm_time_s': 540.3, 'wall_s': 251.6, 'by_role': {'fast': 0, 'strong': 5, 'judge': 24}}

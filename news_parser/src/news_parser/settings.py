@@ -123,6 +123,26 @@ class EmbeddingsCfg(BaseModel):
     batch_size: int = 32
 
 
+class EventsCfg(BaseModel):
+    """Склейка статей в события (events.py)."""
+    enabled: bool = True
+    window_hours: float = 48            # статьи одного события публикуются в этом окне
+    join_threshold: float = 0.45        # сходство, начиная с которого статья присоединяется к событию
+    min_text_similarity: float = 0.15   # без общих слов (и без эмбеддингов) статьи не склеиваются
+    weights: dict[str, float] = {"text": 0.6, "entities": 0.3, "event_type": 0.1}
+    batch_size: int = 200
+
+
+class StoriesCfg(BaseModel):
+    """Сюжеты (stories.py, модуль ../news_rating): карточка и анализ влияния для событий — LLM, один раз на версию состава."""
+    enabled: bool = True
+    clustering: Literal["llm", "events"] = "llm"  # llm — склейка с LLM-судьёй (точнее); events — только лексическая склейка events.py
+    resources: str = "../news_rating/resources"   # справочники факторов, тегов и шкал (JSON)
+    batch_size: int = 20                          # событий за один проход
+    analyze: bool = True                          # факторы риска, адресат, инсайты (иначе только карточка)
+    min_articles_body: bool = False               # True — брать только статьи со стадией body_done
+
+
 class AlfaCfg(BaseModel):
     source_id: str = "alfa"
     dirs: list[str] = []
@@ -161,6 +181,8 @@ class Config(BaseModel):
     header: HeaderCfg = HeaderCfg()
     body: BodyCfg = BodyCfg()
     embeddings: EmbeddingsCfg = EmbeddingsCfg()
+    events: EventsCfg = EventsCfg()
+    stories: StoriesCfg = StoriesCfg()
     alfa_analytics: AlfaCfg = AlfaCfg()
     llm: LlmCfg = LlmCfg()
     logging: LoggingCfg = LoggingCfg()

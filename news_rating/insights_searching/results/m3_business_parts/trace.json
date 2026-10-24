@@ -1,0 +1,1206 @@
+{
+ "B1": {
+  "tags": {
+   "S01": {
+    "parts": [
+     {
+      "part": "staff",
+      "effect": "neg",
+      "strength": 3
+     }
+    ],
+    "mitigates": []
+   },
+   "S02": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "pos",
+      "strength": 2
+     }
+    ],
+    "mitigates": [
+     "costs",
+     "staff"
+    ]
+   },
+   "S03": {
+    "parts": [
+     {
+      "part": "financing",
+      "effect": "neg",
+      "strength": 3
+     }
+    ],
+    "mitigates": []
+   },
+   "S04": {
+    "parts": [
+     {
+      "part": "demand",
+      "effect": "pos",
+      "strength": 2
+     },
+     {
+      "part": "supply_markets",
+      "effect": "pos",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S05": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 3
+     }
+    ],
+    "mitigates": []
+   },
+   "S06": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S10": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S11": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S12": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S13": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S14": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S15": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S16": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S21": {
+    "parts": [
+     {
+      "part": "regulation",
+      "effect": "neg",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S25": {
+    "parts": [
+     {
+      "part": "financing",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S26": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 2
+     },
+     {
+      "part": "demand",
+      "effect": "neg",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S29": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S30": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S31": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S32": {
+    "parts": [
+     {
+      "part": "demand",
+      "effect": "pos",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S35": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "pos",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S36": {
+    "parts": [
+     {
+      "part": "competitors",
+      "effect": "neg",
+      "strength": 3
+     }
+    ],
+    "mitigates": []
+   }
+  },
+  "candidates": [
+   [
+    2.4000000000000004,
+    "scissors",
+    "S05",
+    "S01"
+   ],
+   [
+    2.0,
+    "problem_solution",
+    "S01",
+    "S02"
+   ],
+   [
+    2.0,
+    "financing_demand",
+    "S03",
+    "S04"
+   ],
+   [
+    2.0,
+    "financing_demand",
+    "S03",
+    "S32"
+   ],
+   [
+    2.0,
+    "problem_solution",
+    "S05",
+    "S02"
+   ],
+   [
+    2.0,
+    "problem_solution",
+    "S06",
+    "S02"
+   ],
+   [
+    2.0,
+    "problem_solution",
+    "S12",
+    "S02"
+   ],
+   [
+    2.0,
+    "problem_solution",
+    "S13",
+    "S02"
+   ],
+   [
+    2.0,
+    "problem_solution",
+    "S14",
+    "S02"
+   ],
+   [
+    2.0,
+    "problem_solution",
+    "S15",
+    "S02"
+   ],
+   [
+    2.0,
+    "problem_solution",
+    "S16",
+    "S02"
+   ],
+   [
+    2.0,
+    "financing_demand",
+    "S25",
+    "S04"
+   ],
+   [
+    2.0,
+    "financing_demand",
+    "S25",
+    "S32"
+   ],
+   [
+    2.0,
+    "problem_solution",
+    "S26",
+    "S02"
+   ],
+   [
+    2.0,
+    "problem_solution",
+    "S31",
+    "S02"
+   ],
+   [
+    1.6,
+    "scissors",
+    "S06",
+    "S01"
+   ],
+   [
+    1.6,
+    "scissors",
+    "S12",
+    "S01"
+   ],
+   [
+    1.6,
+    "scissors",
+    "S13",
+    "S01"
+   ],
+   [
+    1.6,
+    "scissors",
+    "S14",
+    "S01"
+   ],
+   [
+    1.6,
+    "scissors",
+    "S15",
+    "S01"
+   ],
+   [
+    1.6,
+    "scissors",
+    "S16",
+    "S01"
+   ],
+   [
+    1.6,
+    "scissors",
+    "S26",
+    "S01"
+   ],
+   [
+    1.6,
+    "scissors",
+    "S31",
+    "S01"
+   ]
+  ],
+  "n_candidates": 23,
+  "_llm_calls": 9
+ },
+ "B2": {
+  "tags": {
+   "S02": {
+    "parts": [
+     {
+      "part": "demand",
+      "effect": "pos",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S03": {
+    "parts": [
+     {
+      "part": "financing",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S07": {
+    "parts": [
+     {
+      "part": "competitors",
+      "effect": "pos",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S08": {
+    "parts": [
+     {
+      "part": "demand",
+      "effect": "pos",
+      "strength": 3
+     }
+    ],
+    "mitigates": []
+   },
+   "S09": {
+    "parts": [
+     {
+      "part": "demand",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S10": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 3
+     }
+    ],
+    "mitigates": []
+   },
+   "S11": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S14": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S23": {
+    "parts": [
+     {
+      "part": "staff",
+      "effect": "neg",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S25": {
+    "parts": [
+     {
+      "part": "financing",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S26": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S29": {
+    "parts": [
+     {
+      "part": "supply_markets",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S30": {
+    "parts": [
+     {
+      "part": "supply_markets",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S33": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 1
+     },
+     {
+      "part": "supply_markets",
+      "effect": "neg",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   }
+  },
+  "candidates": [
+   [
+    2.0,
+    "financing_demand",
+    "S03",
+    "S08"
+   ],
+   [
+    2.0,
+    "competitor_hit",
+    "S07",
+    "S08"
+   ],
+   [
+    2.0,
+    "scissors",
+    "S10",
+    "S09"
+   ],
+   [
+    2.0,
+    "financing_demand",
+    "S25",
+    "S08"
+   ],
+   [
+    1.8,
+    "demand_shift",
+    "S09",
+    "S08"
+   ]
+  ],
+  "n_candidates": 5,
+  "_llm_calls": 6
+ },
+ "B3": {
+  "tags": {
+   "S01": {
+    "parts": [
+     {
+      "part": "staff",
+      "effect": "neg",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S03": {
+    "parts": [
+     {
+      "part": "financing",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S05": {
+    "parts": [
+     {
+      "part": "demand",
+      "effect": "pos",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S06": {
+    "parts": [
+     {
+      "part": "demand",
+      "effect": "pos",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S10": {
+    "parts": [
+     {
+      "part": "financing",
+      "effect": "pos",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S11": {
+    "parts": [
+     {
+      "part": "financing",
+      "effect": "pos",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S12": {
+    "parts": [
+     {
+      "part": "demand",
+      "effect": "neg",
+      "strength": 3
+     }
+    ],
+    "mitigates": [
+     "supply_markets"
+    ]
+   },
+   "S13": {
+    "parts": [
+     {
+      "part": "demand",
+      "effect": "pos",
+      "strength": 2
+     }
+    ],
+    "mitigates": [
+     "demand"
+    ]
+   },
+   "S14": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S15": {
+    "parts": [
+     {
+      "part": "regulation",
+      "effect": "neg",
+      "strength": 3
+     }
+    ],
+    "mitigates": []
+   },
+   "S16": {
+    "parts": [
+     {
+      "part": "supply_markets",
+      "effect": "neg",
+      "strength": 3
+     },
+     {
+      "part": "demand",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S25": {
+    "parts": [
+     {
+      "part": "financing",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S26": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 1
+     },
+     {
+      "part": "demand",
+      "effect": "pos",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S29": {
+    "parts": [
+     {
+      "part": "supply_markets",
+      "effect": "neg",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S31": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S32": {
+    "parts": [
+     {
+      "part": "demand",
+      "effect": "pos",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S33": {
+    "parts": [
+     {
+      "part": "supply_markets",
+      "effect": "neg",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S35": {
+    "parts": [
+     {
+      "part": "demand",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   }
+  },
+  "candidates": [
+   [
+    2.0,
+    "financing_demand",
+    "S03",
+    "S13"
+   ],
+   [
+    2.0,
+    "scissors",
+    "S14",
+    "S12"
+   ],
+   [
+    2.0,
+    "scissors",
+    "S14",
+    "S16"
+   ],
+   [
+    2.0,
+    "scissors",
+    "S14",
+    "S35"
+   ],
+   [
+    2.0,
+    "financing_demand",
+    "S25",
+    "S13"
+   ],
+   [
+    1.8,
+    "demand_shift",
+    "S12",
+    "S13"
+   ],
+   [
+    1.8,
+    "requirement_support",
+    "S15",
+    "S13"
+   ],
+   [
+    1.8,
+    "demand_shift",
+    "S16",
+    "S13"
+   ],
+   [
+    1.8,
+    "demand_shift",
+    "S35",
+    "S13"
+   ]
+  ],
+  "n_candidates": 9,
+  "_llm_calls": 9
+ },
+ "B4": {
+  "tags": {
+   "S01": {
+    "parts": [
+     {
+      "part": "staff",
+      "effect": "neg",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S03": {
+    "parts": [
+     {
+      "part": "financing",
+      "effect": "neg",
+      "strength": 2
+     },
+     {
+      "part": "demand",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S14": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S17": {
+    "parts": [
+     {
+      "part": "demand",
+      "effect": "neg",
+      "strength": 3
+     }
+    ],
+    "mitigates": []
+   },
+   "S18": {
+    "parts": [
+     {
+      "part": "demand",
+      "effect": "pos",
+      "strength": 3
+     }
+    ],
+    "mitigates": [
+     "demand"
+    ]
+   },
+   "S19": {
+    "parts": [
+     {
+      "part": "competitors",
+      "effect": "pos",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S20": {
+    "parts": [
+     {
+      "part": "demand",
+      "effect": "pos",
+      "strength": 3
+     }
+    ],
+    "mitigates": [
+     "demand"
+    ]
+   },
+   "S25": {
+    "parts": [
+     {
+      "part": "financing",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S26": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S31": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 3
+     }
+    ],
+    "mitigates": []
+   }
+  },
+  "candidates": [
+   [
+    3.0,
+    "scissors",
+    "S31",
+    "S17"
+   ],
+   [
+    2.7,
+    "demand_shift",
+    "S17",
+    "S18"
+   ],
+   [
+    2.7,
+    "demand_shift",
+    "S17",
+    "S20"
+   ],
+   [
+    2.0,
+    "financing_demand",
+    "S03",
+    "S18"
+   ],
+   [
+    2.0,
+    "financing_demand",
+    "S03",
+    "S20"
+   ],
+   [
+    2.0,
+    "competitor_hit",
+    "S19",
+    "S18"
+   ],
+   [
+    2.0,
+    "competitor_hit",
+    "S19",
+    "S20"
+   ],
+   [
+    2.0,
+    "financing_demand",
+    "S25",
+    "S18"
+   ],
+   [
+    2.0,
+    "financing_demand",
+    "S25",
+    "S20"
+   ],
+   [
+    2.0,
+    "scissors",
+    "S31",
+    "S03"
+   ]
+  ],
+  "n_candidates": 10,
+  "_llm_calls": 9
+ },
+ "B5": {
+  "tags": {
+   "S02": {
+    "parts": [
+     {
+      "part": "demand",
+      "effect": "pos",
+      "strength": 1
+     }
+    ],
+    "mitigates": [
+     "demand"
+    ]
+   },
+   "S03": {
+    "parts": [
+     {
+      "part": "demand",
+      "effect": "neg",
+      "strength": 2
+     },
+     {
+      "part": "financing",
+      "effect": "neg",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S04": {
+    "parts": [
+     {
+      "part": "demand",
+      "effect": "pos",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S10": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S11": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S21": {
+    "parts": [
+     {
+      "part": "demand",
+      "effect": "pos",
+      "strength": 3
+     },
+     {
+      "part": "regulation",
+      "effect": "pos",
+      "strength": 1
+     }
+    ],
+    "mitigates": [
+     "demand"
+    ]
+   },
+   "S22": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "pos",
+      "strength": 3
+     },
+     {
+      "part": "support",
+      "effect": "pos",
+      "strength": 2
+     }
+    ],
+    "mitigates": [
+     "costs",
+     "staff"
+    ]
+   },
+   "S23": {
+    "parts": [
+     {
+      "part": "costs",
+      "effect": "neg",
+      "strength": 3
+     },
+     {
+      "part": "staff",
+      "effect": "neg",
+      "strength": 3
+     }
+    ],
+    "mitigates": []
+   },
+   "S24": {
+    "parts": [
+     {
+      "part": "demand",
+      "effect": "neg",
+      "strength": 3
+     }
+    ],
+    "mitigates": []
+   },
+   "S25": {
+    "parts": [
+     {
+      "part": "demand",
+      "effect": "neg",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   },
+   "S29": {
+    "parts": [
+     {
+      "part": "supply_markets",
+      "effect": "neg",
+      "strength": 2
+     }
+    ],
+    "mitigates": []
+   },
+   "S36": {
+    "parts": [
+     {
+      "part": "demand",
+      "effect": "pos",
+      "strength": 1
+     }
+    ],
+    "mitigates": []
+   }
+  },
+  "candidates": [
+   [
+    3.0,
+    "problem_solution",
+    "S23",
+    "S22"
+   ],
+   [
+    3.0,
+    "scissors",
+    "S23",
+    "S24"
+   ],
+   [
+    2.7,
+    "demand_shift",
+    "S24",
+    "S21"
+   ],
+   [
+    2.0,
+    "scissors",
+    "S10",
+    "S03"
+   ],
+   [
+    2.0,
+    "problem_solution",
+    "S10",
+    "S22"
+   ],
+   [
+    2.0,
+    "scissors",
+    "S10",
+    "S24"
+   ],
+   [
+    2.0,
+    "scissors",
+    "S23",
+    "S03"
+   ],
+   [
+    1.8,
+    "demand_shift",
+    "S03",
+    "S21"
+   ],
+   [
+    1.6,
+    "scissors",
+    "S10",
+    "S23"
+   ]
+  ],
+  "n_candidates": 9,
+  "_llm_calls": 9
+ }
+}

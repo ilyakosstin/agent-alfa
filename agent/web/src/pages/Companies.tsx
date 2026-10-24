@@ -8,12 +8,17 @@ const PRODUCTS: [string, string][] = [["LOA", "Кредиты"], ["LEA", "Лиз
 export function Companies({ meta }: { meta: Meta }) {
   const list = useApi<CompanyRow[]>("/companies");
   const [adding, setAdding] = useState(false);
+  const [importing, setImporting] = useState(false);
   return (
     <>
       <div className="page-h">
         <h1>Компании</h1>
-        <button className="btn primary" onClick={() => setAdding(!adding)}>{adding ? "Закрыть форму" : "+ Добавить компанию"}</button>
+        <div className="row gap">
+          <button className="btn" onClick={() => setImporting(!importing)}>{importing ? "Закрыть" : "Из данных кейса"}</button>
+          <button className="btn primary" onClick={() => setAdding(!adding)}>{adding ? "Закрыть форму" : "+ Добавить компанию"}</button>
+        </div>
       </div>
+      {importing && <ImportFromDataset llm={meta.llm_configured} onDone={(id) => { setImporting(false); list.reload(); location.hash = `#/companies/${id}`; }} />}
       {adding && <NewCompanyForm meta={meta} onCreated={(id) => { setAdding(false); list.reload(); location.hash = `#/companies/${id}`; }} />}
       <Err e={list.error} />
       <div className="cards">
@@ -30,6 +35,40 @@ export function Companies({ meta }: { meta: Meta }) {
         ))}
       </div>
     </>
+  );
+}
+
+interface DsRow { id: string; okved: string; okved_name: string; revenue_bln_rub: number; region: string; client_type: string; imported: boolean }
+
+/** Профиль любой компании из CSV кейса: признаки, контрагенты, группа и связи считает код, LLM — только формулировки. */
+function ImportFromDataset({ llm, onDone }: { llm: boolean; onDone: (id: string) => void }) {
+  const [q, setQ] = useState("");
+  const [minRev, setMinRev] = useState(15);
+  const [useLlm, setUseLlm] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const rows = useApi<DsRow[]>(`/dataset/companies?min_revenue_bln=${minRev}&q=${encodeURIComponent(q)}&limit=50`, [q, minRev]);
+  async function imp(id: string) {
+    setBusy(id); setErr(null);
+    try { const r = await api<{ id: string }>("/companies/import", { method: "POST", body: JSON.stringify({ company_id: id, llm: useLlm }) }); onDone(r.id); }
+    catch (e: any) { setErr(e.message); } finally { setBusy(null); }
+  }
+  return (
+    <div className="panel">
+      <h3>Компания из данных кейса</h3>
+      <p className="muted small">Профиль собирается из df_Uid_data_hack.csv, графа платежей и связей через физлиц (≈3–5 с).</p>
+      <div className="row gap wrap">
+        <input placeholder="поиск: id, ОКВЭД, регион" value={q} onChange={(e) => setQ(e.target.value)} />
+        <label className="small">выручка от, млрд ₽ <input type="number" style={{ width: 70 }} value={minRev} onChange={(e) => setMinRev(Number(e.target.value) || 0)} /></label>
+        <label className="small"><input type="checkbox" checked={useLlm} disabled={!llm} onChange={(e) => setUseLlm(e.target.checked)} /> описание формулирует LLM</label>
+      </div>
+      <Err e={rows.error ?? err} />
+      <table><tbody>{rows.data?.map((r) => (
+        <tr key={r.id}><td className="mono">{r.id}</td><td>{r.okved} {r.okved_name}<div className="muted small">{r.region} · {r.client_type}</div></td>
+          <td>{r.revenue_bln_rub} млрд ₽</td>
+          <td>{r.imported ? <a href={`#/companies/${r.id}`}>открыть</a>
+            : <button className="btn ghost" disabled={!!busy} onClick={() => imp(r.id)}>{busy === r.id ? "собираю…" : "добавить"}</button>}</td></tr>))}</tbody></table>
+    </div>
   );
 }
 

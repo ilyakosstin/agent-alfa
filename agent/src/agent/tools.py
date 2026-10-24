@@ -384,17 +384,29 @@ def get_alfa_doc(ctx: Ctx, doc_id: str, para_ids: list[str] | None = None) -> di
 @tool
 def get_macro_snapshot(ctx: Ctx) -> dict:
     """Ключевые показатели на «сейчас» (ставка, курсы, инфляция) с источником каждого значения."""
-    return ctx.deps.macro.snapshot() | {"ref": "macro:snapshot"}
+    snap = ctx.deps.macro.snapshot()
+    if snap is None:
+        raise ToolError("no_data", "актуальный снимок макропоказателей не подключён; бери значения ставки, курсов и "
+                                   "инфляции только из новостей и базы Альфы с цитатой")
+    return snap | {"ref": "macro:snapshot"}
 
 
 @tool
 def get_sector_sensitivity(ctx: Ctx, okved_section: str) -> dict:
     """Насколько отрасль (секция ОКВЭД) реагирует на ставку (rate) и курс (fx) — для количественных последствий."""
-    rows = ctx.deps.macro.elasticities(okved_section)
+    m = ctx.deps.macro
+    if m.elasticities_mode == "off":
+        raise ToolError("no_data", "оценки эластичностей отраслей не подключены; не приводи числовых эластичностей, "
+                                   "опиши чувствительность качественно по профилю компании")
+    rows = m.elasticities(okved_section)
     if not rows:
         raise ToolError("no_data", f"нет индекса для секции {okved_section}")
-    return {"ref": f"macro:sens:{okved_section}", "okved_section": okved_section, "factors": rows,
-            "note": "Эластичность — оценка по историческим данным; не прогноз для конкретной компании."}
+    out = {"ref": f"macro:sens:{okved_section}", "okved_section": okved_section, "factors": rows,
+           "note": "Эластичность — оценка по историческим данным; не прогноз для конкретной компании."}
+    if m.elasticities_mode == "illustrative":
+        out["note"] = ("ИЛЛЮСТРАТИВНЫЕ значения для разработки, не расчёт. В выводах пользователю числа не приводить "
+                       "как факт; если используешь — пиши «иллюстративная оценка».")
+    return out
 
 
 # --------------------------------------------------------------------------- проверка
@@ -430,3 +442,6 @@ def score_news(ctx: Ctx, company_id: str, refs: list[str]) -> dict:
         r = d.scorer.score(b, a, d.user_role)
         items.append({"ref": ref, "importance": r.importance, "breakdown": r.breakdown, "reasons": r.reasons})
     return {"items": items}
+
+
+from .tools_rating import rated_stories  # noqa: E402,F401  (регистрирует инструмент: сюжеты, отранжированные модулем news_rating)

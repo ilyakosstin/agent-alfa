@@ -1,0 +1,6 @@
+[m1_llm_generator] B1: 5 пар [['S01', 'S02'], ['S03', 'S36'], ['S05', 'S32'], ['S02', 'S31'], ['S12', 'S15']]
+[m1_llm_generator] B2: 4 пар [['S07', 'S08'], ['S09', 'S10'], ['S03', 'S08'], ['S08', 'S30']]
+[m1_llm_generator] B3: 5 пар [['S12', 'S13'], ['S15', 'S16'], ['S14', 'S35'], ['S03', 'S25'], ['S11', 'S13']]
+[m1_llm_generator] B4: 5 пар [['S17', 'S18'], ['S19', 'S20'], ['S03', 'S31'], ['S14', 'S31'], ['S18', 'S25']]
+[m1_llm_generator] B5: 5 пар [['S21', 'S22'], ['S21', 'S24'], ['S03', 'S24'], ['S22', 'S23'], ['S22', 'S29']]
+[m1_llm_generator] {'calls': 5, 'calls_uncached': 4, 'tokens_in': 23869, 'tokens_out': 8463, 'cost_rub_uncached': 0.7217, 'llm_time_s': 66.2, 'wall_s': 66.2, 'by_role': {'fast': 0, 'strong': 5, 'judge': 0}}

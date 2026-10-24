@@ -19,22 +19,22 @@
 
 ## 1. Стек
 
-| Что | Чем |
-|---|---|
-| Язык | Python 3.12, зависимости и lock-файл через `uv` (`pyproject.toml` + `uv.lock`) |
-| HTTP | `httpx` (синхронный клиент), `tenacity` для ретраев |
-| RSS / sitemap | `feedparser`, `lxml` |
-| Извлечение текста | `trafilatura` (основной), `extruct` (JSON-LD, OpenGraph), `lxml` |
-| LLM | `openai` SDK (OpenAI-совместимый API) |
-| Валидация | `pydantic` v2 |
-| Эмбеддинги | см. §8.4 |
-| Классификатор | `scikit-learn` (LogisticRegression), `joblib` |
-| БД | PostgreSQL 16 + `pgvector`, драйвер `psycopg` 3 |
-| API для дашборда | `FastAPI` + `uvicorn` (только чтение) |
-| Дашборд | React + TypeScript + Vite, графики `recharts`, раздача через `nginx` |
-| Конфиг | YAML (`pyyaml`) + `.env` (`pydantic-settings`) |
-| Тесты | `pytest` |
-| Запуск | `docker compose` |
+| Что               | Чем                                                                            |
+| ----------------- | ------------------------------------------------------------------------------ |
+| Язык              | Python 3.12, зависимости и lock-файл через `uv` (`pyproject.toml` + `uv.lock`) |
+| HTTP              | `httpx` (синхронный клиент), `tenacity` для ретраев                            |
+| RSS / sitemap     | `feedparser`, `lxml`                                                           |
+| Извлечение текста | `trafilatura` (основной), `extruct` (JSON-LD, OpenGraph), `lxml`               |
+| LLM               | `openai` SDK (OpenAI-совместимый API)                                          |
+| Валидация         | `pydantic` v2                                                                  |
+| Эмбеддинги        | см. §8.4                                                                       |
+| Классификатор     | `scikit-learn` (LogisticRegression), `joblib`                                  |
+| БД                | PostgreSQL 16 + `pgvector`, драйвер `psycopg` 3                                |
+| API для дашборда  | `FastAPI` + `uvicorn` (только чтение)                                          |
+| Дашборд           | React + TypeScript + Vite, графики `recharts`, раздача через `nginx`           |
+| Конфиг            | YAML (`pyyaml`) + `.env` (`pydantic-settings`)                                 |
+| Тесты             | `pytest`                                                                       |
+| Запуск            | `docker compose`                                                               |
 
 ---
 
@@ -106,32 +106,32 @@ news_parser/
   name: Интерфакс
   description: Крупнейшее деловое информагентство; оперативные новости компаний, рынков и регуляторов.
   homepage: https://www.interfax.ru/business/
-  rss: https://www.interfax.ru/rss.asp      # null → ищется автоматически (§4.1)
-  type: news_agency      # news_agency | media | regulator | company_disclosure | alfa_analytics
-  class: 2               # класс достоверности (config/source_classes.yaml); ниже sources.min_trust — не опрашивается
+  rss: https://www.interfax.ru/rss.asp # null → ищется автоматически (§4.1)
+  type: news_agency # news_agency | media | regulator | company_disclosure | alfa_analytics
+  class: 2 # класс достоверности (config/source_classes.yaml); ниже sources.min_trust — не опрашивается
   lang: ru
   poll_interval_min: 15
   enabled: true
-  extractor_config: {}   # заполняется пайплайном: какой обработчик discovery сработал, найденный rss/sitemap, шаблоны URL
+  extractor_config: {} # заполняется пайплайном: какой обработчик discovery сработал, найденный rss/sitemap, шаблоны URL
 ```
 
 Стандартный список (URL лент проверить при реализации: если лента не отвечает, поставить `rss: null` — discovery найдёт сам или пропустит источник с warning):
 
-| id | Название | type | trust | homepage | rss | Описание |
-|---|---|---|---|---|---|---|
-| `interfax` | Интерфакс | news_agency | 0.9 | https://www.interfax.ru/business/ | https://www.interfax.ru/rss.asp | Деловое информагентство; оперативные новости компаний, рынков, регуляторов. |
-| `tass` | ТАСС | news_agency | 0.85 | https://tass.ru/ekonomika | https://tass.ru/rss/v2.xml | Государственное информагентство; официальные заявления, решения властей. Лента общая — много небизнесового, полагаемся на фильтр. |
-| `prime` | ПРАЙМ | news_agency | 0.85 | https://1prime.ru/ | https://1prime.ru/export/rss2/index.xml | Экономическое агентство (группа РИА): рынки, валюта, сырьё, макро. |
-| `rbc` | РБК | media | 0.8 | https://www.rbc.ru/economics/ | https://rssexport.rbc.ru/rbcnews/news/30/full.rss | Деловое медиа: экономика, бизнес, финансы, аналитические материалы. |
-| `kommersant` | Коммерсантъ | media | 0.8 | https://www.kommersant.ru/finance | https://www.kommersant.ru/RSS/news.xml | Деловая газета: отраслевые расследования, инсайды о компаниях и регуляторике. |
-| `vedomosti` | Ведомости | media | 0.8 | https://www.vedomosti.ru/business | https://www.vedomosti.ru/rss/news | Деловая газета: компании, финансы, недвижимость, технологии. |
-| `cbr` | Банк России | regulator | 1.0 | https://www.cbr.ru/press/event/ | null | Первоисточник по ключевой ставке, денежно-кредитной политике, банковскому регулированию, валютному контролю. |
-| `minfin` | Минфин России | regulator | 1.0 | https://minfin.gov.ru/ru/press-center/ | null | Бюджет, налоговая политика, госдолг, размещения ОФЗ. |
-| `economy` | Минэкономразвития | regulator | 1.0 | https://www.economy.gov.ru/material/news/ | null | Макропрогнозы, господдержка бизнеса, внешнеэкономическая политика. |
-| `rosstat` | Росстат | regulator | 1.0 | https://rosstat.gov.ru/ | null | Официальная статистика: инфляция, ВВП, промпроизводство, рынок труда. |
-| `edisclosure` | Центр раскрытия корпоративной информации (e-disclosure.ru) | company_disclosure | 0.95 | https://www.e-disclosure.ru/ | null | Существенные факты эмитентов: сделки, дивиденды, смена руководства, отчётность. |
-| `moex` | Московская биржа | regulator | 0.95 | https://www.moex.com/ru/news/ | null | Новости биржи: размещения, листинг, торговые режимы, индексы. |
-| `regulation` | regulation.gov.ru | regulator | 0.95 | https://regulation.gov.ru/ | null | Проекты нормативных актов до принятия — ранний сигнал о регуляторных изменениях. |
+| id            | Название                                                   | type               | trust | homepage                                  | rss                                               | Описание                                                                                                                          |
+| ------------- | ---------------------------------------------------------- | ------------------ | ----- | ----------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `interfax`    | Интерфакс                                                  | news_agency        | 0.9   | https://www.interfax.ru/business/         | https://www.interfax.ru/rss.asp                   | Деловое информагентство; оперативные новости компаний, рынков, регуляторов.                                                       |
+| `tass`        | ТАСС                                                       | news_agency        | 0.85  | https://tass.ru/ekonomika                 | https://tass.ru/rss/v2.xml                        | Государственное информагентство; официальные заявления, решения властей. Лента общая — много небизнесового, полагаемся на фильтр. |
+| `prime`       | ПРАЙМ                                                      | news_agency        | 0.85  | https://1prime.ru/                        | https://1prime.ru/export/rss2/index.xml           | Экономическое агентство (группа РИА): рынки, валюта, сырьё, макро.                                                                |
+| `rbc`         | РБК                                                        | media              | 0.8   | https://www.rbc.ru/economics/             | https://rssexport.rbc.ru/rbcnews/news/30/full.rss | Деловое медиа: экономика, бизнес, финансы, аналитические материалы.                                                               |
+| `kommersant`  | Коммерсантъ                                                | media              | 0.8   | https://www.kommersant.ru/finance         | https://www.kommersant.ru/RSS/news.xml            | Деловая газета: отраслевые расследования, инсайды о компаниях и регуляторике.                                                     |
+| `vedomosti`   | Ведомости                                                  | media              | 0.8   | https://www.vedomosti.ru/business         | https://www.vedomosti.ru/rss/news                 | Деловая газета: компании, финансы, недвижимость, технологии.                                                                      |
+| `cbr`         | Банк России                                                | regulator          | 1.0   | https://www.cbr.ru/press/event/           | null                                              | Первоисточник по ключевой ставке, денежно-кредитной политике, банковскому регулированию, валютному контролю.                      |
+| `minfin`      | Минфин России                                              | regulator          | 1.0   | https://minfin.gov.ru/ru/press-center/    | null                                              | Бюджет, налоговая политика, госдолг, размещения ОФЗ.                                                                              |
+| `economy`     | Минэкономразвития                                          | regulator          | 1.0   | https://www.economy.gov.ru/material/news/ | null                                              | Макропрогнозы, господдержка бизнеса, внешнеэкономическая политика.                                                                |
+| `rosstat`     | Росстат                                                    | regulator          | 1.0   | https://rosstat.gov.ru/                   | null                                              | Официальная статистика: инфляция, ВВП, промпроизводство, рынок труда.                                                             |
+| `edisclosure` | Центр раскрытия корпоративной информации (e-disclosure.ru) | company_disclosure | 0.95  | https://www.e-disclosure.ru/              | null                                              | Существенные факты эмитентов: сделки, дивиденды, смена руководства, отчётность.                                                   |
+| `moex`        | Московская биржа                                           | regulator          | 0.95  | https://www.moex.com/ru/news/             | null                                              | Новости биржи: размещения, листинг, торговые режимы, индексы.                                                                     |
+| `regulation`  | regulation.gov.ru                                          | regulator          | 0.95  | https://regulation.gov.ru/                | null                                              | Проекты нормативных актов до принятия — ранний сигнал о регуляторных изменениях.                                                  |
 
 > Сайты `edisclosure`, `moex`, `regulation` во многом рендерятся через JS или имеют защиту от ботов. Если ни один обработчик не сработал — это ожидаемо: warning в лог, источник пропускается (§4.4). Playwright в этой версии **не используем**.
 
@@ -191,7 +191,7 @@ class DiscoveryResult:
    - чисто числовой сегмент длиной ≥ 4 → `{id}`;
    - сегмент с ≥ 3 дефисами/подчёркиваниями или длиной ≥ 25 → `{slug}`;
    - остальное как есть.
-   Пример: `/news/2026/10/21/cb-sohranil-stavku-14` → `/news/{date}/{date}/{date}/{slug}`.
+     Пример: `/news/2026/10/21/cb-sohranil-stavku-14` → `/news/{date}/{date}/{date}/{slug}`.
 4. Сгруппировать ссылки по шаблону. Оценка группы:
    `score = count × (1 + has_date + has_slug_or_id)`; минимум `discovery.heuristic_min_group_size` (по умолчанию 5) ссылок; шаблон без `{date}`, `{id}`, `{slug}` не берём.
 5. Вернуть ссылки из групп со `score ≥ discovery.heuristic_min_score`, текст ссылки — как `title`, `published_at = None`.
@@ -268,9 +268,9 @@ loop:
 ### 7.1. Рубрики — `config/rubrics.yaml`
 
 ```yaml
-allow:        # рубрика явно деловая → пропустить без классификатора
+allow: # рубрика явно деловая → пропустить без классификатора
   - economics, economy, business, finance, markets, companies, realty, tech, экономика, бизнес, финансы, рынки
-stop:         # явно не деловая → отсечь
+stop: # явно не деловая → отсечь
   - sport, sports, спорт, culture, культура, showbiz, шоу-бизнес, celebrity, lifestyle, стиль, auto-test, horoscope, гороскоп, incidents, происшествия, кино, music
 ```
 
@@ -280,11 +280,13 @@ stop:         # явно не деловая → отсечь
 ### 7.2. Классификатор (logreg на эмбеддингах)
 
 **Подготовка датасета** — команда `label-relevance` (§10):
+
 1. Прогнать discovery + извлечение по всем источникам (без LLM-стадий) и набрать ≥ 300 статей, стараясь брать разные рубрики и источники (≤ 25% от одного источника).
 2. Каждую разметить быстрой LLM по промпту `prompts/relevance_labeling.md`: вход — заголовок + первые 500 символов, выход — `{"label": "business" | "not_business", "reason": "..."}`. Определение «business» в промпте: новость может повлиять на деятельность, расходы, доходы, спрос, регулирование или финансирование хоть какого-то бизнеса.
 3. Сохранить в `datasets/relevance/labeled.jsonl` (`url`, `source_id`, `title`, `lead`, `label`, `reason`, `labeled_by`). Датасет коммитится. Его можно править руками.
 
 **Обучение** — команда `train-relevance`:
+
 1. Признаки: эмбеддинг `title + "\n" + lead` (§8.4), L2-нормализованный.
 2. `LogisticRegression(class_weight="balanced", max_iter=1000)`, стратифицированная 5-fold кросс-валидация.
 3. Подобрать порог `drop_threshold` по вероятности `p(business)` так, чтобы **recall класса business ≥ 0.95** на CV.
@@ -325,7 +327,7 @@ else: pass (warning "relevance classifier not found, rubric-only mode")
   "title": "...",
   "summary": "2–3 предложения, только факты",
   "event_type": "monetary_policy",
-  "entities": [{"name": "Банк России", "type": "regulator", "inn": null}],
+  "entities": [{ "name": "Банк России", "type": "regulator", "inn": null }],
   "okved_sections": ["F", "L"],
   "okved_codes": ["41.20"],
   "regions": ["RU"],
@@ -336,7 +338,9 @@ else: pass (warning "relevance classifier not found, rubric-only mode")
   "ownership_relevance": [],
   "direction": "risk",
   "horizon": "months",
-  "facts": [{"text": "ЦБ сохранил ставку 14%", "quote": "...дословная цитата из текста..."}],
+  "facts": [
+    { "text": "ЦБ сохранил ставку 14%", "quote": "...дословная цитата из текста..." }
+  ],
   "claims_vs_opinions": "Подтверждено: ... Прогнозы и мнения: ...",
   "business_relevance": 0.8
 }
@@ -358,6 +362,7 @@ else: pass (warning "relevance classifier not found, rubric-only mode")
 ### 8.4. Эмбеддинги
 
 Нужны для классификатора (§7.2), чанков (§9) и `articles.embedding`.
+
 - `embeddings.provider: api` — `POST {LLM_API_BASE_URL}/embeddings`, если эндпоинт его поддерживает (проверить при реализации).
 - `embeddings.provider: local` — `sentence-transformers`, модель из конфига (по умолчанию `intfloat/multilingual-e5-small`, 384 измерения, CPU), кэш модели в docker volume.
 - Размерность — из конфига; колонки `vector(N)` создаются миграцией с этим N.
@@ -386,12 +391,24 @@ else: pass (warning "relevance classifier not found, rubric-only mode")
 ```json
 {
   "facts": [
-    {"text": "Банк России сохранил ключевую ставку на уровне 14%", "quote": "дословная цитата", "chunk_idx": 0,
-     "kind": "fact", "confidence": 0.95}
+    {
+      "text": "Банк России сохранил ключевую ставку на уровне 14%",
+      "quote": "дословная цитата",
+      "chunk_idx": 0,
+      "kind": "fact",
+      "confidence": 0.95
+    }
   ],
   "numbers": [
-    {"metric": "ключевая ставка", "value": 14, "unit": "%", "date": "2026-09-11", "period": null,
-     "quote": "сохранить ключевую ставку на уровне 14% годовых", "chunk_idx": 0}
+    {
+      "metric": "ключевая ставка",
+      "value": 14,
+      "unit": "%",
+      "date": "2026-09-11",
+      "period": null,
+      "quote": "сохранить ключевую ставку на уровне 14% годовых",
+      "chunk_idx": 0
+    }
   ]
 }
 ```
@@ -442,17 +459,17 @@ DATABASE_URL=postgresql://news:news@db:5432/news
 
 ### 10.3. CLI (`python -m news_parser <command>`)
 
-| Команда | Что делает |
-|---|---|
-| `migrate` | применить SQL-миграции из `db/migrations` |
-| `seed-sources` | загрузить/обновить `config/sources.yaml` в таблицу `sources` (upsert по `id`) |
-| `run` | главный цикл (§4.6) |
-| `run-once` | один проход: discovery всех источников + обработка очереди до пустоты |
-| `discover --source <id>` | только discovery для источника, вывод найденных ссылок |
-| `process --article-id <id> [--from-stage <stage>]` | прогнать одну статью |
-| `reprocess --stage <stage> [--since <date>]` | перезапустить стадию для статей (например, после смены промпта) |
-| `label-relevance [--n 300]` | собрать и разметить датасет (§7.2) |
-| `train-relevance` | обучить классификатор (§7.2) |
+| Команда                                            | Что делает                                                                    |
+| -------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `migrate`                                          | применить SQL-миграции из `db/migrations`                                     |
+| `seed-sources`                                     | загрузить/обновить `config/sources.yaml` в таблицу `sources` (upsert по `id`) |
+| `run`                                              | главный цикл (§4.6)                                                           |
+| `run-once`                                         | один проход: discovery всех источников + обработка очереди до пустоты         |
+| `discover --source <id>`                           | только discovery для источника, вывод найденных ссылок                        |
+| `process --article-id <id> [--from-stage <stage>]` | прогнать одну статью                                                          |
+| `reprocess --stage <stage> [--since <date>]`       | перезапустить стадию для статей (например, после смены промпта)               |
+| `label-relevance [--n 300]`                        | собрать и разметить датасет (§7.2)                                            |
+| `train-relevance`                                  | обучить классификатор (§7.2)                                                  |
 
 Контейнер `worker` при старте выполняет `migrate` → `seed-sources` → `run`.
 
@@ -465,9 +482,9 @@ DATABASE_URL=postgresql://news:news@db:5432/news
 ```yaml
 pipeline:
   tick_sec: 60
-  batch_size: 20                 # статей за один проход очереди
+  batch_size: 20 # статей за один проход очереди
   max_article_age_days: 3
-  stages: [fetch, extract, filter, header, body]   # можно отключать стадии
+  stages: [fetch, extract, filter, header, body] # можно отключать стадии
 
 discovery:
   chain: [rss, sitemap, homepage_heuristic, fallback]
@@ -513,10 +530,10 @@ body:
   chunk_min_tokens: 300
   chunk_max_tokens: 500
   chunk_overlap_tokens: 50
-  token_counter: chars_div_4     # chars_div_4 | tiktoken
+  token_counter: chars_div_4 # chars_div_4 | tiktoken
 
 embeddings:
-  provider: local                # local | api
+  provider: local # local | api
   model: intfloat/multilingual-e5-small
   dim: 384
 
@@ -525,9 +542,9 @@ llm:
   request_timeout_sec: 120
   max_retries: 2
   daily_budget_rub: 450
-  prices_rub_per_1k:             # заполнить по фактическим ценам
-    fast:   {input: 0.0, output: 0.0}
-    strong: {input: 0.0, output: 0.0}
+  prices_rub_per_1k: # заполнить по фактическим ценам
+    fast: { input: 0.0, output: 0.0 }
+    strong: { input: 0.0, output: 0.0 }
 
 logging:
   level: INFO
@@ -710,15 +727,15 @@ discovered → fetched → extracted → prefiltered → header_done → body_do
 
 ### 14.1. API (FastAPI, только чтение, без авторизации)
 
-| Метод | Ответ |
-|---|---|
-| `GET /api/stats?days=7` | число статей по статусам, по источникам, по дням; доля отфильтрованных; метрики качества (§15) |
-| `GET /api/sources` | источники + `last_polled_at`, `last_ok_at`, `last_error`, метод discovery, статей за 24 ч |
-| `GET /api/articles?status=&source=&event_type=&okved=&product=&region=&min_relevance=&q=&from=&to=&page=&page_size=` | список (без текста) |
-| `GET /api/articles/{id}` | статья целиком: метаданные, header, текст, чанки, факты, числа |
-| `GET /api/articles/{id}/raw` | сырой HTML (распакованный) |
-| `GET /api/llm-usage?days=7` | токены и стоимость по дням, стадиям, моделям; остаток дневного бюджета |
-| `GET /api/taxonomy` | содержимое `taxonomy.yaml` (для подписей фильтров) |
+| Метод                                                                                                                | Ответ                                                                                          |
+| -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `GET /api/stats?days=7`                                                                                              | число статей по статусам, по источникам, по дням; доля отфильтрованных; метрики качества (§15) |
+| `GET /api/sources`                                                                                                   | источники + `last_polled_at`, `last_ok_at`, `last_error`, метод discovery, статей за 24 ч      |
+| `GET /api/articles?status=&source=&event_type=&okved=&product=&region=&min_relevance=&q=&from=&to=&page=&page_size=` | список (без текста)                                                                            |
+| `GET /api/articles/{id}`                                                                                             | статья целиком: метаданные, header, текст, чанки, факты, числа                                 |
+| `GET /api/articles/{id}/raw`                                                                                         | сырой HTML (распакованный)                                                                     |
+| `GET /api/llm-usage?days=7`                                                                                          | токены и стоимость по дням, стадиям, моделям; остаток дневного бюджета                         |
+| `GET /api/taxonomy`                                                                                                  | содержимое `taxonomy.yaml` (для подписей фильтров)                                             |
 
 ### 14.2. Дашборд (`dashboard/`, React + TS + Vite + recharts)
 
@@ -747,12 +764,12 @@ discovered → fetched → extracted → prefiltered → header_done → body_do
 
 `docker-compose.yml`:
 
-| Сервис | Образ / сборка | Команда | Порты | Примечания |
-|---|---|---|---|---|
-| `db` | `pgvector/pgvector:pg16` | — | `127.0.0.1:5432` | volume `pgdata`, healthcheck `pg_isready` |
-| `worker` | `Dockerfile` | `python -m news_parser migrate && seed-sources && run` | — | `depends_on: db (healthy)`; монтирует `./config`, `./prompts`, `./models`, `./datasets`, `./logs`, `../data:/app/data:ro`; volume для кэша embedding-модели |
-| `api` | `Dockerfile` | `uvicorn news_parser.api:app --host 0.0.0.0 --port 8000` | `8000` | монтирует `./config` |
-| `dashboard` | `dashboard/Dockerfile` (multi-stage: node build → nginx) | — | `8080` | nginx отдаёт статику и проксирует `/api` → `api:8000` |
+| Сервис      | Образ / сборка                                           | Команда                                                  | Порты            | Примечания                                                                                                                                                  |
+| ----------- | -------------------------------------------------------- | -------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `db`        | `pgvector/pgvector:pg16`                                 | —                                                        | `127.0.0.1:5432` | volume `pgdata`, healthcheck `pg_isready`                                                                                                                   |
+| `worker`    | `Dockerfile`                                             | `python -m news_parser migrate && seed-sources && run`   | —                | `depends_on: db (healthy)`; монтирует `./config`, `./prompts`, `./models`, `./datasets`, `./logs`, `../data:/app/data:ro`; volume для кэша embedding-модели |
+| `api`       | `Dockerfile`                                             | `uvicorn news_parser.api:app --host 0.0.0.0 --port 8000` | `8000`           | монтирует `./config`                                                                                                                                        |
+| `dashboard` | `dashboard/Dockerfile` (multi-stage: node build → nginx) | —                                                        | `8080`           | nginx отдаёт статику и проксирует `/api` → `api:8000`                                                                                                       |
 
 Все сервисы читают `.env` через `env_file`. Запуск: `docker compose up -d --build`, дашборд на `http://localhost:8080`.
 

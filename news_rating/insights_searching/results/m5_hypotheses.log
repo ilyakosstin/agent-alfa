@@ -1,0 +1,6 @@
+[m5_hypotheses] B1: 4 пар [['S01', 'S02'], ['S03', 'S32'], ['S25', 'S32'], ['S02', 'S31']]
+[m5_hypotheses] B2: 4 пар [['S08', 'S10'], ['S08', 'S25'], ['S03', 'S08'], ['S08', 'S30']]
+[m5_hypotheses] B3: 5 пар [['S12', 'S13'], ['S13', 'S16'], ['S05', 'S16'], ['S03', 'S11'], ['S03', 'S10']]
+[m5_hypotheses] B4: 4 пар [['S17', 'S18'], ['S19', 'S20'], ['S20', 'S31'], ['S03', 'S18']]
+[m5_hypotheses] B5: 3 пар [['S23', 'S24'], ['S21', 'S22'], ['S22', 'S24']]
+[m5_hypotheses] {'calls': 71, 'calls_uncached': 71, 'tokens_in': 226184, 'tokens_out': 16042, 'cost_rub_uncached': 3.3594, 'llm_time_s': 326.3, 'wall_s': 138.9, 'by_role': {'fast': 40, 'strong': 31, 'judge': 0}}

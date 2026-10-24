@@ -1,0 +1,64 @@
+{
+ "company_id": "B2",
+ "name": "«МедСнаб» — дистрибьютор медицинского оборудования (Новосибирск)",
+ "answers": {
+  "Q01": [
+   {
+    "tag": "INDUSTRY.46.46",
+    "share": 100
+   }
+  ],
+  "Q02": {
+   "b2g": 70,
+   "b2b": 30
+  },
+  "Q03": [
+   "REGION.NOVOSIBIRSK"
+  ],
+  "Q04": [
+   "REGION.SFO",
+   "REGION.DFO"
+  ],
+  "Q05": "none",
+  "Q07": "gt30",
+  "Q08": [
+   "goods",
+   "equipment"
+  ],
+  "Q09": [
+   "COUNTRY.DE",
+   "COUNTRY.CN"
+  ],
+  "Q10": {
+   "raw": 78,
+   "staff": 8,
+   "logistics": 6,
+   "other": 8
+  },
+  "Q11": [
+   {
+    "tag": "COMMODITY.MEDICAL_EQUIPMENT",
+    "role": "INPUT"
+   }
+  ],
+  "Q12": "floating",
+  "Q13": "1_3",
+  "Q14": [
+   "leasing",
+   "factoring"
+  ],
+  "Q15": [
+   "borrowing"
+  ],
+  "Q18": [
+   "licensed"
+  ],
+  "Q19": "1_15",
+  "Q20": "mature",
+  "Q21": "5_15",
+  "Q23": [
+   "supplier_conc"
+  ],
+  "Q24": "Участвуем в региональных тендерах, цена контракта фиксируется в рублях, а закупаем в евро и юанях. Хотим расширить сервисное направление в 2027 году."
+ }
+}

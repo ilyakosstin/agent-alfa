@@ -4,6 +4,8 @@ import { Companies, CompanyDetail } from "./pages/Companies";
 import { DataBrowser } from "./pages/DataBrowser";
 import { NewRun, RunsList } from "./pages/Runs";
 import { RunView } from "./pages/RunView";
+import { Client } from "./pages/Client";
+import { RatingApp } from "./pages/rating/RatingApp";
 
 function useHash() {
   const [h, setH] = useState(location.hash || "#/companies");
@@ -18,7 +20,7 @@ function useHash() {
 
 const NAV: [string, string, string][] = [
   ["companies", "Компании", "#/companies"], ["data", "Мок-данные", "#/data/news"],
-  ["new", "Запустить агента", "#/new"], ["runs", "Прогоны", "#/runs"],
+  ["rating", "Рейтинг сюжетов", "#/rating/overview"], ["new", "Запустить агента", "#/new"], ["runs", "Прогоны", "#/runs"], ["client", "Экран клиента →", "#/client"],
 ];
 
 export default function App() {
@@ -26,6 +28,7 @@ export default function App() {
   const meta = useApi<Meta>("/meta");
   const [section, a, b] = [parts[0] ?? "companies", parts[1], parts[2]];
   const m = meta.data;
+  if (section === "client") return m ? <Client parts={parts} meta={m} /> : <p className="muted">Загрузка…</p>;
   return (
     <div className="shell">
       <aside className="side">
@@ -49,6 +52,7 @@ export default function App() {
           {section === "data" && <DataBrowser tab={a ?? "news"} id={b} src={src} />}
           {section === "new" && <NewRun meta={m} presetCompany={a} />}
           {section === "runs" && (a ? <RunView runId={a} meta={m} /> : <RunsList />)}
+          {section === "rating" && <RatingApp parts={parts} meta={m} />}
         </>}
       </main>
     </div>
