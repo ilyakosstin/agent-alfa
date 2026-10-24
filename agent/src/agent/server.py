@@ -14,6 +14,7 @@ from pathlib import Path
 
 import yaml
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ValidationError
@@ -551,6 +552,11 @@ def ask(run_id: str, body: AskIn):
 
 
 # --------------------------------------------------------------------------- статика фронтенда
+
+# сборка панели на $mol (bog/agent-alfa/panel/-): http://127.0.0.1:8080/mol/index.html
+MOL_DIST = ROOT.parent / "panel" / "-"
+if MOL_DIST.exists():
+    app.mount("/mol", StaticFiles(directory=MOL_DIST, html=True), name="mol")
 
 DIST = ROOT / "web" / "dist"
 if DIST.exists():

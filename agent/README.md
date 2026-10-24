@@ -68,12 +68,13 @@ Docker: `docker compose run --rm agent` (дайджест на заглушке)
 ## База знаний Альфы из `../rag`
 
 `alfa_kb.source: rag` (в `config.yaml` или на форме запуска) подключает проект [`../rag`](../rag/README.md) как реализацию `AlfaKB`
-(`src/agent/repos/rag.py`): те же инструменты `search_alfa_kb` / `get_alfa_doc`, ссылки `alfa:<doc>#pNN`, но поиск — BM25 с
-лемматизацией + LLM-переформулировка запроса и реранкинг (≈13 с и ≈0,07 ₽ на запрос; стоимость и переформулировки видны в ленте
-хода работы). `rag_bm25` — тот же индекс без LLM. Ключ и модели RAG берутся из `agent/.env`, если у `rag/` нет своего `.env`.
+(`src/agent/repos/rag.py`): те же инструменты `search_alfa_kb` / `get_alfa_doc`, ссылки `alfa:<doc>#pNN`, но поиск гибридный —
+BM25 с лемматизацией + векторы (локальная `multilingual-e5-base`) + LLM-переформулировка запроса и реранкинг (≈14 с и ≈0,07 ₽ на
+запрос; стоимость и переформулировки видны в ленте хода работы). `rag_bm25` — тот же индекс без LLM: BM25 + векторы, ≈20 мс на
+запрос. Первый поиск в процессе ждёт загрузки модели эмбеддингов (≈5 с; при первом запуске она скачивается, ≈1 ГБ). Ключ и модели RAG берутся из `agent/.env`, если у `rag/` нет своего `.env`.
 
 ```bash
-uv sync --group rag          # или: .venv/bin/pip install -e ../rag
+uv sync --group rag          # alfa-rag + sentence-transformers; на Linux torch ставится CPU-сборкой
 ```
 
 ## Новости из сервиса `../news_parser`
@@ -90,6 +91,11 @@ news: {source: api, api: {host: localhost, port: 8000, window_days: 14, max_arti
 (`event_id` пустой), поэтому дубли не объединяются. Макро, веб-поиск и профили компаний остаются mock. Без запущенного
 `news_parser` (нужны PostgreSQL и обработанные статьи) режим проверяется заглушкой: `python scripts/fake_news_api.py --port 8001`
 и `news.api.port: 8001` — она отдаёт мок-ленту в формате v1. Порт дашборда по умолчанию — 8080 (8000 занят `news_parser`).
+
+## Панель на $mol
+
+Та же панель, перенесённая на $mol: [`../panel`](../panel/README.md) (`$bog_agentalfa_panel`). Открывается с дев-сервера MAM
+(`http://localhost:9080/bog/agent-alfa/panel/-/index.html`) или, если собрана, с сервера агента — `http://127.0.0.1:8080/mol/index.html`.
 
 ## Дашборд (React)
 

@@ -15,7 +15,7 @@ eval с метриками и судьёй, мок-данные и тесты. �
 
 ## Данные и интеграции
 - [x] `ApiNewsRepo` поверх `news_parser /api/v1` (`news.source: api`). Осталось: кластеризация событий (`event_id`) на стороне парсера.
-- [x] База знаний Альфы: `alfa_kb.source: rag` подключает `../rag` (BM25 + LLM-реранкинг). Осталось: `PgAlfaKB` (pgvector) по статьям `alfa_analytics`; режим `alfa_kb.source: real` читает
+- [x] База знаний Альфы: `alfa_kb.source: rag` подключает `../rag` (BM25 + векторы + LLM-реранкинг). Осталось: `PgAlfaKB` (pgvector) по статьям `alfa_analytics`; режим `alfa_kb.source: real` читает
       `../parsing_baseline/*.md` без разметки тегов (все абзацы проходят фильтр по тегам).
 - [ ] Боевые `WebSearch` (SearXNG / Google News RSS, `plan/agentsurf.md`) и `fetch_article` через бэкенд `news_parser` (extract → header → body).
 - [ ] `CsvCompanyRepo` + **LLM-профайлер**: `facts.json`, `narrative.md`, `drivers` сейчас собираются шаблонами в

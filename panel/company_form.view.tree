@@ -1,0 +1,112 @@
+$bog_agentalfa_panel_company_form $mol_list
+	api $bog_agentalfa_panel_api
+	rows /
+		<= Title $mol_view
+			sub / \Новая мок-компания
+		<= Hint $mol_view
+			sub / \Факты и теги соберутся по шаблонам из введённых полей. Чем подробнее «От чего зависит», тем точнее агент подберёт новости.
+		<= Grid $mol_view
+			sub /
+				<= Name_field $mol_form_field
+					name \Название
+					control <= Name $mol_string
+						hint \Например, ТехноМаш Урал
+						value? <=> name? \
+				<= Revenue_field $mol_form_field
+					name \Выручка, млн ₽
+					control <= Revenue $mol_number
+						value_min 1
+						value? <=> revenue? 3000
+				<= Okved_code_field $mol_form_field
+					name \Код ОКВЭД
+					control <= Okved_code $mol_string
+						hint \25.62
+						value? <=> okved_code? \
+				<= Okved_name_field $mol_form_field
+					name \Вид деятельности
+					control <= Okved_name $mol_string
+						hint \Механическая обработка металлов
+						value? <=> okved_name? \
+				<= Region_field $mol_form_field
+					name \Регион
+					control <= Region $mol_string
+						value? <=> region? \Москва
+				<= City_field $mol_form_field
+					name \Город
+					control <= City $mol_string
+						value? <=> city? \г. Москва
+				<= Ownership_field $mol_form_field
+					name \Собственность
+					control <= Ownership $mol_select
+						value? <=> ownership? \private
+						dictionary *
+							private \Частная
+							state \Государственная
+							foreign_capital \Иностранный капитал
+				<= Client_field $mol_form_field
+					name \Тип клиента
+					control <= Client $mol_select
+						value? <=> client_type? \CLIENT
+						dictionary *
+							CLIENT \Клиент банка
+							PROSPECT \Потенциальный клиент
+				<= Countries_field $mol_form_field
+					name \Страны ВЭД (через запятую, заглавными)
+					control <= Countries $mol_string
+						hint \КИТАЙ, ТУРЦИЯ
+						value? <=> countries? \
+		<= Products_field $mol_form_field
+			name \Продукты банка
+			control <= Products $mol_check_list
+				options <= product_options *
+				dictionary? <=> products? *
+					RKO true
+		<= Drivers_field $mol_form_field
+			name \От каких макрофакторов зависит
+			control <= Drivers $mol_check_list
+				options <= driver_options *
+				dictionary? <=> drivers? *
+		<= Texts $mol_view
+			sub /
+				<= Does_field $mol_form_field
+					name \Чем занимается
+					control <= Does $mol_textarea
+						value? <=> does? \
+				<= Earns_field $mol_form_field
+					name \Как зарабатывает
+					control <= Earns $mol_textarea
+						value? <=> earns? \
+				<= Depends_field $mol_form_field
+					name \От чего зависит
+					control <= Depends $mol_textarea
+						value? <=> depends? \
+				<= Weak_field $mol_form_field
+					name \Уязвимости
+					control <= Weak $mol_textarea
+						value? <=> weak? \
+		<= Users_field $mol_form_field
+			name \Пользователи компании
+			control <= Users $mol_list
+				rows <= user_rows /
+		<= User_add $mol_button_minor
+			title \+ пользователь
+			click? <=> user_add? null
+		<= Error $mol_view
+			attr *
+				bog_agentalfa_panel_alert true
+			sub / <= error? \
+		<= Submit $mol_button_major
+			title <= submit_title \Создать компанию
+			enabled <= submit_enabled true
+			click? <=> submit? null
+	User_row* $mol_view
+		sub /
+			<= User_name* $mol_string
+				hint \Имя
+				value? <=> user_name*? \
+			<= User_role* $mol_select
+				value? <=> user_role*? \other
+				dictionary <= role_dict *
+			<= User_drop* $mol_button_minor
+				title \×
+				click? <=> user_drop*? null

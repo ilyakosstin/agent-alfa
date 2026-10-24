@@ -30,7 +30,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # Локальные эмбеддинги (embeddings.provider: local). Тянут torch, поэтому вынесены отдельно.
-local-embeddings = ["sentence-transformers>=3.0"]
+local-embeddings = ["sentence-transformers>=3.0", "torch>=2.4"]
 
 [project.scripts]
 news-parser = "news_parser.__main__:main"

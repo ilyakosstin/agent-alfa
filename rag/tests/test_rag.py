@@ -1,9 +1,12 @@
 import json
 from types import SimpleNamespace
 
+import numpy as np
+
 from alfa_rag.answer import verify_claims
 from alfa_rag.bm25 import BM25, rrf
 from alfa_rag.chunking import Block, Document, chunk_document, doc_date
+from alfa_rag.embeddings import Vectors, build_vectors
 from alfa_rag.index import Index
 from alfa_rag.llm import Llm, sanitize
 from alfa_rag.markup import clean_item
@@ -145,3 +148,34 @@ def test_kb_adapter_contract():
     doc = kb.get_alfa_doc("D1", ["p00"])
     assert doc["paragraphs"][0]["id"] == "p00" and doc["tags"]["macro_factors"] == ["key_rate"]
     assert kb.get_alfa_doc("nope")["error"] == "not_found"
+
+
+class FakeEmbedder:
+    """Вектор = индикатор темы по словарю — имитация семантической близости без модели."""
+    TOPICS = [("инфляц", "цен", "подорож"), ("ставк", "банк росси", "цб"), ("золот", "драгметалл")]
+    model_name = "fake"
+
+    def encode(self, texts, kind="passage"):
+        rows = []
+        for t in texts:
+            t = t.lower()
+            v = np.array([float(any(w in t for w in ws)) for ws in self.TOPICS]) + 1e-3
+            rows.append(v / np.linalg.norm(v))
+        return np.asarray(rows, dtype=np.float32)
+
+
+def test_dense_finds_paraphrase_and_save_load(tmp_path):
+    st = settings()
+    idx = _index(st)
+    emb = FakeEmbedder()
+    vecs = build_vectors(idx.chunks, emb)
+    vecs.save(tmp_path)
+    assert Vectors.load(tmp_path, idx.chunks, "other-model") is None          # чужая модель — пересобрать
+    idx.vectors, idx.embedder = Vectors.load(tmp_path, idx.chunks, "fake"), emb
+    s = Searcher(idx, st, None)
+    # «подорожание» нет в тексте — BM25 не находит, векторы находят
+    assert not s.search("подорожание", use_rerank=False, use_dense=False)[0]
+    hits, _ = s.search("подорожание", use_rerank=False)
+    assert hits[0].chunk.doc_id == "D0"
+    hits, _ = s.search("драгметаллы", use_rerank=False, use_bm25=False)
+    assert hits[0].chunk.doc_id == "D2"

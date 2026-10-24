@@ -17,9 +17,16 @@ bm25:
   b: 0.7
   field_weights: {text: 1.0, keywords: 1.5, headings: 1.2}
 
+embeddings:                              # локальная модель (sentence-transformers), векторы — в index/embeddings.npy
+  enabled: true
+  model: intfloat/multilingual-e5-base   # лучшая из e5-small/base/large и USER-bge-m3 на eval (README)
+  device: cpu
+  batch_size: 16
+
 search:
+  dense: true                            # векторный поиск вместе с BM25 (RRF)
   rewrites: 3                            # дополнительных формулировок запроса от LLM
-  candidates: 24                         # сколько кандидатов BM25 идёт в реранкер
+  candidates: 24                         # сколько кандидатов после RRF идёт в реранкер
   rerank: true
   top_k: 6
   rrf_k: 60

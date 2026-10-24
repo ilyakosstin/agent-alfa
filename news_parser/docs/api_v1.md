@@ -75,11 +75,27 @@ curl 'localhost:8000/api/v1/news?type=alfa_analytics&include=facts,numbers,chunk
   (`GET /api/taxonomy` отдаёт его JSON); оси совпадают с колонками клиентских данных
   ([`data_analysis.md`](data_analysis.md)).
 
-## `GET /news/search?q=...` — полнотекстовый поиск
+## `GET /news/search?q=...` — поиск
 
-PostgreSQL full-text с русской морфологией по заголовку (вес A), summary (B) и тексту (C); `websearch`-синтаксис
-(`"точная фраза"`, `-исключить`, `or`). Параметры: `q`, `since`, `type`, `limit` (≤ 50), `include`. Каждый элемент —
-как в `/news` плюс `score` (`ts_rank`). Под инструмент `search_news` агента.
+| Параметр | По умолчанию | |
+|---|---|---|
+| `q` | — | запрос на естественном языке или `websearch`-синтаксис (`"точная фраза"`, `-исключить`, `or`) |
+| `mode` | `hybrid` | `fts` — full-text PostgreSQL (русская морфология; заголовок A, summary B, текст C); `semantic` — косинус к эмбеддингу статьи (заголовок + summary) и к лучшему её чанку; `hybrid` — оба списка через RRF |
+| `since`, `type`, `limit` (≤ 50), `include` | | как в `/news` |
+
+Full-text сначала ищет все слова запроса; если ничего нет — любое из них. Эмбеддинги — локальная модель
+`intfloat/multilingual-e5-base` (без LLM и без бюджета, ~30–80 мс на запрос). Если эмбеддинги выключены
+(`embeddings.provider: none`), `hybrid` работает как `fts`; фактический режим — в поле `mode` ответа.
+
+```json
+{"query": "проблемы с оплатой поставщикам из Китая", "mode": "hybrid",
+ "items": [{"id": 1013, "title": "Россия и Китай договорились содействовать работе банковских учреждений",
+            "score": 0.032, "match": {"fts": {"rank": 4, "score": 0.0749}, "semantic": {"rank": 1, "score": 0.826}},
+            "...": "как элемент /news"}]}
+```
+
+`score` — RRF в `hybrid`, `ts_rank` в `fts`, косинус в `semantic`; `match` — позиция и оценка в каждом списке.
+Под инструмент `search_news` агента.
 
 ## `GET /news/{id}`
 
@@ -139,7 +155,7 @@ curl localhost:8000/api/v1/parse/968
 | Инструмент | Реальная версия |
 |---|---|
 | `list_news` | `GET /news?since=…&okved=…&product=…&region=…&macro_factor=…&event_type=…&min_relevance=…&sort=business_relevance` |
-| `search_news` | `GET /news/search?q=…&since=…` |
+| `search_news` | `GET /news/search?q=…&since=…` (гибридный поиск по умолчанию) |
 | `get_article(part=header/facts/chunks/full)` | `GET /news/{id}?include=header` / `facts,numbers` / `chunks` / `header,facts,numbers,chunks,text` |
 | `fetch_article(url)` | `POST /parse {"url": …, "wait_sec": 60}` → `article` |
 | `get_event_cluster` | `event_id` пока всегда `null` (кластеризация — следующий этап парсера) |

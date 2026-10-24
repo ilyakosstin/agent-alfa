@@ -1,4 +1,4 @@
-"""Поиск: LLM-переформулировка запроса → BM25 по каждой формулировке → RRF → фильтры → LLM-реранкинг."""
+"""Поиск: LLM-переформулировка запроса → BM25 и векторный поиск по каждой формулировке → RRF → фильтры → LLM-реранкинг."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -120,8 +120,9 @@ class Searcher:
         # сначала оценка LLM, при равенстве — исходный порядок BM25/RRF
         return sorted(hits, key=lambda h: (-(h.rerank if h.rerank is not None else -1), h.bm25_rank))
 
-    def search(self, query: str, k: int | None = None, filters: Filters | None = None,
-               use_rewrite: bool = True, use_rerank: bool | None = None) -> tuple[list[Hit], SearchTrace]:
+    def search(self, query: str, k: int | None = None, filters: Filters | None = None, use_rewrite: bool = True,
+               use_rerank: bool | None = None, use_bm25: bool = True,
+               use_dense: bool | None = None) -> tuple[list[Hit], SearchTrace]:
         k = k or self.s.get("search.top_k", 6)
         trace = SearchTrace(query)
         queries = self.rewrite(query, trace) if use_rewrite else [query]
@@ -129,9 +130,17 @@ class Searcher:
         allowed_set = set(allowed)
         n_cand = self.s.get("search.candidates", 24)
         rankings = []
-        for q in queries:
-            ranked = [i for i, _ in self.index.bm25.top(tokens(q), len(self.index.chunks)) if i in allowed_set]
-            rankings.append(ranked[: n_cand * 2])
+        if use_bm25:
+            for q in queries:
+                ranked = [i for i, _ in self.index.bm25.top(tokens(q), len(self.index.chunks)) if i in allowed_set]
+                rankings.append(ranked[: n_cand * 2])
+        dense = self.s.get("search.dense", True) if use_dense is None else use_dense
+        if dense and self.index.vectors is not None:
+            # строка ключевых слов — для BM25; векторам хватает естественных формулировок
+            dense_queries = queries[: 1 + len(trace.rewrites)]
+            for qv in self.index.embedder.encode(dense_queries, kind="query"):
+                ranked = [i for i, _ in self.index.vectors.top(qv, len(self.index.chunks)) if i in allowed_set]
+                rankings.append(ranked[: n_cand * 2])
         fused = rrf(rankings, self.s.get("search.rrf_k", 60))[:n_cand]
         hits = [Hit(self.index.chunks[i], score, rank) for rank, (i, score) in enumerate(fused)]
         trace.candidates = [h.chunk.chunk_id for h in hits]

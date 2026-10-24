@@ -26,6 +26,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("-k", type=int, default=None)
     s.add_argument("--no-rewrite", action="store_true")
     s.add_argument("--no-rerank", action="store_true")
+    s.add_argument("--no-dense", action="store_true", help="без векторного поиска (только BM25)")
     s.add_argument("--date-from")
     s.add_argument("--date-to")
     a = sub.add_parser("ask", help="ответ с проверенными цитатами")
@@ -33,7 +34,7 @@ def main(argv: list[str] | None = None) -> None:
     g = sub.add_parser("eval-gen", help="сгенерировать вопросы для оценки")
     g.add_argument("-n", type=int, default=40)
     e = sub.add_parser("eval", help="метрики поиска (и ответов)")
-    e.add_argument("--modes", default="bm25,bm25+rewrite,bm25+rewrite+rerank")
+    e.add_argument("--modes", default="bm25,dense,hybrid,hybrid+rewrite,hybrid+rewrite+rerank")
     e.add_argument("--answers", type=int, default=0, help="сколько вопросов прогнать через ask + LLM-судью")
     x = sub.add_parser("export-kb", help="выгрузить корпус в формат alfa_kb агента")
     x.add_argument("--out", default="export/alfa_kb")
@@ -56,7 +57,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.cmd == "search":
         f = Filters(date_from=args.date_from, date_to=args.date_to) if (args.date_from or args.date_to) else None
         hits, trace = searcher.search(args.query, k=args.k, filters=f, use_rewrite=not args.no_rewrite,
-                                      use_rerank=not args.no_rerank)
+                                      use_rerank=not args.no_rerank, use_dense=False if args.no_dense else None)
         _print({"trace": trace.__dict__, "hits": [h.to_dict() for h in hits], "cost_rub": round(llm.cost_rub, 4)})
     elif args.cmd == "ask":
         res = answer(searcher, llm, args.question).to_dict()

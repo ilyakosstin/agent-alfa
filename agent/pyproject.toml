@@ -20,7 +20,7 @@ agent = "agent.run:main"
 dev = ["pytest>=8.3"]
 # pandas нужен только одноразовым скриптам scripts/build_mock_companies.py
 data = ["pandas>=2.2"]
-rag = ["alfa-rag"]          # база знаний ../rag (источник alfa_kb.source: rag)
+rag = ["alfa-rag", "torch>=2.4"]   # база знаний ../rag (alfa_kb.source: rag); torch — чтобы на Linux взять CPU-сборку
 web = ["fastapi>=0.115", "uvicorn[standard]>=0.30"]
 
 [build-system]

@@ -143,6 +143,70 @@ def cmd_train_relevance(args, settings, conn):
     print(json.dumps(metrics, ensure_ascii=False, indent=2))
 
 
+def cmd_embed(args, settings, conn):
+    """Досчитать эмбеддинги статей (заголовок + summary) и чанков, где их нет (после смены модели — `--all`)."""
+    from .embeddings import Embedder
+
+    emb = Embedder(settings)
+    if not emb.enabled:
+        sys.exit(f"embeddings disabled: {emb.disabled_reason}")
+    cond = "" if args.all else " AND embedding IS NULL"
+    arts = conn.execute("SELECT id, title, header_json->>'summary' AS summary FROM articles "
+                        f"WHERE header_json IS NOT NULL{cond} ORDER BY id").fetchall()
+    chunks = conn.execute(f"SELECT id, text FROM chunks WHERE true{cond} ORDER BY id").fetchall()
+    bs = 256
+    for rows, table, text_of in ((arts, "articles", lambda r: f"{r['title'] or ''}\n{r['summary'] or ''}"),
+                                 (chunks, "chunks", lambda r: r["text"])):
+        for i in range(0, len(rows), bs):
+            batch = rows[i:i + bs]
+            vecs = emb.embed([text_of(r) for r in batch], stage="embed")
+            if vecs is None:
+                sys.exit(f"embeddings failed: {emb.disabled_reason}")
+            with conn.transaction():
+                for r, v in zip(batch, vecs):
+                    conn.execute(f"UPDATE {table} SET embedding = %s::vector WHERE id = %s", (db.to_vector(v), r["id"]))
+    print(json.dumps({"model": emb.model_name, "articles": len(arts), "chunks": len(chunks)}))
+
+
+def cmd_score_relevance(args, settings, conn):
+    """Прогнать классификатор по статьям, отфильтрованным без него (rubric-only): записать prefilter_score;
+    с `--apply` — отсеять ещё не размеченные LLM статьи (`prefiltered`) ниже порога, чтобы не тратить на них бюджет."""
+    from .embeddings import Embedder
+    from .pipeline import ALWAYS_BUSINESS
+    from .relevance.classifier import RelevanceClassifier, clf_text
+    from .relevance.rubrics import Rubrics, rubric_candidates
+
+    clf = RelevanceClassifier.load(settings.path(settings.cfg.relevance.classifier_path))
+    if clf is None:
+        sys.exit("classifier not found: run train-relevance")
+    rubrics = Rubrics.load(settings.path(settings.cfg.relevance.rubrics_file))
+    emb = Embedder(settings) if clf.features == "embedding" else None
+    rows = conn.execute(
+        "SELECT a.id, a.title, a.text, a.status, a.url, a.rubric, a.meta_json, a.priority, s.type AS source_type "
+        "FROM articles a "
+        "JOIN sources s ON s.id = a.source_id WHERE a.text IS NOT NULL AND a.duplicate_of IS NULL "
+        "AND a.status IN ('prefiltered', 'header_done', 'body_done', 'failed_header', 'failed_body')").fetchall()
+    lead_chars = settings.cfg.relevance.label_lead_chars
+    stats = {"scored": 0, "below_threshold": 0, "dropped": 0, "rubric_allow": 0}
+    for r in rows:
+        if r["source_type"] in ALWAYS_BUSINESS or (r["priority"] or 0) > 0:
+            continue
+        score = clf.p_business(clf_text(r["title"], (r["text"] or "")[:lead_chars]), emb)
+        if score is None:
+            continue
+        stats["scored"] += 1
+        allow = rubrics.check(rubric_candidates(r))[0] == "allow"
+        stats["rubric_allow"] += allow
+        fields = {"prefilter_score": score}
+        if score < clf.threshold:
+            stats["below_threshold"] += 1
+            if args.apply and r["status"] == "prefiltered" and not allow:
+                fields.update(status="filtered_out", filter_reason=f"classifier:{score:.3f}")
+                stats["dropped"] += 1
+        db.update_article(conn, r["id"], **fields)
+    print(json.dumps({"threshold": clf.threshold, "features": clf.features, **stats}))
+
+
 def cmd_models(args, settings, conn):
     """Список моделей на LLM API — чтобы вписать точные id в .env."""
     from openai import OpenAI
@@ -204,6 +268,9 @@ def main(argv: list[str] | None = None) -> None:
     parsers["stories"].add_argument("--force", action="store_true", help="пересобрать карточки и анализ всех событий")
     parsers["label-relevance"].add_argument("--n", type=int)
     parsers["label-relevance"].add_argument("--no-collect", action="store_true", help="не запускать discovery")
+    parsers["embed"].add_argument("--all", action="store_true", help="пересчитать все (после смены модели)")
+    parsers["score-relevance"].add_argument("--apply", action="store_true",
+                                            help="отсеять prefiltered ниже порога (кроме деловых рубрик)")
     args = ap.parse_args(argv)
 
     settings = get_settings()
