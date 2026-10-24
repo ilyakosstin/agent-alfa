@@ -7,6 +7,7 @@ analit
 !.dockerignore
 !.env.example
 !.gitkeep
+!.github
 
 __pycache__/
 node_modules/

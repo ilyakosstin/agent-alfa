@@ -157,7 +157,7 @@ def sources(conn=Depends(get_conn)):
     for r in rows:
         stale = r["enabled"] and r["type"] not in ("alfa_analytics", "external") and (
             r["last_ok_at"] is None or now - r["last_ok_at"] > timedelta(minutes=2 * r["poll_interval_min"]))
-        out.append({k: r[k] for k in ("id", "name", "description", "homepage", "type", "trust", "enabled",
+        out.append({k: r[k] for k in ("id", "name", "description", "homepage", "type", "credibility_class", "trust", "enabled",
                                       "poll_interval_min", "last_polled_at", "last_ok_at", "last_error", "articles_24h")}
                    | {"discovery_method": (r["extractor_config"] or {}).get("discovery_method"), "stale": bool(stale),
                       "extractor_config": r["extractor_config"]})

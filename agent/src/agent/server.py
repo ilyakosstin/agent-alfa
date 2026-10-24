@@ -558,6 +558,11 @@ MOL_DIST = ROOT.parent / "panel" / "-"
 if MOL_DIST.exists():
     app.mount("/mol", StaticFiles(directory=MOL_DIST, html=True), name="mol")
 
+# сборки $mol по путям как в MAM — относительные ссылки между ними работают: /business/-/index.html → /panel/-/index.html
+for name in ("business", "panel"):
+    if (ROOT.parent / name / "-").exists():
+        app.mount(f"/{name}/-", StaticFiles(directory=ROOT.parent / name / "-", html=True), name=f"mol_{name}")
+
 DIST = ROOT / "web" / "dist"
 if DIST.exists():
     app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")

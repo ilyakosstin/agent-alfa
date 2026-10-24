@@ -1,4 +1,5 @@
 # Источники (SPEC §3). rss: null → лента ищется автоматически (SPEC §4.1).
+# class — класс достоверности из source_classes.yaml; источник ниже sources.min_trust (pipeline.yaml) не опрашивается.
 # extractor_config заполняется пайплайном в БД, здесь задаётся только начальное значение.
 
 - id: interfax
@@ -7,7 +8,7 @@
   homepage: https://www.interfax.ru/business/
   rss: https://www.interfax.ru/rss.asp
   type: news_agency
-  trust: 0.9
+  class: 2
   lang: ru
   poll_interval_min: 15
   enabled: true
@@ -18,7 +19,7 @@
   homepage: https://tass.ru/ekonomika
   rss: https://tass.ru/rss/v2.xml
   type: news_agency
-  trust: 0.85
+  class: 2
   lang: ru
   poll_interval_min: 15
   enabled: true
@@ -29,7 +30,7 @@
   homepage: https://1prime.ru/
   rss: https://1prime.ru/export/rss2/index.xml
   type: news_agency
-  trust: 0.85
+  class: 2
   lang: ru
   poll_interval_min: 15
   enabled: true
@@ -40,7 +41,7 @@
   homepage: https://www.rbc.ru/economics/
   rss: https://rssexport.rbc.ru/rbcnews/news/30/full.rss
   type: media
-  trust: 0.8
+  class: 3
   lang: ru
   poll_interval_min: 15
   enabled: true
@@ -51,7 +52,7 @@
   homepage: https://www.kommersant.ru/finance
   rss: https://www.kommersant.ru/RSS/news.xml
   type: media
-  trust: 0.8
+  class: 3
   lang: ru
   poll_interval_min: 30
   enabled: true
@@ -62,7 +63,7 @@
   homepage: https://www.vedomosti.ru/business
   rss: https://www.vedomosti.ru/rss/news
   type: media
-  trust: 0.8
+  class: 3
   lang: ru
   poll_interval_min: 30
   enabled: true
@@ -73,7 +74,7 @@
   homepage: https://www.cbr.ru/press/event/
   rss: https://www.cbr.ru/rss/RssPress
   type: regulator
-  trust: 1.0
+  class: 1
   lang: ru
   poll_interval_min: 60
   enabled: true
@@ -84,7 +85,7 @@
   homepage: https://minfin.gov.ru/ru/press-center/
   rss: null
   type: regulator
-  trust: 1.0
+  class: 1
   lang: ru
   poll_interval_min: 60
   enabled: true
@@ -95,7 +96,7 @@
   homepage: https://www.economy.gov.ru/material/news/
   rss: null
   type: regulator
-  trust: 1.0
+  class: 1
   lang: ru
   poll_interval_min: 60
   enabled: true
@@ -106,7 +107,7 @@
   homepage: https://rosstat.gov.ru/
   rss: null
   type: regulator
-  trust: 1.0
+  class: 1
   lang: ru
   poll_interval_min: 120
   enabled: true
@@ -117,7 +118,7 @@
   homepage: https://www.e-disclosure.ru/
   rss: null
   type: company_disclosure
-  trust: 0.95
+  class: 1
   lang: ru
   poll_interval_min: 60
   enabled: true
@@ -128,7 +129,7 @@
   homepage: https://www.moex.com/ru/news/
   rss: https://www.moex.com/export/news.aspx?cat=100
   type: regulator
-  trust: 0.95
+  class: 1
   lang: ru
   poll_interval_min: 60
   enabled: true
@@ -139,10 +140,301 @@
   homepage: https://regulation.gov.ru/
   rss: null
   type: regulator
-  trust: 0.95
+  class: 1
   lang: ru
   poll_interval_min: 120
   enabled: true
+
+# --- Добавлены по классам достоверности ---------------------------------------------
+
+# Класс 1 — официальные первоисточники
+
+- id: government
+  name: Правительство России
+  description: Постановления и распоряжения правительства, меры поддержки, решения по отраслям.
+  homepage: http://government.ru/news/
+  rss: http://government.ru/all/rss/
+  type: regulator
+  class: 1
+  lang: ru
+  poll_interval_min: 60
+  enabled: true
+
+- id: kremlin
+  name: Президент России
+  description: Указы, поручения и заявления президента — решения, меняющие правила для бизнеса.
+  homepage: http://kremlin.ru/events/president/news
+  rss: http://kremlin.ru/events/president/news/feed
+  type: regulator
+  class: 1
+  lang: ru
+  poll_interval_min: 60
+  enabled: true
+
+- id: nalog
+  name: ФНС России
+  description: Налоговое администрирование, разъяснения, изменения отчётности.
+  homepage: https://www.nalog.gov.ru/rn77/news/
+  rss: https://www.nalog.gov.ru/rn77/rss/
+  type: regulator
+  class: 1
+  lang: ru
+  poll_interval_min: 120
+  enabled: true
+
+- id: customs
+  name: ФТС России
+  description: Таможенное регулирование, пошлины, ВЭД, параллельный импорт.
+  homepage: https://customs.gov.ru/press/federal
+  rss: https://customs.gov.ru/press/federal/rss
+  type: regulator
+  class: 1
+  lang: ru
+  poll_interval_min: 120
+  enabled: true
+
+- id: fas
+  name: ФАС России
+  description: Антимонопольные дела, тарифы, госзакупки, согласование сделок.
+  homepage: https://fas.gov.ru/news
+  rss: https://fas.gov.ru/news.rss
+  type: regulator
+  class: 1
+  lang: ru
+  poll_interval_min: 120
+  enabled: false                # сайт отдаёт 403 боту
+
+- id: minpromtorg
+  name: Минпромторг России
+  description: Промышленная политика, импортозамещение, торговля, маркировка.
+  homepage: https://minpromtorg.gov.ru/press-centre/news
+  rss: null
+  type: regulator
+  class: 1
+  lang: ru
+  poll_interval_min: 120
+  enabled: false                # robots.txt запрещает обход ленты и раздела новостей
+
+- id: pravo
+  name: Официальная публикация правовых актов
+  description: publication.pravo.gov.ru — официальное опубликование законов, указов и постановлений.
+  homepage: http://publication.pravo.gov.ru/
+  rss: null
+  type: regulator
+  class: 1
+  lang: ru
+  poll_interval_min: 240
+  enabled: true
+
+# Класс 2 — крупные информагентства
+
+- id: ria
+  name: РИА Новости
+  description: Государственное информагентство; общая лента — много небизнесового, полагаемся на фильтр.
+  homepage: https://ria.ru/economy/
+  rss: https://ria.ru/export/rss2/archive/index.xml
+  type: news_agency
+  class: 2
+  lang: ru
+  poll_interval_min: 15
+  enabled: true
+
+- id: finmarket
+  name: Финмаркет
+  description: "Финансовое агентство группы «Интерфакс»: рынки, банки, компании."
+  homepage: http://www.finmarket.ru/
+  rss: http://www.finmarket.ru/rss/mainnews.asp
+  type: news_agency
+  class: 2
+  lang: ru
+  poll_interval_min: 30
+  enabled: true
+
+# Класс 3 — федеральные деловые СМИ
+
+- id: forbes
+  name: Forbes Россия
+  description: "Деловое медиа: компании, собственники, рынки, бизнес-кейсы."
+  homepage: https://www.forbes.ru/biznes
+  rss: https://www.forbes.ru/newrss.xml
+  type: media
+  class: 3
+  lang: ru
+  poll_interval_min: 30
+  enabled: true
+
+# Класс 4 — профессиональная аналитика (только факты)
+
+- id: acra
+  name: АКРА
+  description: "Рейтинговое агентство: пресс-релизы о рейтингах компаний, банков и регионов. Берутся только факты."
+  homepage: https://www.acra-ratings.ru/press-releases/
+  rss: null
+  type: media
+  class: 4
+  lang: ru
+  poll_interval_min: 240
+  enabled: false                # сертификат НУЦ Минцифры — нужен его корневой сертификат в trust store
+
+- id: nkr
+  name: НКР
+  description: "Национальные кредитные рейтинги: рейтинговые действия и обзоры отраслей. Берутся только факты."
+  homepage: https://ratings.ru/
+  rss: null
+  type: media
+  class: 4
+  lang: ru
+  poll_interval_min: 240
+  enabled: true
+
+- id: raexpert
+  name: Эксперт РА
+  description: "Рейтинговое агентство: рейтинги компаний и банков. Берутся только факты."
+  homepage: https://raexpert.ru/
+  rss: null
+  type: media
+  class: 4
+  lang: ru
+  poll_interval_min: 240
+  enabled: false                # сайт отдаёт 403 боту
+
+# Класс 5 — отраслевые издания
+
+- id: cnews
+  name: CNews
+  description: "ИТ и телеком: рынок ПО, импортозамещение, цифровизация бизнеса."
+  homepage: https://www.cnews.ru/news/
+  rss: https://www.cnews.ru/inc/rss/news.xml
+  type: media
+  class: 5
+  lang: ru
+  poll_interval_min: 60
+  enabled: true
+
+- id: retail
+  name: Retail.ru
+  description: "Розничная торговля и FMCG: сети, поставщики, маркетплейсы."
+  homepage: https://www.retail.ru/news/
+  rss: https://www.retail.ru/rss/news/
+  type: media
+  class: 5
+  lang: ru
+  poll_interval_min: 60
+  enabled: true
+
+- id: stroygaz
+  name: Строительная газета
+  description: "Строительство и девелопмент: ипотека, проектное финансирование, госзаказ."
+  homepage: https://www.stroygaz.ru/news/
+  rss: https://www.stroygaz.ru/rss/
+  type: media
+  class: 5
+  lang: ru
+  poll_interval_min: 60
+  enabled: true
+
+- id: banki
+  name: Банки.ру
+  description: "Банковский рынок: ставки, кредиты, регулирование, продукты банков."
+  homepage: https://www.banki.ru/news/lenta/
+  rss: https://www.banki.ru/xml/news.rss
+  type: media
+  class: 5
+  lang: ru
+  poll_interval_min: 60
+  enabled: true
+
+- id: frank
+  name: Frank Media
+  description: "Финансовый рынок и банки: сделки, регулирование, финтех."
+  homepage: https://frankmedia.ru/
+  rss: https://frankmedia.ru/feed
+  type: media
+  class: 5
+  lang: ru
+  poll_interval_min: 60
+  enabled: true
+
+# Класс 6 — массовые федеральные СМИ
+
+- id: lenta
+  name: Лента.ру
+  description: Общеновостное издание, раздел «Экономика».
+  homepage: https://lenta.ru/rubrics/economics/
+  rss: https://lenta.ru/rss/news/economics
+  type: media
+  class: 6
+  lang: ru
+  poll_interval_min: 60
+  enabled: true
+
+- id: rg
+  name: Российская газета
+  description: Общеновостная газета правительства; публикует тексты актов и разъяснения.
+  homepage: https://rg.ru/
+  rss: https://rg.ru/xml/index.xml
+  type: media
+  class: 6
+  lang: ru
+  poll_interval_min: 60
+  enabled: true
+
+- id: mk
+  name: Московский комсомолец
+  description: Общеновостное издание, раздел «Экономика».
+  homepage: https://www.mk.ru/economics/
+  rss: https://www.mk.ru/rss/economics/index.xml
+  type: media
+  class: 6
+  lang: ru
+  poll_interval_min: 60
+  enabled: true
+
+- id: gazeta
+  name: Газета.Ru
+  description: Общеновостное издание, раздел «Бизнес».
+  homepage: https://www.gazeta.ru/business/
+  rss: https://www.gazeta.ru/export/rss/business.xml
+  type: media
+  class: 6
+  lang: ru
+  poll_interval_min: 60
+  enabled: true
+
+# Класс 7 — региональные СМИ
+
+- id: fontanka
+  name: Фонтанка
+  description: "Санкт-Петербург и Ленинградская область: город, бизнес, власть."
+  homepage: https://www.fontanka.ru/
+  rss: https://www.fontanka.ru/rss-feeds/rss.xml
+  type: media
+  class: 7
+  lang: ru
+  poll_interval_min: 60
+  enabled: true
+
+- id: business_gazeta
+  name: БИЗНЕС Online
+  description: "Татарстан и Поволжье: промышленность, нефтехимия, региональный бизнес."
+  homepage: https://www.business-gazeta.ru/
+  rss: https://www.business-gazeta.ru/rss.xml
+  type: media
+  class: 7
+  lang: ru
+  poll_interval_min: 60
+  enabled: true
+
+- id: ura
+  name: URA.RU
+  description: "Урал и Сибирь: промышленность, власть, региональные компании."
+  homepage: https://ura.news/
+  rss: https://ura.news/rss
+  type: media
+  class: 7
+  lang: ru
+  poll_interval_min: 60
+  enabled: false                # robots.txt запрещает обход ленты и sitemap
 
 # Аналитика Центра макроэкономических исследований Альфа-Банка. Не опрашивается по сети:
 # загружается командой `ingest-alfa` из Markdown (alfa_analytics.dirs в pipeline.yaml).
@@ -152,20 +444,21 @@
   homepage: https://alfabank.ru/
   rss: null
   type: alfa_analytics
-  trust: 1.0
+  class: alfa
   lang: ru
   poll_interval_min: 1440
   enabled: true
 
 # Ссылки, присланные через POST /api/v1/parse, домен которых не совпал ни с одним источником выше.
-# Не опрашивается (type external, discovery не запускается).
+# Не опрашивается (type external, discovery не запускается). Неизвестный сайт — класс 8, ниже порога: присланная
+# ссылка разбирается и возвращается в ответе /parse, но в выдачу /news и /news/search не попадает.
 - id: external
   name: Внешняя ссылка
   description: Статьи, присланные на разбор через API, с сайтов вне списка источников.
   homepage: https://example.invalid/
   rss: null
   type: external
-  trust: 0.5
+  class: 8
   lang: ru
   poll_interval_min: 1440
   enabled: true

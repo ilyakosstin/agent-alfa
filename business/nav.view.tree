@@ -1,0 +1,10 @@
+$bog_agentalfa_business_nav $mol_link
+	Icon $mol_icon
+	title \
+	badge \
+	sub /
+		<= Icon
+		<= Title $mol_view
+			sub / <= title
+		<= Badge $mol_view
+			sub / <= badge
