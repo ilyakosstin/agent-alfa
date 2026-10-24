@@ -1,0 +1,19 @@
+$bog_agentalfa_business_stub $mol_view
+	section \
+	sub /
+		<= Title $mol_view
+			sub / <= title \
+		<= Text $mol_view
+			sub / \В прототипе этот раздел интернет-банка не подключён: он повторяет экран Альфа-Бизнеса для контекста. Работает раздел «Новости для бизнеса» — подборка событий, важных для компании, с объяснением влияния и позицией Альфа-Банка.
+		<= Links $mol_view
+			sub /
+				<= News $mol_link
+					arg *
+						section null
+						news \feed
+					title \Открыть новости для бизнеса
+				<= Home $mol_link
+					arg *
+						section null
+						news null
+					title \На главную

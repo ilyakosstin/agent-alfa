@@ -2,10 +2,19 @@ namespace $.$$ {
 
 	$mol_test( {
 
+		'menu sections open a stub and highlight the item'( $ ) {
+			const app = $bog_agentalfa_business.make( { $ } )
+			$mol_assert_equal( app.Nav_requests().arg(), { section: 'requests', news: null, item: null } )
+			$mol_assert_equal( app.Nav_requests().current(), false )
+			$.$mol_state_arg.value( 'section', 'requests' )
+			$mol_assert_equal( app.Nav_requests().current(), true )
+			$mol_assert_equal( app.Stub().title(), 'Заявки' )
+		},
+
 		'news entry points open the feed'( $ ) {
 			const app = $bog_agentalfa_business.make( { $ } )
-			$mol_assert_equal( app.Nav_agent().arg(), { news: 'feed' } )
-			$mol_assert_equal( app.Story_agent().arg(), { news: 'feed' } )
+			$mol_assert_equal( app.Nav_agent().arg(), { news: 'feed', section: null } )
+			$mol_assert_equal( app.Story_agent().arg(), { news: 'feed', section: null } )
 		},
 
 		'importance levels and bank offer'() {

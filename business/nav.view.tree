@@ -2,6 +2,11 @@ $bog_agentalfa_business_nav $mol_link
 	Icon $mol_icon
 	title \
 	badge \
+	section \
+	current false
+	attr *
+		^
+		bog_agentalfa_business_nav_current <= current
 	sub /
 		<= Icon
 		<= Title $mol_view

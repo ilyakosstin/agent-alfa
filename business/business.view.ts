@@ -5,8 +5,17 @@ namespace $.$$ {
 		/** Экран: главная, лента «Новости для бизнеса» или карточка события — по аргументам `news` и `item`. */
 		view() {
 			const news = this.$.$mol_state_arg.value( 'news' )
+			if( !news && this.section() ) return 'stub'
 			if( news === 'item' && this.Client().item( this.item_index() ) ) return 'item'
 			return news === 'feed' || news === 'item' ? 'feed' : 'home'
+		}
+
+		override section() {
+			return this.$.$mol_state_arg.value( 'section' ) ?? ''
+		}
+
+		override news_current() {
+			return this.view() === 'feed' || this.view() === 'item'
 		}
 
 		override item_index() {
@@ -18,6 +27,7 @@ namespace $.$$ {
 			switch( this.view() ) {
 				case 'feed': return [ top, this.Feed() ]
 				case 'item': return [ top, this.Insight() ]
+				case 'stub': return [ top, this.Stub() ]
 				default: return [ top, actions, this.News(), hero, tabs, widgets ]
 			}
 		}
