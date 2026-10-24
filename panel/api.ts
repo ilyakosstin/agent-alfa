@@ -5,6 +5,8 @@ namespace $ {
 		base() {
 			const arg = this.$.$mol_state_arg.value( 'api' )
 			if( arg ) return arg.replace( /\/+$/, '' )
+			const meta = this.$.$mol_dom_context.document?.querySelector( 'meta[name="bog_agentalfa_api"]' )?.getAttribute( 'content' )
+			if( meta ) return meta.replace( /\/+$/, '' )
 			const location = this.$.$mol_dom_context.location
 			return location.port === '9080' ? 'http://127.0.0.1:8080' : location.origin
 		}

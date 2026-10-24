@@ -1,0 +1,32 @@
+# Выкладка бэкенда на сервер при пуше в main (deploy/deploy.sh).
+# Настройки репозитория: variable DEPLOY_HOST (user@host), secret DEPLOY_SSH_KEY (приватный ключ, открытый — в
+# ~/.ssh/authorized_keys на сервере). .env модулей на сервере кладутся один раз: deploy/deploy.sh --env.
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    if: vars.DEPLOY_HOST != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: SSH key
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${DEPLOY_HOST#*@}" >> ~/.ssh/known_hosts
+      - name: Deploy
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_SSH_OPTS: -i /home/runner/.ssh/deploy_key
+        run: deploy/deploy.sh

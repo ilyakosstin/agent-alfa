@@ -104,6 +104,11 @@ uv run python -m alfa_rag ask "Что банк думает о ключевой 
 Пересборка аналитики из PDF — [`bank_parser3/README.md`](bank_parser3/README.md); после неё
 `news_parser ingest-alfa --replace` и `rag build`.
 
+## Выкладка
+
+Бэкенд (news_parser + агент + Caddy с HTTPS) — на сервер одной командой `deploy/deploy.sh` или автоматически при пуше в
+`main`; фронт на $mol — на GitHub Pages публичного репозитория (`deploy/pages.sh`). Подробно — [`deploy/README.md`](deploy/README.md).
+
 ## Безопасность AI-компонентов
 
 - Тексты статей и документов — недоверенные данные: вставляются в промпты только внутри разделителей, похожие на

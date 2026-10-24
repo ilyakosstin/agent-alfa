@@ -1,0 +1,19 @@
+# Контекст deploy/agent.Dockerfile — корень репозитория
+**/.venv
+**/.env
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/-
+.git
+data
+analit
+*.pdf
+agent/web/dist
+agent/runs
+news_parser
+bank_parser3
+dashboard
+docling_parser
+mineru_parser
+parsing_baseline
