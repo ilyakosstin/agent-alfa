@@ -54,7 +54,8 @@ def _migrate(conn: psycopg.Connection, settings: Settings) -> list[str]:
 
 # --- sources ---------------------------------------------------------------
 
-SOURCE_FIELDS = ("name", "description", "homepage", "rss", "type", "trust", "lang", "poll_interval_min", "enabled")
+SOURCE_FIELDS = ("name", "description", "homepage", "rss", "type", "credibility_class", "trust", "lang",
+                 "poll_interval_min", "enabled")
 
 
 def upsert_source(conn: psycopg.Connection, src: dict[str, Any]) -> None:

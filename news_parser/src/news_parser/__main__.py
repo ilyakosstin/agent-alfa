@@ -27,10 +27,13 @@ def cmd_migrate(args, settings, conn):
 
 
 def cmd_seed_sources(args, settings, conn):
-    sources = yaml.safe_load(settings.path("config/sources.yaml").read_text("utf-8")) or []
+    from .source_classes import resolve
+
+    sources = [resolve(s, settings) for s in yaml.safe_load(settings.path("config/sources.yaml").read_text("utf-8")) or []]
     for s in sources:
         db.upsert_source(conn, s)
-    print(json.dumps({"sources": len(sources)}, ensure_ascii=False))
+    off = [s["id"] for s in sources if not s["enabled"]]
+    print(json.dumps({"sources": len(sources), "disabled": off}, ensure_ascii=False))
 
 
 def cmd_run(args, settings, conn):

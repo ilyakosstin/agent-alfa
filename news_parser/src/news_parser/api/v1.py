@@ -20,6 +20,7 @@ from .. import db
 from ..embeddings import Embedder
 from ..http import BlockedAddress, FetchError, ensure_public
 from ..settings import Settings, get_settings
+from ..source_classes import classes, facts_only
 from ..urls import canonicalize, same_site
 
 router = APIRouter(prefix="/api/v1", tags=["v1"])
@@ -61,9 +62,16 @@ ITEM_SQL = """
 SELECT a.id, a.url, a.url_canonical, a.title, a.description, a.published_at, a.published_at_source, a.fetched_at,
        a.status, a.event_type, a.business_relevance, a.header_json, a.text, a.error, a.duplicate_of, a.attempts,
        a.priority, a.requested_at, a.rubric, a.event_id, s.id AS source_id, s.name AS source_name, s.type AS source_type,
-       s.trust AS source_trust
+       s.credibility_class AS source_class
 FROM articles a JOIN sources s ON s.id = a.source_id
 """
+
+
+def _source(r: dict) -> dict:
+    """Источник статьи: класс достоверности вместо веса — взятые источники равноправны."""
+    cls = r["source_class"]
+    return {"id": r["source_id"], "name": r["source_name"], "type": r["source_type"], "class": cls,
+            "class_name": classes(get_settings()).get(str(cls), {}).get("name")}
 
 
 def serialize(conn, rows: list[dict], include: set[str]) -> list[dict]:
@@ -72,8 +80,12 @@ def serialize(conn, rows: list[dict], include: set[str]) -> list[dict]:
     numbers: dict[int, list] = {}
     chunks: dict[int, list] = {}
     if ids and "facts" in include:
+        # у профессиональной аналитики (класс 4) берутся только факты, без оценок и прогнозов
+        only = {r["id"] for r in rows if facts_only(r["source_class"], get_settings())}
         for f in conn.execute("SELECT f.article_id, f.text, f.quote, f.kind, f.confidence, c.idx AS chunk_idx FROM facts f "
                               "LEFT JOIN chunks c ON c.id = f.chunk_id WHERE f.article_id = ANY(%s) ORDER BY f.id", (ids,)):
+            if f["article_id"] in only and f["kind"] != "fact":
+                continue
             facts.setdefault(f.pop("article_id"), []).append(f)
     if ids and "numbers" in include:
         for n in conn.execute("SELECT n.article_id, n.metric, n.value, n.unit, n.date, n.period, n.quote, "
@@ -92,8 +104,7 @@ def serialize(conn, rows: list[dict], include: set[str]) -> list[dict]:
             "ref": f"article:{r['id']}",
             "event_id": r["event_id"],               # заполнится, когда появится кластеризация событий
             "url": r["url"],
-            "source": {"id": r["source_id"], "name": r["source_name"], "type": r["source_type"],
-                       "trust": r["source_trust"]},
+            "source": _source(r),
             "is_alfa_analytics": r["source_type"] == "alfa_analytics",
             "title": r["title"],
             "description": r["description"],
@@ -179,11 +190,12 @@ def news(limit: int = Query(20, ge=1, le=200),
              "published_at", description="business_relevance — общая оценка из header, не персональная"),
          include: str | None = Query(None, description="facts,numbers,text,chunks,header (по умолчанию facts,numbers)"),
          conn=Depends(_conn)):
-    """Обработанные статьи по дате публикации (новые первыми) с фильтрами по тегам. Без персонального ранжирования."""
+    """Обработанные статьи по дате публикации (новые первыми) с фильтрами по тегам. Без персонального ранжирования.
+    Только источники не ниже порога достоверности (`sources.min_trust`)."""
     statuses = [s.strip() for s in status.split(",") if s.strip()]
     if not set(statuses) <= DONE | PARTIAL:
         raise HTTPException(422, "status must be body_done and/or header_done")
-    where, params = ["a.status = ANY(%s)", "a.duplicate_of IS NULL"], [statuses]
+    where, params = ["a.status = ANY(%s)", "a.duplicate_of IS NULL", "s.enabled"], [statuses]
     _tag_filters(where, params, okved, product, region, macro_factor, event_type, min_relevance)
     if since:
         where.append("a.published_at >= %s")
@@ -245,7 +257,7 @@ def news_search(q: str = Query(..., min_length=2, description="запрос: «�
                 include: str | None = Query(None), conn=Depends(_conn)):
     """Поиск: PostgreSQL full-text (русская морфология; заголовок, summary, текст) и/или векторный по эмбеддингам
     статей и чанков. Без эмбеддингов (`embeddings.provider: none` или модель недоступна) — только full-text."""
-    where, params = ["a.status = ANY(%s)", "a.duplicate_of IS NULL"], [list(DONE | PARTIAL)]
+    where, params = ["a.status = ANY(%s)", "a.duplicate_of IS NULL", "s.enabled"], [list(DONE | PARTIAL)]
     if since:
         where.append("a.published_at >= %s")
         params.append(since)
@@ -412,10 +424,22 @@ def parse_status(job_id: int, settings: Settings = Depends(_settings), conn=Depe
 
 
 @router.get("/sources")
-def v1_sources(conn=Depends(_conn)):
-    """Источники с типом и trust — чтобы потребитель мог показать «на чём основан вывод»."""
-    return conn.execute("SELECT id, name, description, homepage, type, trust FROM sources WHERE enabled "
-                        "ORDER BY type, id").fetchall()
+def v1_sources(conn=Depends(_conn), settings: Settings = Depends(_settings)):
+    """Взятые источники (не ниже порога достоверности) с классом — для раздела «на чём основан вывод»."""
+    names = classes(settings)
+    rows = conn.execute("SELECT id, name, description, homepage, type, credibility_class FROM sources WHERE enabled "
+                        "ORDER BY credibility_class, type, id").fetchall()
+    return [{k: r[k] for k in ("id", "name", "description", "homepage", "type")}
+            | {"class": r["credibility_class"], "class_name": names.get(str(r["credibility_class"]), {}).get("name")}
+            for r in rows]
+
+
+@router.get("/sources/classes")
+def v1_source_classes(settings: Settings = Depends(_settings)):
+    """Классы достоверности: какие берутся (`taken`), почему; у `facts_only` — только факты, без оценок и прогнозов."""
+    return [{"class": k, "name": v["name"], "examples": v.get("examples"), "why": v.get("why"),
+             "taken": float(v["trust"]) >= settings.cfg.sources.min_trust, "facts_only": bool(v.get("facts_only"))}
+            for k, v in classes(settings).items()]
 
 
 @router.get("/health")

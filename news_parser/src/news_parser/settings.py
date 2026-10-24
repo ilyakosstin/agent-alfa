@@ -56,6 +56,11 @@ class DiscoveryCfg(BaseModel):
     max_links_per_source: int = 100
 
 
+class SourcesCfg(BaseModel):
+    classes_file: str = "config/source_classes.yaml"
+    min_trust: float = 0.6
+
+
 class HttpCfg(BaseModel):
     user_agent: str = "AlfaHackNewsBot/0.1"
     connect_timeout_sec: float = 10
@@ -148,6 +153,7 @@ class LoggingCfg(BaseModel):
 class Config(BaseModel):
     pipeline: PipelineCfg = PipelineCfg()
     discovery: DiscoveryCfg = DiscoveryCfg()
+    sources: SourcesCfg = SourcesCfg()
     http: HttpCfg = HttpCfg()
     urls: UrlsCfg = UrlsCfg()
     extraction: ExtractionCfg = ExtractionCfg()
