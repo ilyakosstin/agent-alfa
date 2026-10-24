@@ -69,7 +69,9 @@ def make_deps(cfg: Config, company_id: str, role: str | None = None, question: s
               view: str | None = None, run_dir: Path | None = None) -> AgentDeps:
     d = cfg.data_dir
     now = now_for(cfg)
-    news, companies, macro = make_news(cfg, now), MockCompanyRepo(d), MockMacroRepo(d)
+    snap = cfg.macro.snapshot == "mock" or (cfg.macro.snapshot == "auto" and cfg.news.source == "mock")
+    news, companies = make_news(cfg, now), MockCompanyRepo(d)
+    macro = MockMacroRepo(d, cfg.macro.elasticities, snap)
     scorer = Scorer(load_scoring(cfg), news, companies, macro, now, cfg.digest.window_days)
     if companies.get(company_id) is None:
         raise ValueError(f"неизвестная компания {company_id}; доступны: {', '.join(companies.ids())}")

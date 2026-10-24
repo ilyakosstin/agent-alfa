@@ -25,6 +25,7 @@ dependencies = [
     "fastapi>=0.112",
     "uvicorn>=0.30",
     "python-dateutil>=2.9",
+    "alfa-news-rating",
 ]
 
 [project.optional-dependencies]
@@ -48,11 +49,5 @@ packages = ["src/news_parser"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 
-# В Docker (Linux) — CPU-сборка torch без CUDA (~200 МБ вместо ~2,5 ГБ)
 [tool.uv.sources]
-torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
-
-[[tool.uv.index]]
-name = "pytorch-cpu"
-url = "https://download.pytorch.org/whl/cpu"
-explicit = true
+alfa-news-rating = { path = "../news_rating", editable = true }

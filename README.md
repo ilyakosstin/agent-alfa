@@ -100,6 +100,14 @@ cd ../rag && cp .env.example .env && uv sync
 uv run python -m alfa_rag ask "Что банк думает о ключевой ставке до конца года?"
 ```
 
+### Весь стек одной командой (корень репозитория)
+```bash
+cp agent/.env.example agent/.env      # вписать LLM_API_KEY (общий для парсера и агента); без ключа — режим заглушки и записанные ответы
+docker compose up -d --build          # PostgreSQL + парсер всех новостей (worker, API :8000) + агент и дашборд на React (:8080) + дашборд на $mol (:9080)
+```
+Дашборд на $mol собирается из `dashboard/` в монорепозитории MAM (при сборке нужна сеть) и сразу открывается на реальном API парсера. Адреса — в шапке `docker-compose.yml`.
+
+
 Пересборка аналитики из PDF — [`bank_parser3/README.md`](bank_parser3/README.md); после неё
 `news_parser ingest-alfa --replace` и `rag build`.
 

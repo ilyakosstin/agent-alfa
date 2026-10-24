@@ -154,12 +154,18 @@ def load_real_alfa(directory: Path) -> list[AlfaDoc]:
 
 
 class MockMacroRepo:
-    def __init__(self, data_dir: Path):
-        self._snap = json.loads((data_dir / "macro" / "snapshot.json").read_text(encoding="utf-8"))
-        with (data_dir / "macro" / "elasticities.csv").open(encoding="utf-8") as f:
-            self._el = list(csv.DictReader(f))
+    """Макро из mock_data/macro. Режимы — config.macro (эластичности: off | illustrative | verified; снимок: on/off)."""
 
-    def snapshot(self) -> dict:
+    def __init__(self, data_dir: Path, elasticities: str = "illustrative", snapshot: bool = True):
+        self._snap = json.loads((data_dir / "macro" / "snapshot.json").read_text(encoding="utf-8")) if snapshot else None
+        self.elasticities_mode = elasticities
+        self._el: list[dict] = []
+        if elasticities != "off":
+            name = "elasticities.csv" if elasticities == "illustrative" else "elasticities_verified.csv"
+            with (data_dir / "macro" / name).open(encoding="utf-8") as f:
+                self._el = list(csv.DictReader(f))
+
+    def snapshot(self) -> dict | None:
         return self._snap
 
     def elasticities(self, okved_section: str) -> list[dict]:

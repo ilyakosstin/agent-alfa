@@ -61,8 +61,8 @@ ITEM_SQL = """
 SELECT a.id, a.url, a.url_canonical, a.title, a.description, a.published_at, a.published_at_source, a.fetched_at,
        a.status, a.event_type, a.business_relevance, a.header_json, a.text, a.error, a.duplicate_of, a.attempts,
        a.priority, a.requested_at, a.rubric, a.event_id, s.id AS source_id, s.name AS source_name, s.type AS source_type,
-       s.trust AS source_trust
-FROM articles a JOIN sources s ON s.id = a.source_id
+       s.trust AS source_trust, ev.story_id
+FROM articles a JOIN sources s ON s.id = a.source_id LEFT JOIN events ev ON ev.id = a.event_id
 """
 
 
@@ -90,7 +90,8 @@ def serialize(conn, rows: list[dict], include: set[str]) -> list[dict]:
         item: dict[str, Any] = {
             "id": r["id"],
             "ref": f"article:{r['id']}",
-            "event_id": r["event_id"],               # заполнится, когда появится кластеризация событий
+            "story_id": r.get("story_id"),            # сюжет события (карточка и анализ: GET /stories/{story_id})
+            "event_id": r["event_id"],               # событие (склейка статей, events.py); подробности — GET /events/{id}
             "url": r["url"],
             "source": {"id": r["source_id"], "name": r["source_name"], "type": r["source_type"],
                        "trust": r["source_trust"]},
@@ -285,6 +286,17 @@ def news_item(article_id: int, include: str | None = Query(None), conn=Depends(_
     if not rows:
         raise HTTPException(404, "article not found")
     return serialize(conn, rows, _include(include, {"facts", "numbers", "text", "header"}))[0]
+
+
+@router.get("/events/{event_id}")
+def event(event_id: int, conn=Depends(_conn)):
+    """Событие: первоисточник, число источников и все статьи, склеенные в него."""
+    from ..events import event_info
+
+    info = event_info(conn, event_id)
+    if info is None:
+        raise HTTPException(404, "event not found")
+    return info
 
 
 # --- разбор URL по запросу ----------------------------------------------------------

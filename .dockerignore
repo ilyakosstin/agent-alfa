@@ -1,0 +1,17 @@
+# Контекст сборки из корня (agent/Dockerfile.server): только то, что нужно образу
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.env
+.git
+data
+analit
+agent/runs
+agent/web/dist
+news_rating/var
+news_rating/tests
+news_rating/analysis
+news_rating/insights_searching
+*.pdf
+*.ipynb

@@ -1,0 +1,143 @@
+{
+  "version": "0.1-placeholder",
+  "schema": "industry_priors/1",
+  "note": "Уровни шкалы dependency_level по отраслевым тегам; дочерний тег наследует и переопределяет родителя.",
+  "priors": {
+    "INDUSTRY.A": {
+      "ENV.WEATHER_CLIMATE": 4,
+      "ECON.AGRI_PRICES": 3,
+      "ECON.FERTILIZERS_CHEM": 2,
+      "ECON.OIL_FUEL": 2,
+      "POL.TRADE_POLICY": 2,
+      "ECON.LOGISTICS": 2,
+      "POL.STATE_SUPPORT": 2,
+      "ECON.FX_USD_EUR": 2
+    },
+    "INDUSTRY.01.11": {
+      "ECON.AGRI_PRICES": 4,
+      "POL.TRADE_POLICY": 3,
+      "ECON.LOGISTICS": 3,
+      "ECON.FERTILIZERS_CHEM": 3
+    },
+    "INDUSTRY.B": {
+      "ECON.OIL_FUEL": 3,
+      "ECON.GAS": 2,
+      "POL.SANCTIONS": 3,
+      "ECON.FX_USD_EUR": 3,
+      "POL.GEOPOLITICS": 3,
+      "ENV.ECO_REGULATION": 2
+    },
+    "INDUSTRY.C": {
+      "ECON.SUPPLY_CHAIN": 2,
+      "ECON.ENERGY_TARIFFS": 2,
+      "SOC.LABOR_MARKET": 2,
+      "ECON.KEY_RATE": 1,
+      "ECON.FX_USD_EUR": 2
+    },
+    "INDUSTRY.10": {
+      "ECON.AGRI_PRICES": 3,
+      "ECON.CONSUMER_DEMAND": 2,
+      "ECON.ENERGY_TARIFFS": 2,
+      "SOC.LABOR_MARKET": 2,
+      "LEG.INDUSTRY_REGULATION": 2
+    },
+    "INDUSTRY.21": {
+      "LEG.INDUSTRY_REGULATION": 3,
+      "POL.LOCALIZATION": 3,
+      "SOC.HEALTH": 2,
+      "ECON.FX_USD_EUR": 2,
+      "ECON.GOV_SPENDING": 2
+    },
+    "INDUSTRY.23": {
+      "ECON.GAS": 3,
+      "ECON.REAL_ESTATE": 3,
+      "ENV.ECO_REGULATION": 3,
+      "ECON.ENERGY_TARIFFS": 2,
+      "ECON.LOGISTICS": 2
+    },
+    "INDUSTRY.24": {
+      "ECON.METALS": 4,
+      "ECON.ENERGY_TARIFFS": 3,
+      "POL.SANCTIONS": 3,
+      "POL.TRADE_POLICY": 3,
+      "ENV.ECO_REGULATION": 3
+    },
+    "INDUSTRY.D": {
+      "ECON.ENERGY_TARIFFS": 3,
+      "ECON.GAS": 3,
+      "LEG.ANTITRUST_PRICES": 3,
+      "ENV.ECO_REGULATION": 2,
+      "POL.STATE_SUPPORT": 2
+    },
+    "INDUSTRY.F": {
+      "ECON.REAL_ESTATE": 4,
+      "ECON.KEY_RATE": 3,
+      "ECON.GOV_SPENDING": 2,
+      "ECON.SUPPLY_CHAIN": 2,
+      "SOC.LABOR_MARKET": 2,
+      "LEG.INDUSTRY_REGULATION": 2,
+      "ECON.METALS": 2
+    },
+    "INDUSTRY.G": {
+      "ECON.CONSUMER_DEMAND": 3,
+      "ECON.FX_USD_EUR": 2,
+      "ECON.LOGISTICS": 2,
+      "ECON.KEY_RATE": 2,
+      "ECON.COMPETITION": 3,
+      "POL.TRADE_POLICY": 2
+    },
+    "INDUSTRY.46.46": {
+      "LEG.INDUSTRY_REGULATION": 3,
+      "ECON.GOV_SPENDING": 3,
+      "ECON.FX_USD_EUR": 3,
+      "POL.TRADE_POLICY": 3,
+      "POL.LOCALIZATION": 2
+    },
+    "INDUSTRY.H": {
+      "ECON.OIL_FUEL": 3,
+      "ECON.LOGISTICS": 3,
+      "POL.GEOPOLITICS": 2,
+      "POL.SANCTIONS": 2,
+      "SOC.LABOR_MARKET": 2
+    },
+    "INDUSTRY.I": {
+      "ECON.CONSUMER_DEMAND": 3,
+      "ECON.AGRI_PRICES": 2,
+      "SOC.LABOR_MARKET": 3,
+      "ECON.REAL_ESTATE": 2,
+      "LEG.LABOR_MIGRATION": 2,
+      "ECON.COMPETITION": 2
+    },
+    "INDUSTRY.J": {
+      "SOC.LABOR_MARKET": 3,
+      "TECH.IMPORT_ACCESS": 2,
+      "TECH.CYBER": 2,
+      "LEG.DATA_IT": 3,
+      "POL.STATE_SUPPORT": 2,
+      "ECON.ACTIVITY": 2,
+      "LEG.TAX": 2
+    },
+    "INDUSTRY.K": {
+      "ECON.KEY_RATE": 4,
+      "ECON.CREDIT_MARKET": 4,
+      "LEG.INDUSTRY_REGULATION": 3,
+      "POL.SANCTIONS": 2,
+      "TECH.CYBER": 3,
+      "ECON.ACTIVITY": 3
+    },
+    "INDUSTRY.L": {
+      "ECON.REAL_ESTATE": 4,
+      "ECON.KEY_RATE": 3,
+      "ECON.CONSUMER_DEMAND": 2
+    },
+    "INDUSTRY.Q": {
+      "LEG.INDUSTRY_REGULATION": 3,
+      "SOC.HEALTH": 2,
+      "ECON.GOV_SPENDING": 3
+    },
+    "INDUSTRY.O": {
+      "ECON.GOV_SPENDING": 4,
+      "LEG.PUBLIC_PROCUREMENT": 3
+    }
+  }
+}

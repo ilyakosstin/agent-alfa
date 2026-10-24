@@ -8,7 +8,7 @@ from typing import Any, Callable
 from lxml import html as lhtml
 from pydantic import BaseModel, Field
 
-from . import alfa, db
+from . import alfa, db, events
 from .body import Chunk, extract_body, make_chunks
 from .discovery import DiscoveryContext, Source, discover
 from .embeddings import Embedder
@@ -390,6 +390,24 @@ class Pipeline:
                 processed[k] = processed.get(k, 0) + v
             if not drain or not any(step.values()):
                 break
+        if self.cfg.stories.enabled and self.cfg.stories.clustering == "llm" and not self.llm.budget.exhausted():
+            try:
+                from . import stories
+                processed["story_articles"] = stories.cluster_pending(self.conn, self.s, self.llm, self.cfg.events.batch_size)["articles"]
+            except Exception:
+                log.exception("story clustering crashed", stage="stories")
+        if self.cfg.events.enabled:
+            try:
+                processed["events"] = sum(events.cluster_pending(self.conn, self.cfg.events,
+                                                                 self.cfg.events.batch_size).values())
+            except Exception:
+                log.exception("events crashed", stage="events")
+        if self.cfg.stories.enabled and not self.llm.budget.exhausted():
+            try:
+                from . import stories
+                processed["stories"] = stories.sync_stories(self.conn, self.s, self.llm, self.cfg.stories.batch_size)["synced"]
+            except Exception:
+                log.exception("stories crashed", stage="stories")
         summary = {
             "sources_polled": len(polled), "links_new": sum(p["new"] for p in polled), "processed": processed,
             "tokens": self.llm.run_tokens - tokens0, "cost_rub": round(self.llm.run_cost - cost0, 4),

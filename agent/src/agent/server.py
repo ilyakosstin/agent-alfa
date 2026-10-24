@@ -32,8 +32,10 @@ from .stub import stub_model
 
 cfg = load_config()
 app = FastAPI(title="Alfa news agent dashboard")
-# панель на $mol (../panel) в разработке открывается с дев-сервера MAM (:9080) и ходит сюда напрямую
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])
+from . import rating_api  # noqa: E402  (рейтинг сюжетов под бизнес: /api/rating/...)
+
+rating_api.init(cfg)
+app.include_router(rating_api.router)
 RUN_ID: contextvars.ContextVar[str | None] = contextvars.ContextVar("run_id", default=None)
 ROLES = ["owner", "ceo", "cfo", "treasurer", "accountant", "other"]
 VIEWS = ["facts", "narrative", "tags", "raw"]
@@ -212,6 +214,38 @@ def add_company(body: NewCompany):
         raise HTTPException(422, str(e)) from e
 
 
+class ImportCompany(BaseModel):
+    company_id: str
+    llm: bool = False
+    overwrite: bool = False
+
+
+@app.get("/api/dataset/companies")
+def dataset_companies(min_revenue_bln: float = 15, q: str = "", limit: int = 200):
+    """Компании из CSV кейса для импорта (по умолчанию — целевой сегмент от 15 млрд ₽)."""
+    from .company_import import dataset_available, list_dataset_companies
+
+    if not dataset_available(cfg.dataset_dir):
+        raise HTTPException(404, f"нет данных кейса в {cfg.dataset_dir}")
+    existing = set(_companies().ids())
+    return [r | {"imported": r["id"] in existing}
+            for r in list_dataset_companies(cfg.dataset_dir, min_revenue_bln * 1e9, q, limit)]
+
+
+@app.post("/api/companies/import", status_code=201)
+def import_from_dataset(body: ImportCompany):
+    """Профиль любой компании датасета: признаки, контрагенты, группа и связи считает код (LLM — только формулировки)."""
+    from .company_import import import_company
+
+    try:
+        return {"id": import_company(cfg.data_dir, cfg.dataset_dir, body.company_id, llm=body.llm and _llm_configured(),
+                                     overwrite=body.overwrite)}
+    except FileExistsError as e:
+        raise HTTPException(409, str(e)) from e
+    except (ValueError, FileNotFoundError) as e:
+        raise HTTPException(422, str(e)) from e
+
+
 def _jsonl(p: Path) -> list[dict]:
     return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()] if p.exists() else []
 
@@ -220,6 +254,94 @@ def _read(p: Path):
     if not p.exists():
         raise HTTPException(404, "не найдено")
     return json.loads(p.read_text(encoding="utf-8"))
+
+
+# --------------------------------------------------------------------------- клиентский экран (Альфа-Бизнес)
+
+@app.get("/api/client/{cid}/latest")
+def client_latest(cid: str, role: str | None = None):
+    """Последний успешный дайджест компании (сначала — для этой роли). Клиентский экран показывает его без ожидания."""
+    if not cfg.runs_dir.exists():
+        raise HTTPException(404, "дайджестов ещё нет")
+    best = None
+    for d in sorted(cfg.runs_dir.iterdir(), reverse=True):
+        if not d.is_dir() or d.name.startswith("eval_") or not (d / "digest.json").exists():
+            continue
+        run = json.loads((d / "run.json").read_text(encoding="utf-8")) if (d / "run.json").exists() else {}
+        if (run.get("company_id") or d.name.split("_", 2)[-1]) != cid or run.get("question"):
+            continue
+        if role is None or run.get("role") == role:
+            best = (d, run)
+            break
+        best = best or (d, run)
+    if best is None:
+        raise HTTPException(404, "дайджестов для компании ещё нет — запустите анализ")
+    d, run = best
+    return {"run_id": d.name, "role": run.get("role"), "stub": run.get("stub"),
+            "news_source": (run.get("settings") or {}).get("news_source") or cfg.news.source,
+            "digest": json.loads((d / "digest.json").read_text(encoding="utf-8")),
+            "chat": _jsonl(d / "chat.jsonl")}
+
+
+@app.get("/api/client/sources")
+def client_sources(refs: str, src: str = "mock"):
+    """Заголовок, издание, дата и URL первоисточника для ссылок article:/web: (для перехода к первоисточнику)."""
+    c = cfg.model_copy(update={"news": cfg.news.model_copy(update={"source": src if src in ("mock", "api") else "mock"})})
+    out = []
+    try:
+        news = make_news(c, now_for(c))
+    except Exception:  # noqa: BLE001 — news_parser недоступен: отдаём то, что есть
+        news = None
+    web = {x["slug"]: x for x in _jsonl(cfg.data_dir / "web/index.jsonl")}
+    for ref in [r for r in refs.split(",") if r][:30]:
+        base = ref.split("#")[0]
+        kind, _, rid = base.partition(":")
+        item = {"ref": ref}
+        if kind == "article" and news is not None:
+            a = news.get(rid)
+            if a:
+                item |= {"title": a.title, "source": a.source, "source_type": a.source_type, "url": a.url,
+                         "published_at": a.published_at.isoformat()}
+        elif kind == "web" and rid in web:
+            w = web[rid]
+            item |= {"title": w["title"], "source": w["domain"], "url": w["url"], "published_at": w["published_at"]}
+        out.append(item)
+    return out
+
+
+class FeedbackIn(BaseModel):
+    company_id: str
+    kind: str                              # useful | not_relevant | wrong_profile | hide | offer_click
+    item_title: str
+    run_id: str | None = None
+    user_role: str | None = None
+    sources: list[str] = []
+    comment: str | None = None
+
+
+FEEDBACK_KINDS = {"useful", "not_relevant", "wrong_profile", "hide", "offer_click"}
+
+
+@app.post("/api/feedback", status_code=201)
+def feedback(body: FeedbackIn):
+    """Обратная связь пользователя по карточке (критерий 08): пишется в runs/feedback.jsonl."""
+    if body.kind not in FEEDBACK_KINDS:
+        raise HTTPException(422, f"kind: {' | '.join(sorted(FEEDBACK_KINDS))}")
+    cfg.runs_dir.mkdir(parents=True, exist_ok=True)
+    rec = body.model_dump() | {"ts": datetime.now().isoformat(timespec="seconds")}
+    with (cfg.runs_dir / "feedback.jsonl").open("a", encoding="utf-8") as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    return {"ok": True}
+
+
+@app.get("/api/feedback")
+def feedback_list(company_id: str | None = None):
+    rows = _jsonl(cfg.runs_dir / "feedback.jsonl")
+    rows = [r for r in rows if company_id is None or r["company_id"] == company_id]
+    summary: dict[str, int] = {}
+    for r in rows:
+        summary[r["kind"]] = summary.get(r["kind"], 0) + 1
+    return {"items": rows, "summary": summary}
 
 
 @app.get("/api/data/news")

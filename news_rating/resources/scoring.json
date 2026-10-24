@@ -1,0 +1,93 @@
+{
+  "version": "1",
+  "schema": "scoring/1",
+  "factor_channel": {
+    "pair": "geometric",
+    "aggregation": "decay_nor",
+    "beta": 0.5,
+    "category_sens_cap": 0.5,
+    "max_factors_per_story": 6
+  },
+  "tag_channel": {
+    "idf": "smoothed",
+    "idf_min_companies": 10,
+    "role_mismatch_factor": 0.5,
+    "special": {
+      "mode": "embedding",
+      "weight": 0.5,
+      "description_factor": 0.7,
+      "embedder": "hash",
+      "thresholds": {
+        "hash": {
+          "lo": 0.15,
+          "hi": 0.29
+        },
+        "local:multilingual-e5-small": {
+          "lo": 0.8,
+          "hi": 0.88
+        },
+        "api": {
+          "lo": 0.75,
+          "hi": 0.85
+        }
+      }
+    },
+    "property_only_clause_factor": 0.5
+  },
+  "insight_channel": {
+    "candidate_min_tag_rel": 0.5,
+    "max_candidates": 5,
+    "pre_factor": 0.5,
+    "aggregation": "decay_nor",
+    "beta": 0.5
+  },
+  "channels": {
+    "w_factor": 1.0,
+    "w_insight": 0.7,
+    "w_tag": 0.4
+  },
+  "thresholds": {
+    "t_pre": 0.4,
+    "t_floor": 0.65,
+    "t_crit": 0.85
+  },
+  "stories": {
+    "window_hours": 72,
+    "candidate_weights": {
+      "embedding": 0.5,
+      "entities": 0.3,
+      "event_type": 0.2
+    },
+    "candidate_min": 0.3,
+    "auto_join_min": 0.88,
+    "join_min_level": 2,
+    "max_llm_candidates": 3,
+    "resynth_min_new_facts": 1,
+    "close_after_hours": 168,
+    "representatives": 2
+  },
+  "freshness": {
+    "half_life_hours": {
+      "operative": 48,
+      "tactical": 168,
+      "strategic": 504
+    },
+    "default_horizon": "tactical"
+  },
+  "llm": {
+    "roles": {
+      "story_card": "fast",
+      "story_impact": "strong",
+      "company_sens": "strong",
+      "pair_analysis": "strong",
+      "story_match": "fast",
+      "special_extract": "fast"
+    },
+    "daily_budget_rub": 40,
+    "max_workers": 6
+  },
+  "_calibration": {
+    "note": "Подобрано сеткой scripts/tune.py на mock/expectations.json (F0.5 по тирам shown/critical против разметки ≥2); на реальных данных пересмотреть.",
+    "date": "2026-10-24"
+  }
+}

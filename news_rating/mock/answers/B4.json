@@ -1,0 +1,60 @@
+{
+ "company_id": "B4",
+ "name": "«КерамСтрой» — завод керамического кирпича (Тульская область)",
+ "answers": {
+  "Q01": [
+   {
+    "tag": "INDUSTRY.23.32",
+    "share": 100
+   }
+  ],
+  "Q02": {
+   "b2b": 100
+  },
+  "Q03": [
+   "REGION.TULA"
+  ],
+  "Q04": [
+   "REGION.MOSCOW",
+   "REGION.MO",
+   "REGION.TULA",
+   "REGION.KALUGA",
+   "REGION.RYAZAN"
+  ],
+  "Q05": "none",
+  "Q07": "none",
+  "Q10": {
+   "raw": 10,
+   "energy": 33,
+   "staff": 15,
+   "logistics": 14,
+   "financing": 6,
+   "other": 22
+  },
+  "Q11": [
+   {
+    "tag": "COMMODITY.GAS",
+    "role": "INPUT"
+   },
+   {
+    "tag": "COMMODITY.BRICK",
+    "role": "OUTPUT"
+   }
+  ],
+  "Q12": "floating",
+  "Q13": "1_3",
+  "Q15": [
+   "capex"
+  ],
+  "Q18": [
+   "emissions"
+  ],
+  "Q19": "1_15",
+  "Q20": "mature",
+  "Q21": "5_15",
+  "Q23": [
+   "customer_conc"
+  ],
+  "Q24": "Хотим расширить линейку облицовочного кирпича и найти каналы сбыта вне многоэтажного жилья: частное строительство, торговые сети. Обжиг даёт выбросы фтора, есть разрешение на выбросы."
+ }
+}
