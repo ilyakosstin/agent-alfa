@@ -2,10 +2,22 @@ namespace $.$$ {
 
 	$mol_test( {
 
-		'agent entry points open the agent panel'( $ ) {
+		'news entry points open the feed'( $ ) {
 			const app = $bog_agentalfa_business.make( { $ } )
-			$mol_assert_equal( app.Nav_agent().uri(), app.agent_uri() )
-			$mol_assert_equal( app.Story_agent().uri(), app.agent_uri() )
+			$mol_assert_equal( app.Nav_agent().arg(), { news: 'feed' } )
+			$mol_assert_equal( app.Story_agent().arg(), { news: 'feed' } )
+		},
+
+		'importance levels and bank offer'() {
+			$mol_assert_equal( $bog_agentalfa_business_level( 0.8 ), [ 'Высокая важность', 'hi' ] )
+			$mol_assert_equal( $bog_agentalfa_business_level( 0.55 ), [ 'Средняя важность', 'mid' ] )
+			$mol_assert_equal( $bog_agentalfa_business_level( 0.2 ), [ 'Фон', 'lo' ] )
+			const item = {
+				title: 'ЦБ повысил ключевую ставку', importance: 0.8, actions: [], consequences: [],
+				what_happened: [], why_it_matters: [], bank_view: [], no_bank_view: true, sources: [], basis: [],
+			}
+			$mol_assert_equal( $bog_agentalfa_business_offer( item ).title, 'Кредит с фиксированной ставкой' )
+			$mol_assert_equal( $bog_agentalfa_business_offer( { ... item, title: 'Новые правила' } ).title, 'Персональный менеджер' )
 		},
 
 		'tasks in work with counters'( $ ) {

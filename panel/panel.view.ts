@@ -3,6 +3,7 @@ namespace $.$$ {
 	const titles: Record< string, string > = {
 		companies: 'Компании',
 		data: 'Мок-данные',
+		rating: 'Рейтинг сюжетов',
 		launch: 'Запустить агента',
 		runs: 'Прогоны',
 	}
@@ -15,6 +16,11 @@ namespace $.$$ {
 
 		override section_title( id: string ) {
 			return titles[ id ] ?? id
+		}
+
+		/** Экран клиента «Альфа-Бизнес»: на дев-сервере MAM — соседний модуль, на сервере — корень сайта. */
+		override client_uri() {
+			return this.$.$mol_dom_context.location.port === '9080' ? '../../business/-/index.html' : '/'
 		}
 
 		override now_text() {

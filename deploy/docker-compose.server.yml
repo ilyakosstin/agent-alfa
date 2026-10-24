@@ -1,6 +1,6 @@
 # Сервер: поверх корневого docker-compose.yml (news_parser + агент), запуск — deploy/deploy.sh:
 #   docker compose -f docker-compose.yml -f deploy/docker-compose.server.yml up -d --build
-# Сайт на $mol: / → главная Альфа-Бизнеса (business/-), оттуда — панель агента (panel/-); API агента — /api.
+# Сайт на $mol (собирается в образе агента): / — экран клиента «Альфа-Бизнес», /panel/ — консоль разработчика, /api — API.
 # HTTPS даёт общий caddy-docker-proxy сервера (сеть host) по меткам `caddy*` контейнера агента.
 # Наружу открыт только он; API news_parser, БД и агент слушают 127.0.0.1.
 services:
@@ -14,13 +14,9 @@ services:
   agent:
     ports: !override
       - "127.0.0.1:18080:8080"
-    volumes:
-      - ./business/-:/repo/business/-:ro      # сборки $mol кладёт deploy.sh
-      - ./panel/-:/repo/panel/-:ro
     labels:
       caddy: ${SITE:-agent-alfa.91.188.212.151.ip.giper.dev}
       caddy.encode: gzip
-      caddy.redir: "/ /business/-/index.html"
       caddy.reverse_proxy: 127.0.0.1:18080
       caddy.reverse_proxy.flush_interval: "-1"   # SSE /api/runs/{id}/events — без буферизации
 

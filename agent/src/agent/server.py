@@ -1,6 +1,6 @@
 """HTTP-API дашборда: данные, создание компаний, запуск агента с живой лентой действий, уточняющие вопросы.
 
-Запуск: python -m agent.server [--port 8080]; статику собранного фронтенда (web/dist) отдаёт сам.
+Запуск: python -m agent.server [--port 8080]; фронтенд на $mol (собранные business/- и panel/-) отдаёт сам.
 """
 from __future__ import annotations
 
@@ -554,26 +554,15 @@ def ask(run_id: str, body: AskIn):
 
 # --------------------------------------------------------------------------- статика фронтенда
 
-# сборка панели на $mol (bog/agent-alfa/panel/-): http://127.0.0.1:8080/mol/index.html
-MOL_DIST = ROOT.parent / "panel" / "-"
-if MOL_DIST.exists():
-    app.mount("/mol", StaticFiles(directory=MOL_DIST, html=True), name="mol")
-
-# сборки $mol по путям как в MAM — относительные ссылки между ними работают: /business/-/index.html → /panel/-/index.html
-for name in ("business", "panel"):
-    if (ROOT.parent / name / "-").exists():
-        app.mount(f"/{name}/-", StaticFiles(directory=ROOT.parent / name / "-", html=True), name=f"mol_{name}")
-
-DIST = ROOT / "web" / "dist"
-if DIST.exists():
-    app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
-
-    @app.get("/{path:path}")
-    def spa(path: str):
-        if path.startswith("api/"):
-            raise HTTPException(404, "not found")
-        f = DIST / path
-        return FileResponse(f if path and f.is_file() else DIST / "index.html")
+# Фронтенд на $mol (MAM): сборки business/- и panel/- (в Docker собираются в agent/Dockerfile.server, локально — дев-сервер MAM).
+#   /          — экран клиента «Альфа-Бизнес» с новостями для бизнеса (bog/agent-alfa/business)
+#   /panel/    — консоль разработчика: компании, данные, рейтинг сюжетов, запуск, прогоны (bog/agent-alfa/panel)
+# Монтируется после всех /api-маршрутов: «/» перехватывает только то, что API не обработал.
+MOL = {"panel": ROOT.parent / "panel" / "-", "business": ROOT.parent / "business" / "-"}
+if MOL["panel"].exists():
+    app.mount("/panel", StaticFiles(directory=MOL["panel"], html=True), name="panel")
+if MOL["business"].exists():
+    app.mount("/", StaticFiles(directory=MOL["business"], html=True), name="business")
 
 
 def main() -> None:

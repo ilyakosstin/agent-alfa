@@ -1,11 +1,15 @@
-# Сервер агента с веб-интерфейсом (консоль разработчика + клиентский экран) и базой знаний ../rag.
-# Контекст сборки — корень репозитория (нужны agent/, rag/ и news_rating/): см. ../docker-compose.yml.
-FROM node:20-slim AS web
-WORKDIR /web
-COPY agent/web/package.json agent/web/package-lock.json ./
-RUN npm ci --no-audit --no-fund
-COPY agent/web ./
-RUN npm run build
+# Сервер агента с веб-интерфейсом на $mol (экран клиента «Альфа-Бизнес» + консоль разработчика) и базой знаний ../rag.
+# Контекст сборки — корень репозитория (нужны agent/, rag/, news_rating/, business/, panel/): см. ../docker-compose.yml.
+
+# Фронтенд: сборка в монорепозитории MAM (https://github.com/hyoo-ru/mam); $mol MAM клонирует при сборке (нужна сеть)
+FROM node:24 AS mol
+WORKDIR /mam
+RUN git clone --depth 1 https://github.com/hyoo-ru/mam.git . && npm install --no-audit --no-fund
+COPY business bog/agent-alfa/business/
+COPY panel bog/agent-alfa/panel/
+RUN npx mam bog/agent-alfa/business bog/agent-alfa/panel \
+    && test -f bog/agent-alfa/business/-/web.js && test -f bog/agent-alfa/panel/-/web.js \
+    && rm -f bog/agent-alfa/*/-/*.test.js* bog/agent-alfa/*/-/node.* bog/agent-alfa/*/-/*.map
 
 FROM python:3.12-slim
 COPY --from=ghcr.io/astral-sh/uv:0.5.11 /uv /usr/local/bin/uv
@@ -33,7 +37,8 @@ COPY agent/config.yaml agent/scoring.yaml ./
 COPY agent/prompts ./prompts
 COPY agent/mock_data ./mock_data
 COPY agent/scripts ./scripts
-COPY --from=web /web/dist ./web/dist
+COPY --from=mol /mam/bog/agent-alfa/business/- /repo/business/-
+COPY --from=mol /mam/bog/agent-alfa/panel/- /repo/panel/-
 RUN uv sync --frozen --group web --group rag
 
 EXPOSE 8080
