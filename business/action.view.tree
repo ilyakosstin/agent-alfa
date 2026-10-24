@@ -1,0 +1,7 @@
+$bog_agentalfa_business_action $mol_button_minor
+	Icon $mol_icon
+	title \
+	sub /
+		<= Icon
+		<= Title $mol_view
+			sub / <= title

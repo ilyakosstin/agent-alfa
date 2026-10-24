@@ -1,0 +1,287 @@
+$bog_agentalfa_business $mol_view
+	agent_uri \../../panel/-/index.html
+	sub /
+		<= Side $mol_view
+			sub /
+				<= Brand $mol_view
+					sub /
+						<= Logo $mol_view
+							sub / \А
+						<= Brand_title $mol_view
+							sub / \Альфа-Бизнес
+				<= Nav_all $bog_agentalfa_business_nav
+					Icon <= Nav_all_icon $mol_icon_view_grid_outline
+					title \Все сервисы
+				<= Nav_main $mol_list
+					rows /
+						<= Nav_requests $bog_agentalfa_business_nav
+							Icon <= Nav_requests_icon $mol_icon_file_document_edit_outline
+							title \Заявки
+							badge \Новое
+						<= Nav_payment $bog_agentalfa_business_nav
+							Icon <= Nav_payment_icon $mol_icon_plus
+							title \Новый платёж
+						<= Nav_feed $bog_agentalfa_business_nav
+							Icon <= Nav_feed_icon $mol_icon_inbox_arrow_down_outline
+							title \Лента операций
+						<= Nav_pending $bog_agentalfa_business_nav
+							Icon <= Nav_pending_icon $mol_icon_history
+							title \Платежи в работе
+						<= Nav_import $bog_agentalfa_business_nav
+							Icon <= Nav_import_icon $mol_icon_file_import_outline
+							title \Импорт реестров
+						<= Nav_statement $bog_agentalfa_business_nav
+							Icon <= Nav_statement_icon $mol_icon_file_document_outline
+							title \Выписка
+						<= Nav_accounts $bog_agentalfa_business_nav
+							Icon <= Nav_accounts_icon $mol_icon_text_box_outline
+							title \Счета
+						<= Nav_partners $bog_agentalfa_business_nav
+							Icon <= Nav_partners_icon $mol_icon_account_multiple_outline
+							title \Контрагенты
+						<= Nav_certs $bog_agentalfa_business_nav
+							Icon <= Nav_certs_icon $mol_icon_file_chart_outline
+							title \Справки
+						<= Nav_invoices $bog_agentalfa_business_nav
+							Icon <= Nav_invoices_icon $mol_icon_receipt_text_outline
+							title \Счета на оплату
+						<= Nav_cards $bog_agentalfa_business_nav
+							Icon <= Nav_cards_icon $mol_icon_credit_card_outline
+							title \Карты
+						<= Nav_agent $bog_agentalfa_business_nav
+							uri <= agent_uri
+							Icon <= Nav_agent_icon $mol_icon_newspaper_variant_outline
+							title \Новости для бизнеса
+							badge \AI
+				<= Nav_extra $mol_list
+					rows /
+						<= Nav_tenders $bog_agentalfa_business_nav
+							Icon <= Nav_tenders_icon $mol_icon_trophy_outline
+							title \Госзакупки
+				<= Nav_settings $bog_agentalfa_business_nav
+					Icon <= Nav_settings_icon $mol_icon_cog_outline
+					title \Настроить меню
+		<= Main $mol_scroll
+			sub /
+				<= Content $mol_view
+					sub /
+						<= Top $mol_view
+							sub /
+								<= Mail $mol_button_minor
+									hint \Письма
+									sub / <= Mail_icon $mol_icon_email_outline
+								<= Bell $mol_button_minor
+									hint \Уведомления
+									sub / <= Bell_icon $mol_icon_bell_outline
+								<= Company $mol_button_minor
+									sub /
+										<= Company_logos $mol_view
+											sub /
+												<= Company_logo_1 $mol_view
+												<= Company_logo_2 $mol_view
+												<= Company_logo_3 $mol_view
+												<= Company_logo_4 $mol_view
+										<= Company_info $mol_view
+											sub /
+												<= Company_title $mol_view
+													sub / \Мои компании
+												<= Company_owner $mol_view
+													sub / \Набоков И.Д.
+								<= User $mol_button_minor
+									sub /
+										<= User_avatar $mol_view
+											sub / \АБ
+										<= User_name $mol_view
+											sub / \Альфа Босс
+								<= Dock $mol_button_minor
+									hint \Свернуть меню
+									sub / <= Dock_icon $mol_icon_dock_left
+						<= Actions $mol_view
+							sub /
+								<= Download $bog_agentalfa_business_action
+									Icon <= Download_icon $mol_icon_file_document_outline
+									title \Скачать выписку
+								<= Import $bog_agentalfa_business_action
+									Icon <= Import_icon $mol_icon_file_import_outline
+									title \Импорт платежей
+								<= Create $bog_agentalfa_business_action
+									Icon <= Create_icon $mol_icon_file_plus_outline
+									title \Создать платёж
+								<= More $mol_button_minor
+									title \Ещё
+						<= Hero $mol_view
+							sub /
+								<= Balance_block $mol_view
+									sub /
+										<= Balance $mol_view
+											sub /
+												<= Balance_scope $mol_view
+													sub / \В 7 компаниях
+												<= Balance_total $mol_view
+													sub / \2 524 550 000,00 RUB
+												<= Balance_overdraft $mol_view
+													sub / \↳ 10 800 570 344,95 RUB с овердрафтом
+												<= Currencies $mol_view
+													sub /
+														<= Currency_cny $mol_view
+															sub / \4 000,00 CNY
+														<= Currency_kzt $mol_view
+															sub / \40 000,00 KZT
+														<= Currency_more $mol_view
+															sub / \+5
+												<= Offer $mol_view
+													sub /
+														<= Offer_icon $mol_icon_plus
+														<= Offer_text $mol_view
+															sub / \Переводите себе бесплатно
+														<= Offer_sum $mol_view
+															sub / \5 000 000 ₽
+														<= Offer_tag $mol_view
+															sub / \Одобрено
+												<= Shortcuts $mol_view
+													sub /
+														<= Shortcut_accounts $mol_view
+															sub /
+																<= Shortcut_accounts_icon $mol_icon_text_box_outline
+																<= Shortcut_accounts_text $mol_view
+																	sub /
+																		<= Shortcut_accounts_title $mol_view
+																			sub / \Счета
+																		<= Shortcut_accounts_sub $mol_view
+																			sub / \2 в рублях, 2 в валюте
+														<= Shortcut_cards $mol_view
+															sub /
+																<= Shortcut_cards_icon $mol_icon_credit_card_outline
+																<= Shortcut_cards_text $mol_view
+																	sub /
+																		<= Shortcut_cards_title $mol_view
+																			sub / \Бизнес-карты
+																		<= Shortcut_cards_sub $mol_view
+																			sub / \Реквизиты и операции
+										<= Balance_links $mol_view
+											sub /
+												<= Requisites $mol_button_minor
+													title \Реквизиты
+												<= Tariff $mol_button_minor
+													title \Тариф
+								<= Tasks $mol_list
+									rows <= tasks /
+										<= Tasks_title $mol_view
+											sub / \Дела в работе
+								<= Promo $mol_view
+									sub /
+										<= Promo_title $mol_view
+											sub / \Умная карта для всех
+										<= Promo_text $mol_view
+											sub / \Кэшбэк, бонусы и удобные платежи
+										<= Promo_card $mol_view
+											sub /
+												<= Promo_number $mol_view
+													sub / \1010 0 1010 0
+										<= Promo_tag $mol_view
+											sub / \Для 3 компаний
+						<= Tabs_bar $mol_view
+							sub /
+								<= Tabs $mol_view
+									sub <= tabs /
+								<= Tabs_tools $mol_view
+									sub /
+										<= Eye $mol_button_minor
+											hint \Показать суммы
+											sub / <= Eye_icon $mol_icon_eye_outline
+										<= Eye_off $mol_button_minor
+											hint \Скрыть суммы
+											sub / <= Eye_off_icon $mol_icon_eye_off_outline
+										<= Widgets_settings $mol_button_minor
+											hint \Настроить виджеты
+											sub / <= Widgets_settings_icon $mol_icon_cog_outline
+						<= Widgets $mol_view
+							sub /
+								<= Requests $mol_view
+									sub /
+										<= Requests_head $mol_view
+											sub /
+												<= Requests_title $mol_view
+													sub / \Активные заявки
+												<= Requests_count $mol_view
+													sub / <= requests_count 0
+												<= Requests_more $mol_icon_chevron_right
+										<= Requests_list $mol_list
+											rows <= requests /
+								<= Convert $mol_view
+									sub /
+										<= Convert_head $mol_view
+											sub /
+												<= Convert_title $mol_view
+													sub / \Конвертация
+												<= Convert_more $mol_icon_chevron_right
+										<= Rates $mol_view
+											sub <= rates /
+								<= Story_agent $mol_link
+									uri <= agent_uri
+									sub /
+										<= Story_agent_badge $mol_view
+											sub / \AI
+										<= Story_agent_title $mol_view
+											sub / \Что важно для бизнеса сегодня
+										<= Story_agent_icon $mol_icon_newspaper_variant_outline
+								<= Story_money $mol_view
+									sub /
+										<= Story_money_title $mol_view
+											sub / \Как получить деньги на бизнес
+		<= Chat $mol_button_minor
+			hint \Чат с банком
+			sub /
+				<= Chat_icon $mol_icon_message_processing
+				<= Chat_badge $mol_view
+					sub / \1
+	Tab* $mol_view
+		attr *
+			^
+			bog_agentalfa_business_tab_current <= tab_current* false
+		sub / <= tab_title* \
+	Task* $mol_view
+		attr *
+			^
+			bog_agentalfa_business_task_tone <= task_tone* \
+		sub /
+			<= Task_title* $mol_view
+				sub / <= task_title* \
+			<= Task_count* $mol_view
+				sub / <= task_count* 0
+	Request* $mol_view
+		sub /
+			<= Request_title* $mol_view
+				sub / <= request_title* \
+			<= Request_row* $mol_view
+				sub /
+					<= Request_amount* $mol_view
+						sub / <= request_amount* \
+					<= Request_status* $mol_view
+						sub / <= request_status* \
+			<= Request_meta* $mol_view
+				sub /
+					<= Request_info* $mol_view
+						sub / <= request_info* \
+					<= Request_step* $mol_view
+						sub / <= request_step* \
+	Rate_head $mol_view
+		sub /
+			<= Rate_head_pair $mol_view
+				sub / \Валюта
+			<= Rate_head_sell $mol_view
+				sub / \Продать
+			<= Rate_head_buy $mol_view
+				sub / \Купить
+	Rate* $mol_view
+		sub /
+			<= Rate_pair* $mol_view
+				sub /
+					<= Rate_flag* $mol_view
+						sub / <= rate_flag* \
+					<= Rate_pair_title* $mol_view
+						sub / <= rate_pair* \
+			<= Rate_sell* $mol_view
+				sub / <= rate_sell* \
+			<= Rate_buy* $mol_view
+				sub / <= rate_buy* \
