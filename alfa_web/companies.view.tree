@@ -4,6 +4,10 @@ $bog_agentalfa_alfa_web_companies $mol_book2
 		<= List $mol_page
 			title \Компании
 			tools /
+				<= Reseed $mol_button_minor
+					hint \Вернуть стандартные компании (моки) в исходное состояние
+					title \Сбросить моки
+					click? <=> reseed? null
 				<= Import_link $mol_link
 					arg <= import_arg *
 					sub / <= import_title \Из данных кейса

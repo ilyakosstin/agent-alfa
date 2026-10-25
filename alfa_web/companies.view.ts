@@ -2,6 +2,16 @@ namespace $.$$ {
 
 	export class $bog_agentalfa_alfa_web_companies extends $.$bog_agentalfa_alfa_web_companies {
 
+		override reseed() {
+			$mol_wire_async( this ).reseed_run()
+		}
+
+		reseed_run() {
+			this.api().post( '/companies/seed', { overwrite: true } )
+			this.api().reload( '/companies' )
+		}
+
+
 		form_open() {
 			return this.$.$mol_state_arg.value( 'form' ) === 'company'
 		}
