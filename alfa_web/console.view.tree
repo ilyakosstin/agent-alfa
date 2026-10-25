@@ -1,0 +1,54 @@
+$bog_agentalfa_alfa_web_console $mol_book2_catalog
+	param \section
+	menu_title \Агент новостей
+	api $bog_agentalfa_alfa_web_api
+	Parser $bog_agentalfa_alfa_web_parser_api
+		agent_base <= parser_agent_base \
+		parser_up <= parser_up true
+	menu_foot /
+		<= Foot $mol_list
+			rows /
+				<= Client $mol_link
+					arg * section null
+					title \Экран клиента →
+				<= Now $mol_view
+					sub / <= now_text \
+				<= Pipe $mol_view
+					attr *
+						^
+						bog_agentalfa_alfa_web_tone <= pipe_tone \warn
+					sub / <= pipe_text \
+				<= Parser_state $mol_view
+					attr *
+						^
+						bog_agentalfa_alfa_web_tone <= parser_tone \warn
+					sub / <= parser_text \
+				<= Llm $mol_view
+					attr *
+						^
+						bog_agentalfa_alfa_web_tone <= llm_tone \warn
+					sub / <= llm_text \
+	spreads *
+		pipeline <= Pipeline $bog_agentalfa_alfa_web_pipeline
+			api <= api
+		kb <= Kb $bog_agentalfa_alfa_web_kb
+			api <= api
+		companies <= Companies $bog_agentalfa_alfa_web_companies
+			api <= api
+		data <= Data $bog_agentalfa_alfa_web_data
+			api <= api
+		rating <= Rating $bog_agentalfa_alfa_web_rating
+			api <= api
+		launch <= Launch $bog_agentalfa_alfa_web_launch
+			api <= api
+		runs <= Runs $bog_agentalfa_alfa_web_runs
+			api <= api
+		parser_overview <= Parser_overview $bog_agentalfa_alfa_web_parser_overview
+			api <= Parser
+		parser_sources <= Parser_sources $bog_agentalfa_alfa_web_parser_sources
+			api <= Parser
+		parser_articles <= Parser_articles $bog_agentalfa_alfa_web_parser_articles
+			api <= Parser
+		parser_llm <= Parser_llm $bog_agentalfa_alfa_web_parser_llm
+			api <= Parser
+	spread_title* <= section_title* \

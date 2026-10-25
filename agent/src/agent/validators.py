@@ -22,8 +22,18 @@ def check_claim(deps: AgentDeps, c: Claim, where: str) -> list[str]:
         bad = [r for r in c.refs if not r.startswith(_PREFIX[c.origin])]
         if bad:
             errs.append(f"{where}: origin={c.origin} допускает только ссылки {'/'.join(_PREFIX[c.origin])}, а не {bad}")
-    elif not c.refs:
+    elif not c.refs and not c.bank_facts:
         errs.append(f"{where}: для model_inference укажи в refs данные, из которых следует вывод")
+    if c.bank_facts and c.origin != "model_inference":
+        errs.append(f"{where}: bank_facts допустимы только у model_inference")
+    for k, f in enumerate(c.bank_facts):
+        w = f"{where}.bank_facts[{k}]"
+        if not f.ref.startswith("alfa:"):
+            errs.append(f"{w}: ref должен быть alfa:<doc>#pNN, а не {f.ref}")
+        elif e := deps.ref_error(f.ref):
+            errs.append(f"{w}: {e}")
+        elif not (t := deps.resolve_text(f.ref)) or normalize(f.quote) not in normalize(t):
+            errs.append(f"{w}: цитата не найдена дословно в {f.ref}: «{f.quote[:80]}»")
     if c.origin in ("news_fact", "alfa_view"):
         if not c.quote:
             errs.append(f"{where}: для {c.origin} обязательна дословная quote")
@@ -56,14 +66,10 @@ def check_insight(deps: AgentDeps, it: Insight, i: int) -> list[str]:
             errs += check_claim(deps, c, f"{w}.{name}[{j}]")
     if not any(c.origin == "company_data" for c in it.why_it_matters):
         errs.append(f"{w}.why_it_matters: нужен хотя бы один claim с origin=company_data (факт о компании)")
-    if not it.actions:
+    if not it.actions and deps.mode != "quick":
         errs.append(f"{w}: пустое поле actions")
     if not it.basis:
         errs.append(f"{w}: пустое поле basis")
-    if not it.bank_view and not it.no_bank_view:
-        errs.append(f"{w}: bank_view пуст — найди позицию банка (search_alfa_kb) или поставь no_bank_view=true")
-    if it.bank_view and it.no_bank_view:
-        errs.append(f"{w}: no_bank_view=true, но bank_view не пуст")
     return errs
 
 

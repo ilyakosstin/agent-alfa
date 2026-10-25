@@ -1,0 +1,36 @@
+$bog_agentalfa_alfa_web_companies $mol_book2
+	api $bog_agentalfa_alfa_web_api
+	pages /
+		<= List $mol_page
+			title \Компании
+			tools /
+				<= Import_link $mol_link
+					arg <= import_arg *
+					sub / <= import_title \Из данных кейса
+				<= Add $mol_link
+					arg <= add_arg *
+					sub / <= add_title \+ Добавить компанию
+			body <= list_body /
+				<= Form $bog_agentalfa_alfa_web_company_form
+					api <= api
+				<= Import $bog_agentalfa_alfa_web_company_import
+					api <= api
+				<= Cards $mol_view
+					sub <= cards /
+		<= Company $bog_agentalfa_alfa_web_company
+			api <= api
+			id <= company_id \
+	Card* $mol_link
+		arg <= card_arg* *
+		sub /
+			<= Card_title* $mol_view
+				sub / <= card_title* \
+			<= Card_meta* $mol_view
+				sub / <= card_meta* \
+			<= Card_tags* $mol_view
+				sub <= card_tags* /
+			<= Card_products* $mol_view
+				sub <= card_products* /
+	Tag* $bog_agentalfa_alfa_web_tag
+		text <= tag_text* \
+		tone <= tag_tone* \

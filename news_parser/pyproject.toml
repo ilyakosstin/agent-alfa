@@ -49,5 +49,13 @@ packages = ["src/news_parser"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 
+# В Docker (Linux) — CPU-сборка torch без CUDA (~200 МБ вместо ~2,5 ГБ)
 [tool.uv.sources]
 alfa-news-rating = { path = "../news_rating", editable = true }
+# На Linux (Docker, сервер) — CPU-сборка torch без CUDA (~200 МБ вместо ~2,5 ГБ); как в ../rag
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

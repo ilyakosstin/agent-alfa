@@ -80,11 +80,13 @@
       "story_impact": "strong",
       "company_sens": "strong",
       "pair_analysis": "strong",
+      "pair_analysis_batch": "strong",
       "story_match": "fast",
       "special_extract": "fast"
     },
     "daily_budget_rub": 40,
-    "max_workers": 6
+    "max_workers": 6,
+    "pair_batch_size": 5
   },
   "_calibration": {
     "note": "Подобрано сеткой scripts/tune.py на mock/expectations.json (F0.5 по тирам shown/critical против разметки ≥2); на реальных данных пересмотреть.",

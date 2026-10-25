@@ -1,0 +1,32 @@
+$bog_agentalfa_alfa_web_pipeline_progress $mol_list
+	api $bog_agentalfa_alfa_web_api
+	rows /
+		<= Head $mol_view
+			sub /
+				<= Caption $mol_view
+					sub / <= caption \
+				<= Verbose $mol_check_box
+					title \подробный вывод
+					checked? <=> verbose? false
+				<= All_cycles $mol_link
+					arg *
+						pcycle null
+					sub / <= all_title \
+		<= Rows $mol_list
+			rows <= list_rows /
+			Empty <= Empty $mol_view
+				sub / \Событий пока нет — запустите цикл.
+	Row* $mol_view
+		attr *
+			bog_agentalfa_alfa_web_pipeline_level <= row_level* \
+		sub <= row_sub* /
+			<= Row_time* $mol_view
+				sub / <= row_time* \
+			<= Row_stage* $bog_agentalfa_alfa_web_tag
+				text <= row_stage* \
+				tone <= row_tone* \
+			<= Row_text* $mol_view
+				sub / <= row_text* \
+			<= Row_run* $mol_link
+				arg <= row_run_arg* *
+				sub / <= row_run_title* \

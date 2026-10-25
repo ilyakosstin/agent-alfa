@@ -1,0 +1,41 @@
+$bog_agentalfa_alfa_web_pipeline_feed $mol_list
+	api $bog_agentalfa_alfa_web_api
+	rows /
+		<= Filters $mol_view
+			sub /
+				<= Company $mol_select
+					value? <=> company? \
+					dictionary <= company_dict *
+				<= State $mol_select
+					value? <=> state? \
+					dictionary <= state_dict *
+		<= Deep_box $mol_view
+			sub /
+				<= Deep_all $mol_button_major
+					title <= deep_all_title \Провести глубокий анализ
+					enabled <= deep_all_enabled true
+					click? <=> deep_all? null
+				<= Deep_hint $mol_view
+					sub / <= deep_hint \
+		<= Deep_error $mol_view
+			attr *
+				bog_agentalfa_alfa_web_alert true
+			sub / <= deep_error? \
+		<= Summary $mol_text
+			text <= summary \
+		<= Rows $mol_list
+			rows <= list_rows /
+			Empty <= Empty $mol_view
+				sub / <= empty_text \
+	Row* $mol_link
+		arg <= row_arg* *
+		sub /
+			<= Row_title* $mol_view
+				sub / <= row_title* \
+			<= Row_meta* $mol_view
+				sub / <= row_meta* \
+			<= Row_tags* $mol_view
+				sub <= row_tags* /
+	Tag* $bog_agentalfa_alfa_web_tag
+		text <= tag_text* \
+		tone <= tag_tone* \

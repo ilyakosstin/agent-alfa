@@ -1,0 +1,94 @@
+$bog_agentalfa_alfa_web_launch $mol_page
+	api $bog_agentalfa_alfa_web_api
+	title \Запустить агента
+	body /
+		<= Form $mol_list
+			rows <= form_rows /
+				<= Company_field $mol_form_field
+					name \Компания
+					control <= Company $mol_select
+						value? <=> company? \
+						dictionary <= company_dict *
+				<= Role_field $mol_form_field
+					name \Роль пользователя
+					control <= Role $mol_select
+						value? <=> role? \
+						dictionary <= role_dict *
+				<= Role_hint $mol_view
+					sub / \Роль влияет на то, какие события агент считает важными и какие действия предлагает.
+				<= Question_field $mol_form_field
+					name \Вопрос (необязательно — без него агент соберёт дайджест за неделю)
+					control <= Question $mol_textarea
+						hint \Например: как изменение ставки скажется на нашем лизинге?
+						value? <=> question? \
+				<= View_field $mol_form_field
+					name \Режим профиля компании
+					control <= View $mol_select
+						value? <=> view? \
+						dictionary <= view_dict *
+				<= Sources_title $mol_view
+					sub / \Что настоящее, а что mock
+				<= Ai_field $mol_form_field
+					name \AI-выводы — кто пишет дайджест и ответы
+					control <= Ai $mol_switch
+						value? <=> ai? \
+						options *
+							llm \LLM
+							stub \Заглушка (mock)
+						option_enabled* <= ai_enabled* true
+				<= News_field $mol_form_field
+					name \Лента новостей — откуда агент берёт новости
+					control <= News $mol_switch
+						value? <=> news? \
+						options *
+							api \news_parser
+						option_enabled* <= news_enabled* true
+				<= News_hint $mol_view
+					sub / <= news_hint \
+				<= Alfa_field $mol_form_field
+					name \База знаний Альфы — позиция банка по теме
+					control <= Alfa $mol_switch
+						value? <=> alfa? \
+						options *
+							mock \mock
+							rag \RAG + LLM
+							rag_bm25 \RAG без LLM
+							real \сырые .md
+							both \mock + сырые
+						option_enabled* <= alfa_enabled* true
+				<= Alfa_hint $mol_view
+					sub / <= alfa_hint \
+				<= Mock_only $mol_view
+					sub / \Профили компаний и макро-данные пока только mock; поиск в интернете выключен (боевые источники — см. agent/TODO.md). Новости — только настоящие, из news_parser.
+				<= Model_field $mol_form_field
+					name \Модель (id; пусто — из agent/.env)
+					control <= Model $mol_string
+						hint <= model_default \
+						value? <=> model? \
+				<= Tokens_field $mol_form_field
+					name \Лимит токенов одного ответа модели (0 — по умолчанию провайдера)
+					control <= Tokens $mol_number
+						value_min 0
+						value? <=> max_tokens? +NaN
+				<= Limits $mol_view
+					sub /
+						<= Calls_field $mol_form_field
+							name \Макс. вызовов инструментов
+							control <= Calls $mol_number
+								value_min 1
+								value? <=> max_calls? +NaN
+						<= Requests_field $mol_form_field
+							name \Макс. запросов к модели
+							control <= Requests $mol_number
+								value_min 1
+								value? <=> max_requests? +NaN
+				<= Limits_hint $mol_view
+					sub / \При достижении лимита прогон останавливается, но всё найденное показывается как промежуточный результат. Ошибка IncompleteToolCall — ответ не влез в лимит токенов: увеличьте его.
+				<= Error $mol_view
+					attr *
+						bog_agentalfa_alfa_web_alert true
+					sub / <= error? \
+				<= Start $mol_button_major
+					title <= start_title \Запустить
+					enabled <= start_enabled true
+					click? <=> start? null

@@ -1,0 +1,58 @@
+$bog_agentalfa_alfa_web_rating $mol_book2
+	api $bog_agentalfa_alfa_web_api
+	Store $bog_agentalfa_alfa_web_rating_store
+		api <= api
+	pages /
+		<= Main $mol_page
+			title \Рейтинг сюжетов под бизнес
+			tools /
+				<= Dataset $mol_select
+					value? <=> ds? \
+					dictionary <= datasets *
+			body /
+				<= Intro $mol_view
+					sub / \Теги (фасеты + деревья + SPECIAL) · векторы факторов риска (сила влияния × зависимость, без знака) · инсайты · ИИ-проверка пары. Модуль news_rating.
+				<= Tab $mol_switch
+					value? <=> tab? \overview
+					options *
+						overview \Обзор и конвейер
+						profiles \Компании
+						stories \Сюжеты
+						rank \Рейтинг
+						quality \Качество
+						resources \Справочники
+						llm \LLM
+						jobs \Задачи
+				<= Tab_body $mol_view
+					sub / <= Current $mol_view
+		<= Detail $mol_page
+			title <= detail_title \
+			tools /
+				<= Close $mol_link
+					arg <= close_arg *
+					sub / <= Close_icon $mol_icon_close
+			body / <= Detail_body $mol_view
+	Overview $bog_agentalfa_alfa_web_rating_overview
+		store <= Store
+	Profiles $bog_agentalfa_alfa_web_rating_profiles
+		store <= Store
+	Stories $bog_agentalfa_alfa_web_rating_stories
+		store <= Store
+	Rank $bog_agentalfa_alfa_web_rating_rank
+		store <= Store
+	Quality $bog_agentalfa_alfa_web_rating_quality
+		store <= Store
+	Resources $bog_agentalfa_alfa_web_rating_resources
+		store <= Store
+	Llm $bog_agentalfa_alfa_web_rating_llm
+		store <= Store
+	Jobs $bog_agentalfa_alfa_web_rating_jobs
+		store <= Store
+	Profile $bog_agentalfa_alfa_web_rating_profile
+		store <= Store
+	Story $bog_agentalfa_alfa_web_rating_story
+		store <= Store
+	Job $bog_agentalfa_alfa_web_rating_job
+		store <= Store
+	Onboard $bog_agentalfa_alfa_web_rating_onboard
+		store <= Store

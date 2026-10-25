@@ -1,0 +1,13 @@
+{
+ "embedder": "intfloat/multilingual-e5-base",
+ "embedder_dim": 768,
+ "nli": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+ "nli_device": "cpu",
+ "tags_count": 108,
+ "built_at_unix": 1792871708.330952,
+ "timing_sec": {
+  "embedder_load": 6.84,
+  "nli_load": 2.28,
+  "tag_embeddings": 0.7
+ }
+}

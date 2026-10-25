@@ -1,11 +1,10 @@
-# Единый запуск решения: PostgreSQL + news_parser (worker и API :8000) + агент с веб-интерфейсом на React (:8080)
-# + дашборд парсера на $mol (:9080).
+# Единый запуск решения: PostgreSQL + news_parser (worker и API :8000) + агент с веб-интерфейсом на $mol (:8080)
 #   cp news_parser/.env.example news_parser/.env && cp agent/.env.example agent/.env   # вписать LLM_API_KEY
 #   docker compose up -d --build
-#   http://localhost:8080/#/client   — экран клиента «Альфа-Бизнес»
-#   http://localhost:8080            — консоль разработчика агента
-#   http://localhost:8080/#/rating/overview — рейтинг сюжетов под бизнес (конвейер, профили, сюжеты, оценки)
-#   http://localhost:9080            — дашборд парсера на $mol (статьи, источники, расход LLM)
+#   http://localhost:8080            — alfa_web, один SPA: экран клиента «Альфа-Бизнес» с новостями для бизнеса
+#   http://localhost:8080/#!section=pipeline — консоль разработчика агента и дашборд парсера (настоящие новости, источники, расход LLM)
+#   http://localhost:8080/#!section=rating — рейтинг сюжетов под бизнес (конвейер, профили, сюжеты, оценки)
+#   http://localhost:8080/#!section=kb — база знаний Альфы
 #   http://localhost:8000/docs       — API сервиса данных (Swagger)
 include:
   - news_parser/docker-compose.yml        # db, worker, api
@@ -25,24 +24,16 @@ services:
       AGENT_ALFA_SOURCE: rag_bm25         # база знаний Альфы из rag/index (rag — с LLM-реранкингом)
       AGENT_DATASET_DIR: /repo/data       # CSV кейса для импорта профилей компаний
       AGENT_RATING_DATASET: parser        # инструмент rated_stories берёт готовые сюжеты news_parser (agent — строит свои из ленты)
+      # Фоновая обработка новостей под бизнес (оценка → уведомления → быстрый анализ агентом): настройки и ход — в панели на $mol
+      AGENT_PIPELINE_ENABLED: "true"      # первый цикл через ~20 с после старта; выключатель и все пороги — в панели, они сохраняются в agent/runs/pipeline
+      AGENT_PIPELINE_DATASET: parser      # сюжеты сервиса news_parser (agent — строить из ленты агента)
+      AGENT_PIPELINE_INTERVAL: "600"      # пауза между циклами, с (быстрый анализ тратит токены LLM; суточный лимит — daily_budget_rub в панели)
     volumes:
       - ./agent/runs:/repo/agent/runs
       - ./agent/mock_data:/repo/agent/mock_data
       - ./data:/repo/data:ro
     ports:
       - "8080:8080"
-    depends_on:
-      api:
-        condition: service_started
-    restart: unless-stopped
-
-  dashboard:                              # дашборд парсера на $mol (MAM): собирается из ./dashboard, нужна сеть при сборке
-    build:
-      context: dashboard
-    environment:
-      DASHBOARD_API: http%3A%2F%2Flocalhost%3A8000   # адрес news_parser API для браузера (url-encoded); на другом хосте — свой
-    ports:
-      - "9080:80"
     depends_on:
       api:
         condition: service_started

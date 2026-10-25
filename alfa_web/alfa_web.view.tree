@@ -1,0 +1,9 @@
+$bog_agentalfa_alfa_web $mol_view
+	plugins /
+		<= Theme $mol_theme_auto
+	sub <= screens /
+	Api $bog_agentalfa_alfa_web_api
+	Client_screen $bog_agentalfa_alfa_web_business
+		api <= Api
+	Console_screen $bog_agentalfa_alfa_web_console
+		api <= Api

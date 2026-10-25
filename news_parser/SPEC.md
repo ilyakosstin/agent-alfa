@@ -108,7 +108,7 @@ news_parser/
   homepage: https://www.interfax.ru/business/
   rss: https://www.interfax.ru/rss.asp # null → ищется автоматически (§4.1)
   type: news_agency # news_agency | media | regulator | company_disclosure | alfa_analytics
-  trust: 0.9 # 0..1, нужен для выбора первоисточника и раздела «на чём основан вывод»
+  class: 2 # класс достоверности (config/source_classes.yaml); ниже sources.min_trust — не опрашивается
   lang: ru
   poll_interval_min: 15
   enabled: true

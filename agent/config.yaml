@@ -1,12 +1,14 @@
 mock: {enabled: true, now: "2026-10-20T09:00:00+03:00", data_dir: mock_data}
-# news: mock | api (сервис ../news_parser, адрес и порт — ниже; в режиме api «сейчас» = системное время)
-news: {source: mock, api: {host: localhost, port: 8000, window_days: 14, max_articles: 200}}
+# news: api | mock (api — настоящие новости сервиса ../news_parser, адрес и порт — ниже; «сейчас» = системное время).
+# mock — встроенная мок-лента (agent/mock_data/news): отключена по умолчанию и скрыта в интерфейсе, остаётся для тестов и eval
+news: {source: api, api: {host: localhost, port: 8000, window_days: 14, max_articles: 200}}
 company: {view: facts, allow_view_override: true}      # facts | narrative | tags | raw
 alfa_kb: {source: mock, rag: {root: ../rag, rerank: true}}  # mock | real | both (real = ../parsing_baseline/*.md) | rag (../rag + LLM) | rag_bm25 (../rag без LLM)
 models: {agent: strong, helper: fast, judge: judge}
 # max_tokens — потолок токенов одного ответа модели (ошибка IncompleteToolCall = ответ не влез: увеличьте)
 model_settings: {max_tokens: 16384}
-limits: {max_requests: 25, max_tool_calls: 40, max_web_searches: 5, max_web_fetches: 8,
+# max_web_*: 0 — поиск в интернете пока отдаёт только mock-страницы, выключен (поиск по настоящей ленте — search_news)
+limits: {max_requests: 25, max_tool_calls: 40, max_web_searches: 0, max_web_fetches: 0,
          max_output_retries: 2, daily_budget_rub: 250}
 # Цена токенов для оценки ₽, если API не отдаёт стоимость (см. TODO.md)
 pricing: {rub_per_1m_input: 20.0, rub_per_1m_output: 60.0}
@@ -16,3 +18,8 @@ trace: {dir: runs}
 # Рейтинг сюжетов под бизнес (../news_rating): llm auto|live|replay|off; tool_dataset — откуда инструмент агента rated_stories берёт сюжеты:
 # agent — сюжеты строятся здесь из ленты news.source (mock | api); parser — готовые сюжеты сервиса news_parser (GET /api/v1/stories)
 rating: {enabled: true, resources: ../news_rating/resources, var: runs/rating, llm: auto, embedder: hash, tool_dataset: agent}
+# Фоновая обработка новостей под бизнес (src/agent/pipeline.py): оценка сюжетов по компаниям → уведомления → быстрый анализ агентом.
+# Все параметры меняются в панели на $mol (/mol/index.html, «Фоновая обработка → Настройки») и сохраняются в runs/pipeline/settings.json поверх этого файла.
+# enabled: false — плановые циклы не запускаются (ручной запуск из панели работает). Порог S: 0,65 — «показывать», 0,85 — «критично» (news_rating/resources/scoring.json).
+pipeline: {enabled: false, interval_sec: 300, dataset: parser, companies: [], triage_llm: auto, quick_agent: auto,
+           keep_threshold: 0.4, analyze_threshold: 0.65, notify_threshold: 0.75, max_quick_per_company: 4, daily_budget_rub: 100}

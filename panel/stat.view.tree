@@ -1,8 +1,0 @@
-$bog_agentalfa_panel_stat $mol_view
-	value \
-	title \
-	sub /
-		<= Value $mol_view
-			sub / <= value
-		<= Title $mol_view
-			sub / <= title

@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
+import threading
+from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -13,6 +16,7 @@ from pydantic import BaseModel
 
 from news_rating.eval import evaluate
 from news_rating.profile import validate_answers
+from news_rating.tags_spec_runtime import TagsSpecUnavailable
 
 from .config import Config
 from .rating_hub import BY_ID, DATASETS, RatingHub, get_hub
@@ -130,6 +134,79 @@ def profile(ds: str, cid: str):
     return d
 
 
+_tags_cache: dict[tuple, dict] = {}
+_tags_jobs: dict[tuple, Future] = {}
+_tags_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="tags")      # NLI-модель одна на процесс: считаем по очереди
+_tags_engine_box: dict[str, Any] = {}
+
+
+def _tags_engine():
+    """Движок тегов SPEC_tags.md — один на процесс: словарь, эмбеддинги и SPECIAL-кэш не пересоздаются на каждый запрос."""
+    if "e" not in _tags_engine_box:
+        _tags_engine_box["e"] = _svc("rating_mock").res.tags_spec()
+    return _tags_engine_box["e"]
+
+
+def _compute_tags(ds: str, cid: str, profile) -> dict:
+    return _tags_engine().describe_company(profile)
+
+
+def company_tags(ds: str, cid: str) -> dict:
+    """Теги компании по SPEC_tags.md (мост от анкеты). Считает NLI-модель (секунды, а при холодном старте — десятки секунд),
+    поэтому расчёт идёт в фоне: пока не готов, возвращается {"state": "pending"} и интерфейс опрашивает повторно."""
+    p = _svc(ds).store.get_profile(cid)
+    if p is None:
+        raise HTTPException(404, "профиль не построен — запустите онбординг")
+    key = (ds, cid, hashlib.sha1(p.model_dump_json().encode()).hexdigest())
+    if key in _tags_cache:
+        return {**_tags_cache[key], "state": "ready", "dataset": ds}
+    job = _tags_jobs.get(key)
+    if job is None:
+        job = _tags_jobs[key] = _tags_pool.submit(_compute_tags, ds, cid, p)
+    if not job.done():
+        return {"state": "pending", "message": "Считаю теги: загружаются модели эмбеддингов и NLI, первый расчёт занимает до минуты", "dataset": ds}
+    _tags_jobs.pop(key, None)
+    try:
+        _tags_cache[key] = job.result()
+    except TagsSpecUnavailable as e:
+        raise HTTPException(503, str(e)) from e
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(500, f"не удалось посчитать теги: {type(e).__name__}: {e}") from e
+    return {**_tags_cache[key], "state": "ready", "dataset": ds}
+
+
+def warm_tags() -> None:
+    """Прогрев при старте сервера: модели и теги всех компаний с профилями считаются до первого открытия страницы."""
+    def work() -> None:
+        try:
+            for d in DATASETS:
+                if d.id == "rating_mock":
+                    continue
+                for f in sorted((hub().var(d.id) / "profiles").glob("*.json")):
+                    company_tags(d.id, f.stem)                       # ставит расчёт в очередь
+                    for job in list(_tags_jobs.values()):
+                        job.result()
+                    company_tags(d.id, f.stem)                       # забирает готовый результат в кэш
+                break
+        except Exception:  # noqa: BLE001 — прогрев необязателен
+            pass
+    threading.Thread(target=work, name="tags-warm", daemon=True).start()
+
+
+@router.get("/{ds}/profiles/{cid}/tags")
+def profile_tags(ds: str, cid: str):
+    return company_tags(_ds(ds), cid)
+
+
+@router.get("/tags_spec")
+def tags_spec_dictionary():
+    """Словарь фиксированных тегов новой системы (SPEC_tags.md §3)."""
+    try:
+        return _tags_engine().dictionary()
+    except TagsSpecUnavailable as e:
+        raise HTTPException(503, str(e)) from e
+
+
 # --------------------------------------------------------------------------- сюжеты
 
 def _story_brief(s: Any, res) -> dict:
@@ -147,6 +224,18 @@ def stories(ds: str):
     svc = _svc(ds)
     ss = svc.store.stories.list_stories()
     return sorted([_story_brief(s, svc.res) for s in ss], key=lambda x: x["last_updated"], reverse=True)
+
+
+@router.get("/{ds}/stories/{sid}/tags")
+def story_tags(ds: str, sid: str):
+    svc = _svc(ds)
+    s = svc.store.stories.get_story(sid)
+    if s is None:
+        raise HTTPException(404, "сюжет не найден")
+    try:
+        return _tags_engine().describe_news(s)
+    except TagsSpecUnavailable as e:
+        raise HTTPException(503, str(e)) from e
 
 
 @router.get("/{ds}/stories/{sid}")

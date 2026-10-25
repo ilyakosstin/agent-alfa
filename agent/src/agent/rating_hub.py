@@ -186,6 +186,18 @@ class RatingHub:
     def busy(self, ds: str) -> str | None:
         return self._busy.get(ds)
 
+    def claim(self, ds: str, label: str) -> bool:
+        """Занять набор данных (фоновый конвейер) — чтобы не пересечься с ручной задачей дашборда."""
+        with self._lock:
+            if ds in self._busy:
+                return False
+            self._busy[ds] = label
+            return True
+
+    def release(self, ds: str) -> None:
+        with self._lock:
+            self._busy.pop(ds, None)
+
     def _run(self, job: Job) -> None:
         job.save()
         try:

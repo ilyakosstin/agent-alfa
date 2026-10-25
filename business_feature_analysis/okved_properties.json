@@ -1,0 +1,554 @@
+{
+ "note": "Приоры по классам ОКВЭД — подсказка агенту, что ОБЫЧНО верно для отрасли; каждый тег должен быть подтверждён фактическими данными компании (анкета/таблица), прежде чем агент его присвоит. Для классов, не перечисленных здесь, использовать properties соответствующего раздела (okved.json).",
+ "coverage": "37 классов ОКВЭД (самые частые в data/df_Uid_data_hack.csv, ~96% компаний)",
+ "divisions": [
+  {
+   "code": "46",
+   "section": "G",
+   "typical_tags_spec": [
+    "sales_model.B2B",
+    "supply_chain.LOGISTICS_DEPENDENT"
+   ],
+   "typical_regulation": [],
+   "macro_drivers": [
+    "usd_rub",
+    "cny_rub",
+    "consumer_demand",
+    "credit_market"
+   ],
+   "note": "Оптовая торговля: посредник между производителем/импортёром и розницей; оборотный капитал, логистика, валютный риск при импортных товарах."
+  },
+  {
+   "code": "68",
+   "section": "L",
+   "typical_tags_spec": [
+    "sales_model.B2B",
+    "finance.HAS_DEBT"
+   ],
+   "typical_regulation": [],
+   "macro_drivers": [
+    "key_rate",
+    "credit_market"
+   ],
+   "note": "Операции с недвижимостью: аренда/управление объектами — выручка привязана к ставкам аренды, зависимость от ключевой ставки при заёмном финансировании покупки объектов."
+  },
+  {
+   "code": "41",
+   "section": "F",
+   "typical_tags_spec": [
+    "supply_chain.LONG_PRODUCTION_CYCLE",
+    "finance.HAS_DEBT",
+    "sales_model.B2C"
+   ],
+   "typical_regulation": [
+    "regulation.LICENSED"
+   ],
+   "macro_drivers": [
+    "key_rate",
+    "credit_market",
+    "metals"
+   ],
+   "note": "Жилищное строительство: проектное финансирование (ставка критична), цены на стройматериалы (металл, цемент), длинный цикл реализации проекта, эскроу-счета."
+  },
+  {
+   "code": "56",
+   "section": "I",
+   "typical_tags_spec": [
+    "sales_model.B2C",
+    "scale_group.LABOR_INTENSIVE",
+    "supply_chain.SEASONAL_DEMAND"
+   ],
+   "typical_regulation": [
+    "regulation.SANITARY_CONTROL"
+   ],
+   "macro_drivers": [
+    "consumer_demand",
+    "labor",
+    "grain_food"
+   ],
+   "note": "Общественное питание: массовый потребительский спрос, высокая доля ФОТ в затратах, дефицит линейного персонала, рост через агрегаторы доставки."
+  },
+  {
+   "code": "71",
+   "section": "M",
+   "typical_tags_spec": [
+    "sales_model.B2B"
+   ],
+   "typical_regulation": [
+    "regulation.LICENSED"
+   ],
+   "macro_drivers": [
+    "gdp_growth",
+    "key_rate"
+   ],
+   "note": "Архитектура и инженерные изыскания: объём заказов следует за стройотраслью и промышленными инвестициями; проектные СРО-допуски."
+  },
+  {
+   "code": "62",
+   "section": "J",
+   "typical_tags_spec": [
+    "sales_model.B2B",
+    "scale_group.LABOR_INTENSIVE",
+    "supply_chain.IMPORTER"
+   ],
+   "typical_regulation": [],
+   "macro_drivers": [
+    "labor",
+    "key_rate"
+   ],
+   "note": "Разработка ПО: дефицит кадров — главный операционный риск; выручка часто в валюте (экспорт) или от российских заказчиков на фоне импортозамещения."
+  },
+  {
+   "code": "45",
+   "section": "G",
+   "typical_tags_spec": [
+    "sales_model.B2C",
+    "supply_chain.IMPORTER"
+   ],
+   "typical_regulation": [
+    "regulation.MARKING"
+   ],
+   "macro_drivers": [
+    "usd_rub",
+    "key_rate",
+    "consumer_demand"
+   ],
+   "note": "Торговля автомобилями: сильная зависимость от курса (импортные авто/запчасти), доступности автокредитов, параллельного импорта."
+  },
+  {
+   "code": "47",
+   "section": "G",
+   "typical_tags_spec": [
+    "sales_model.B2C",
+    "supply_chain.SEASONAL_DEMAND"
+   ],
+   "typical_regulation": [
+    "regulation.MARKING"
+   ],
+   "macro_drivers": [
+    "consumer_demand",
+    "usd_rub",
+    "grain_food"
+   ],
+   "note": "Розничная торговля: прямая зависимость от потребительского спроса и инфляции; маркировка товаров (Честный знак), конкуренция с маркетплейсами."
+  },
+  {
+   "code": "70",
+   "section": "M",
+   "typical_tags_spec": [
+    "sales_model.B2B"
+   ],
+   "typical_regulation": [],
+   "macro_drivers": [
+    "gdp_growth",
+    "key_rate"
+   ],
+   "note": "Управленческий консалтинг и головные офисы: спрос следует за деловой активностью и M&A-циклом."
+  },
+  {
+   "code": "52",
+   "section": "H",
+   "typical_tags_spec": [
+    "sales_model.B2B",
+    "supply_chain.LOGISTICS_DEPENDENT"
+   ],
+   "typical_regulation": [],
+   "macro_drivers": [
+    "usd_rub",
+    "gdp_growth"
+   ],
+   "note": "Складская логистика: рост вместе с e-commerce, капиталоёмкая инфраструктура (склады), топливные издержки."
+  },
+  {
+   "code": "64",
+   "section": "K",
+   "typical_tags_spec": [
+    "sales_model.B2B",
+    "sales_model.B2C"
+   ],
+   "typical_regulation": [
+    "regulation.LICENSED",
+    "regulation.CURRENCY_CONTROL"
+   ],
+   "macro_drivers": [
+    "key_rate",
+    "credit_market",
+    "ofz_yields"
+   ],
+   "note": "Финансовые услуги (не банки из выборки, но МФО/лизинговые/финансовые компании): напрямую зависят от ключевой ставки и регулирования ЦБ."
+  },
+  {
+   "code": "43",
+   "section": "F",
+   "typical_tags_spec": [
+    "supply_chain.LONG_PRODUCTION_CYCLE"
+   ],
+   "typical_regulation": [
+    "regulation.LICENSED"
+   ],
+   "macro_drivers": [
+    "key_rate",
+    "metals"
+   ],
+   "note": "Специализированные строительные работы (субподряд): зависит от общего объёма строительства и цен на материалы."
+  },
+  {
+   "code": "49",
+   "section": "H",
+   "typical_tags_spec": [
+    "supply_chain.ENERGY_INTENSIVE",
+    "supply_chain.LOGISTICS_DEPENDENT"
+   ],
+   "typical_regulation": [
+    "regulation.LICENSED"
+   ],
+   "macro_drivers": [
+    "oil",
+    "gdp_growth"
+   ],
+   "note": "Сухопутный транспорт и логистика: цены на топливо, тарифы РЖД, грузооборот экономики."
+  },
+  {
+   "code": "72",
+   "section": "M",
+   "typical_tags_spec": [
+    "sales_model.B2B",
+    "sales_model.GOV_CONTRACTS"
+   ],
+   "typical_regulation": [],
+   "macro_drivers": [
+    "budget"
+   ],
+   "note": "НИОКР: значимая доля — госфинансирование и гранты, зависимость от бюджетных расходов на науку."
+  },
+  {
+   "code": "86",
+   "section": "Q",
+   "typical_tags_spec": [
+    "sales_model.B2C",
+    "sales_model.GOV_CONTRACTS",
+    "supply_chain.IMPORTER"
+   ],
+   "typical_regulation": [
+    "regulation.LICENSED",
+    "regulation.SANITARY_CONTROL"
+   ],
+   "macro_drivers": [
+    "budget",
+    "usd_rub"
+   ],
+   "note": "Здравоохранение: лицензируемая деятельность, зависимость от госзакупок (ОМС) и импортного оборудования/расходников."
+  },
+  {
+   "code": "69",
+   "section": "M",
+   "typical_tags_spec": [
+    "sales_model.B2B"
+   ],
+   "typical_regulation": [
+    "regulation.LICENSED"
+   ],
+   "macro_drivers": [
+    "gdp_growth"
+   ],
+   "note": "Юридические и бухгалтерские услуги: спрос следует за деловой активностью и регуляторными изменениями (больше изменений — больше спроса на консультации)."
+  },
+  {
+   "code": "73",
+   "section": "M",
+   "typical_tags_spec": [
+    "sales_model.B2B"
+   ],
+   "typical_regulation": [],
+   "macro_drivers": [
+    "consumer_demand",
+    "gdp_growth"
+   ],
+   "note": "Реклама и маркетинг: рекламные бюджеты бизнеса — одна из первых статей сокращения при спаде деловой активности."
+  },
+  {
+   "code": "55",
+   "section": "I",
+   "typical_tags_spec": [
+    "sales_model.B2C",
+    "supply_chain.SEASONAL_DEMAND"
+   ],
+   "typical_regulation": [
+    "regulation.LICENSED"
+   ],
+   "macro_drivers": [
+    "consumer_demand"
+   ],
+   "note": "Гостиницы: туристический поток, сезонность, чувствительность к геополитике (въездной туризм)."
+  },
+  {
+   "code": "25",
+   "section": "C",
+   "typical_tags_spec": [
+    "supply_chain.RAW_MATERIALS_DEPENDENT",
+    "scale_group.CAPITAL_INTENSIVE"
+   ],
+   "typical_regulation": [],
+   "macro_drivers": [
+    "metals",
+    "gdp_growth"
+   ],
+   "note": "Производство металлоизделий: цены на металлопрокат как основное сырьё, спрос со стороны стройки и промышленности."
+  },
+  {
+   "code": "63",
+   "section": "J",
+   "typical_tags_spec": [
+    "sales_model.B2B"
+   ],
+   "typical_regulation": [],
+   "macro_drivers": [
+    "labor"
+   ],
+   "note": "ИТ-услуги (кроме разработки): дефицит кадров, спрос на импортозамещение инфраструктуры."
+  },
+  {
+   "code": "93",
+   "section": "R",
+   "typical_tags_spec": [
+    "sales_model.B2C"
+   ],
+   "typical_regulation": [
+    "regulation.LICENSED"
+   ],
+   "macro_drivers": [
+    "consumer_demand"
+   ],
+   "note": "Спорт и развлечения: зависит от располагаемых доходов населения."
+  },
+  {
+   "code": "82",
+   "section": "N",
+   "typical_tags_spec": [
+    "sales_model.B2B"
+   ],
+   "typical_regulation": [],
+   "macro_drivers": [
+    "labor",
+    "gdp_growth"
+   ],
+   "note": "Бизнес-услуги (аутсорсинг, админ. поддержка): следует за общей деловой активностью."
+  },
+  {
+   "code": "77",
+   "section": "N",
+   "typical_tags_spec": [
+    "finance.LEASING",
+    "sales_model.B2B"
+   ],
+   "typical_regulation": [],
+   "macro_drivers": [
+    "key_rate"
+   ],
+   "note": "Аренда и лизинг: прямая зависимость от ключевой ставки (стоимость фондирования) и инвестиционной активности арендаторов."
+  },
+  {
+   "code": "42",
+   "section": "F",
+   "typical_tags_spec": [
+    "sales_model.GOV_CONTRACTS",
+    "supply_chain.LONG_PRODUCTION_CYCLE"
+   ],
+   "typical_regulation": [
+    "regulation.LICENSED"
+   ],
+   "macro_drivers": [
+    "budget",
+    "metals"
+   ],
+   "note": "Строительство инженерных сооружений (дороги, инфраструктура): преимущественно госзаказ, бюджетное финансирование."
+  },
+  {
+   "code": "80",
+   "section": "N",
+   "typical_tags_spec": [
+    "sales_model.B2B"
+   ],
+   "typical_regulation": [
+    "regulation.LICENSED"
+   ],
+   "macro_drivers": [
+    "gdp_growth"
+   ],
+   "note": "Охранная деятельность: лицензируемая, спрос со стороны бизнеса и недвижимости."
+  },
+  {
+   "code": "33",
+   "section": "C",
+   "typical_tags_spec": [
+    "sales_model.B2B"
+   ],
+   "typical_regulation": [],
+   "macro_drivers": [
+    "metals",
+    "gdp_growth"
+   ],
+   "note": "Ремонт и монтаж промышленного оборудования: зависит от инвестиционной активности промышленных заказчиков."
+  },
+  {
+   "code": "10",
+   "section": "C",
+   "typical_tags_spec": [
+    "supply_chain.RAW_MATERIALS_DEPENDENT",
+    "sales_model.B2C"
+   ],
+   "typical_regulation": [
+    "regulation.MARKING",
+    "regulation.SANITARY_CONTROL"
+   ],
+   "macro_drivers": [
+    "grain_food",
+    "consumer_demand"
+   ],
+   "note": "Пищевая промышленность: цены на сельхозсырьё, маркировка (Честный знак), санитарный контроль, потребительский спрос."
+  },
+  {
+   "code": "23",
+   "section": "C",
+   "typical_tags_spec": [
+    "supply_chain.ENERGY_INTENSIVE",
+    "scale_group.CAPITAL_INTENSIVE"
+   ],
+   "typical_regulation": [
+    "regulation.ENVIRONMENTAL_PERMIT"
+   ],
+   "macro_drivers": [
+    "metals",
+    "key_rate"
+   ],
+   "note": "Стройматериалы (кирпич, цемент, бетон): энергоёмкое производство, экологические разрешения на выбросы, спрос со стороны стройки."
+  },
+  {
+   "code": "96",
+   "section": "S",
+   "typical_tags_spec": [
+    "sales_model.B2C"
+   ],
+   "typical_regulation": [
+    "regulation.LICENSED"
+   ],
+   "macro_drivers": [
+    "consumer_demand"
+   ],
+   "note": "Персональные услуги: локальный потребительский спрос."
+  },
+  {
+   "code": "07",
+   "section": "B",
+   "typical_tags_spec": [
+    "supply_chain.EXPORTER",
+    "scale_group.CAPITAL_INTENSIVE"
+   ],
+   "typical_regulation": [
+    "regulation.EXPORT_CONTROL",
+    "regulation.ENVIRONMENTAL_PERMIT"
+   ],
+   "macro_drivers": [
+    "metals",
+    "usd_rub"
+   ],
+   "note": "Добыча металлических руд: мировые цены на металлы, экспортные пошлины, курс рубля."
+  },
+  {
+   "code": "60",
+   "section": "J",
+   "typical_tags_spec": [
+    "sales_model.B2C"
+   ],
+   "typical_regulation": [
+    "regulation.LICENSED"
+   ],
+   "macro_drivers": [
+    "consumer_demand"
+   ],
+   "note": "Теле/радиовещание: рекламный рынок, регулирование контента."
+  },
+  {
+   "code": "59",
+   "section": "J",
+   "typical_tags_spec": [
+    "sales_model.B2C"
+   ],
+   "typical_regulation": [],
+   "macro_drivers": [
+    "consumer_demand"
+   ],
+   "note": "Производство видео/кино/ТВ-контента: рекламный и подписочный рынок, господдержка контента."
+  },
+  {
+   "code": "22",
+   "section": "C",
+   "typical_tags_spec": [
+    "supply_chain.RAW_MATERIALS_DEPENDENT"
+   ],
+   "typical_regulation": [],
+   "macro_drivers": [
+    "usd_rub"
+   ],
+   "note": "Резиновые и пластмассовые изделия: сырьё — продукты нефтехимии, курс валют."
+  },
+  {
+   "code": "81",
+   "section": "N",
+   "typical_tags_spec": [
+    "sales_model.B2B",
+    "scale_group.LABOR_INTENSIVE"
+   ],
+   "typical_regulation": [],
+   "macro_drivers": [
+    "labor"
+   ],
+   "note": "Обслуживание зданий и территорий (клининг, благоустройство): трудоёмкий бизнес, низкая маржа."
+  },
+  {
+   "code": "79",
+   "section": "N",
+   "typical_tags_spec": [
+    "sales_model.B2C"
+   ],
+   "typical_regulation": [
+    "regulation.LICENSED"
+   ],
+   "macro_drivers": [
+    "usd_rub",
+    "consumer_demand"
+   ],
+   "note": "Туроператоры: курс валют, геополитика (доступность направлений), располагаемые доходы населения."
+  },
+  {
+   "code": "38",
+   "section": "E",
+   "typical_tags_spec": [
+    "regulation.ENVIRONMENTAL_PERMIT"
+   ],
+   "typical_regulation": [
+    "regulation.ENVIRONMENTAL_PERMIT"
+   ],
+   "macro_drivers": [
+    "budget"
+   ],
+   "note": "Переработка отходов: экологическое регулирование, растущий спрос (экологическая повестка), часто регулируемые тарифы/госконтракты."
+  },
+  {
+   "code": "35",
+   "section": "D",
+   "typical_tags_spec": [
+    "regulation.REGULATED_PRICES",
+    "scale_group.CAPITAL_INTENSIVE"
+   ],
+   "typical_regulation": [
+    "regulation.REGULATED_PRICES"
+   ],
+   "macro_drivers": [
+    "gas",
+    "key_rate"
+   ],
+   "note": "Энергетика: регулируемые тарифы, капиталоёмкая инфраструктура, цены на топливо для генерации."
+  }
+ ]
+}
