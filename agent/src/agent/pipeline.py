@@ -634,7 +634,7 @@ class Pipeline:
         return self.db.x("UPDATE notifications SET read=1 WHERE read=0" + (" AND company_id=?" if company else ""), (company,) if company else ())
 
     # ------------------------------------------------------------------------------------------ глубокий анализ
-    def deep(self, company_id: str, item_ids: list[int] | None = None, stub: bool | None = None, limit: int = 5) -> dict:
+    def deep(self, company_id: str, item_ids: list[int] | None = None, stub: bool | None = None, limit: int = 5, role: str | None = None) -> dict:
         """Глубокий анализ: берёт сохранённый быстрый анализ и дорабатывает полным агентом (возможности, связи, позиция банка)."""
         if item_ids:
             rows = [r for i in item_ids for r in self.db.q("SELECT * FROM items WHERE id=? AND company_id=?", (i, company_id))]
@@ -660,8 +660,8 @@ class Pipeline:
         mode_stub = (not self.hub.llm_configured()) if stub is None else stub
         cfg = self.cfg.model_copy(update={"digest": self.cfg.digest.model_copy(update={"max_items": max(self.cfg.digest.max_items, len(rows))}),
                                           "rating": self.cfg.rating.model_copy(update={"tool_dataset": self.settings().dataset})})
-        run_id = self.start_run(company_id=company_id, question="\n".join(lines), stub=mode_stub, cfg=cfg,
-                                meta={"pipeline": "deep", "items": [r["id"] for r in rows]})
+        run_id = self.start_run(company_id=company_id, question="\n".join(lines), stub=mode_stub, cfg=cfg, role=role,
+                                meta={"pipeline": "deep", "items": [r["id"] for r in rows], "role": role})
         for r in rows:
             self.db.x("UPDATE items SET status='deep_running', deep_run_id=?, updated=? WHERE id=?", (run_id, now_s(), r["id"]))
         self.event("deep", f"запущен глубокий анализ {len(rows)} сюжетов, прогон {run_id}", company=company_id, kind="deep_start", run_id=run_id, items=[r["id"] for r in rows])

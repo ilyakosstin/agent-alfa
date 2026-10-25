@@ -233,6 +233,50 @@ def client_latest(cid: str, role: str | None = None):
             "chat": _jsonl(d / "chat.jsonl")}
 
 
+def _level(x: float) -> str:
+    return "high" if x >= 0.7 else "mid" if x >= 0.5 else "low"
+
+
+@app.get("/api/client/{cid}/feed")
+def client_feed(cid: str, role: str | None = None):
+    """Лента экрана клиента: сюжеты, уже разобранные фоновой обработкой (быстрый или глубокий анализ), — без ожидания агента.
+
+    Пока фоновая обработка ничего не разобрала, отдаются пункты последнего дайджеста (ручной прогон агента)."""
+    from .pipeline_api import pl
+
+    items: list[dict] = []
+    for r in pl().items(company=cid, limit=100):
+        full = pl().item(r["id"]) or {}
+        ins = full.get("deep") or full.get("quick")
+        if not ins:
+            continue
+        run = (r["deep_run_id"] if full.get("deep") else None) or r["quick_run_id"]
+        items.append({"key": f"p{r['id']}", "item_id": r["id"], "title": ins.get("title") or r["title"], "importance": round(r["S"], 3),
+                      "level": _level(r["S"]), "direction": r["direction"], "status": r["status"], "deep": bool(full.get("deep")),
+                      "missing": [] if full.get("deep") else r["missing_titles"], "insight": ins, "run_id": run,
+                      "updated": r["story_updated"] or r["updated"], "notified": r["notified"]})
+    source = "pipeline"
+    latest = None
+    if not items:
+        try:
+            latest = client_latest(cid, role)
+        except HTTPException:
+            latest = None
+        source = "digest" if latest else "empty"
+        for i, it in enumerate((latest or {}).get("digest", {}).get("items", [])):
+            items.append({"key": f"d{i}", "item_id": None, "title": it["title"], "importance": it["importance"], "level": _level(it["importance"]),
+                          "direction": None, "status": "digest", "deep": True, "missing": [], "insight": it, "run_id": latest["run_id"],
+                          "updated": latest["digest"].get("generated_at"), "notified": False})
+    items.sort(key=lambda x: -x["importance"])
+    runs = {x["run_id"] for x in items if x["run_id"]}
+    chat = [c | {"run_id": rid} for rid in runs for c in _jsonl(cfg.runs_dir / rid / "chat.jsonl") if (c.get("fragment") or "").startswith("client:")]
+    notes = pl().notifications(cid, unread_only=True, limit=20)
+    st = pl().status()
+    return {"source": source, "items": items, "chat": chat, "notifications": notes,
+            "news_source": (latest or {}).get("news_source") or cfg.news.source,
+            "pipeline": {"enabled": st.get("enabled"), "state": st.get("state"), "last_cycle": st.get("last_cycle")}}
+
+
 @app.get("/api/client/sources")
 def client_sources(refs: str, src: str = "mock"):
     """Заголовок, издание, дата и URL первоисточника для ссылок article:/web: (для перехода к первоисточнику)."""

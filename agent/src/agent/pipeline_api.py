@@ -40,6 +40,7 @@ class DeepIn(BaseModel):
     company_id: str
     item_ids: list[int] | None = None
     stub: bool | None = None
+    role: str | None = None             # роль пользователя (экран клиента): интерпретация под её задачи
 
 
 class ReadIn(BaseModel):
@@ -165,6 +166,6 @@ def deep(body: DeepIn):
     if not (body.stub if body.stub is not None else not p.hub.llm_configured()) and not p.hub.llm_configured():
         raise HTTPException(409, "LLM не настроена (agent/.env) — включите режим заглушки")
     try:
-        return p.deep(body.company_id, body.item_ids, body.stub)
+        return p.deep(body.company_id, body.item_ids, body.stub, role=body.role)
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
