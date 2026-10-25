@@ -1,6 +1,6 @@
 # Настройки RAG. Пути — относительно каталога rag/.
 sources:
-  blocks_dir: ../bank_parser3/clean      # <имя>.blocks.jsonl после bank_parser3/postprocess.py
+  blocks_dir: ../alfa_parser/clean       # <имя>.blocks.jsonl после alfa_parser/postprocess.py
   taxonomy: ../news_parser/config/taxonomy.yaml
 index_dir: index
 

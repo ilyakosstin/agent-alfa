@@ -6,6 +6,18 @@ namespace $.$$ {
 			return this.$.$mol_state_arg.value( 'form' ) === 'company'
 		}
 
+		import_open() {
+			return this.$.$mol_state_arg.value( 'form' ) === 'import'
+		}
+
+		override import_arg() {
+			return { form: this.import_open() ? null : 'import' }
+		}
+
+		override import_title() {
+			return this.import_open() ? 'Закрыть' : 'Из данных кейса'
+		}
+
 		override add_arg() {
 			return { form: this.form_open() ? null : 'company' }
 		}
@@ -27,6 +39,7 @@ namespace $.$$ {
 
 		override list_body() {
 			return [
+				... this.import_open() ? [ this.Import() ] : [],
 				... this.form_open() ? [ this.Form() ] : [],
 				this.Cards(),
 			]

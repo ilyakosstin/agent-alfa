@@ -1,0 +1,12 @@
+$bog_agentalfa_business_refresh $mol_view
+	client $bog_agentalfa_business_client
+	sub /
+		<= Start $mol_button_minor
+			title <= start_title \Обновить подборку
+			enabled <= start_enabled true
+			click? <=> start? null
+		<= Progress $mol_link
+			uri <= progress_uri \
+			title \ход работы агента →
+		<= Error $mol_view
+			sub / <= error \

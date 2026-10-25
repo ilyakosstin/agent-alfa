@@ -36,7 +36,7 @@ $bog_agentalfa_panel_run $mol_book2
 						<= Now_snips $mol_text
 							text <= now_snips \
 				<= Partial $mol_list
-					rows /
+					rows <= partial_rows /
 						<= Partial_alert $mol_list
 							attr *
 								bog_agentalfa_panel_alert true

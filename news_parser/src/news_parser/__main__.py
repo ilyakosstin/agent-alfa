@@ -27,10 +27,13 @@ def cmd_migrate(args, settings, conn):
 
 
 def cmd_seed_sources(args, settings, conn):
-    sources = yaml.safe_load(settings.path("config/sources.yaml").read_text("utf-8")) or []
+    from .source_classes import resolve
+
+    sources = [resolve(s, settings) for s in yaml.safe_load(settings.path("config/sources.yaml").read_text("utf-8")) or []]
     for s in sources:
         db.upsert_source(conn, s)
-    print(json.dumps({"sources": len(sources)}, ensure_ascii=False))
+    off = [s["id"] for s in sources if not s["enabled"]]
+    print(json.dumps({"sources": len(sources), "disabled": off}, ensure_ascii=False))
 
 
 def cmd_run(args, settings, conn):
@@ -246,6 +249,8 @@ COMMANDS = {
     "train-relevance": (cmd_train_relevance, "обучить классификатор релевантности"),
     "cluster-events": (cmd_cluster_events, "склеить статьи в события (--rebuild — пересобрать все)"),
     "stories": (cmd_stories, "сюжеты: карточка и анализ влияния для новых и изменившихся событий (LLM, ../news_rating)"),
+    "embed": (cmd_embed, "досчитать эмбеддинги статей и чанков"),
+    "score-relevance": (cmd_score_relevance, "прогнать классификатор релевантности по уже отфильтрованным статьям"),
     "models": (cmd_models, "показать id моделей на LLM API"),
 }
 NO_DB = {"models"}

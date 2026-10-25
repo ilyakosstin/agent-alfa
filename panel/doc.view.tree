@@ -1,0 +1,88 @@
+$bog_agentalfa_panel_doc $mol_list
+	blocks /
+	Heading* $mol_view
+		sub / <= text* \
+	Line* $mol_view
+		attr * bog_agentalfa_panel_doc_style <= text_style* \
+		sub <= items* /
+	Pre* $mol_view
+		sub / <= text* \
+	Alert* $mol_view
+		sub / <= text* \
+	Table* $mol_view
+		style * gridTemplateColumns <= table_columns* \
+		sub <= table_rows* /
+	Head* $mol_view
+		sub <= head_cells* /
+	Head_cell* $mol_view
+		sub / <= text* \
+	Row* $mol_view
+		attr *
+			bog_agentalfa_panel_doc_row_open <= row_open* false
+			bog_agentalfa_panel_doc_row_dim <= row_dim* false
+			bog_agentalfa_panel_doc_row_click <= row_clickable* false
+		event * click? <=> row_click*? null
+		sub <= row_cells* /
+	Cell* $mol_view
+		sub <= cell_items* /
+	Detail* $mol_list
+		rows <= children* /
+	Section* $mol_view
+		sub /
+			<= Section_head* $mol_view
+				sub /
+					<= Section_title* $mol_view
+						sub / <= text* \
+					<= Section_tools* $mol_view
+						sub <= tools* /
+			<= Section_body* $mol_list
+				rows <= children* /
+	Expander* $mol_expander
+		title <= text* \
+		content <= children* /
+	Text* $mol_view
+		attr * bog_agentalfa_panel_doc_style <= text_style* \
+		sub / <= text* \
+	Tag* $bog_agentalfa_panel_tag
+		text <= text* \
+		tone <= tone* \
+	Link* $mol_link
+		arg <= link_arg* *
+		uri <= link_uri* \
+		title <= text* \
+	Bar* $bog_agentalfa_panel_bar
+		value <= bar_value* 0
+		max <= bar_max* 1
+		tone <= tone* \
+		label <= text* \
+		width <= bar_width* 120
+		marks <= bar_marks* /
+	Levels* $bog_agentalfa_panel_levels
+		level <= level* 0
+		max <= levels_max* 4
+	Button* $mol_button_minor
+		title <= text* \
+		enabled <= enabled* true
+		click? <=> click*? null
+	Major* $mol_button_major
+		title <= text* \
+		enabled <= enabled* true
+		click? <=> click*? null
+	String* $mol_string
+		hint <= text* \
+		value? <=> value*? \
+	Number* $mol_number
+		value? <=> number*? 0
+	Textarea* $mol_textarea
+		value? <=> value*? \
+	Select* $mol_select
+		value? <=> value*? \
+		dictionary <= options* *
+	Check* $mol_check_box
+		title <= text* \
+		checked? <=> checked*? false
+	Stat* $bog_agentalfa_panel_stat
+		value <= stat_value* \
+		title <= text* \
+	Spin* $mol_view
+		attr * bog_agentalfa_panel_spin true

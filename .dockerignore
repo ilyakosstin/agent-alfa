@@ -8,7 +8,7 @@
 data
 analit
 agent/runs
-agent/web/dist
+**/-
 news_rating/var
 news_rating/tests
 news_rating/analysis

@@ -1,10 +1,10 @@
-# Единый запуск решения: PostgreSQL + news_parser (worker и API :8000) + агент с веб-интерфейсом на React (:8080)
+# Единый запуск решения: PostgreSQL + news_parser (worker и API :8000) + агент с веб-интерфейсом на $mol (:8080)
 # + дашборд парсера на $mol (:9080).
 #   cp news_parser/.env.example news_parser/.env && cp agent/.env.example agent/.env   # вписать LLM_API_KEY
 #   docker compose up -d --build
-#   http://localhost:8080/#/client   — экран клиента «Альфа-Бизнес»
-#   http://localhost:8080            — консоль разработчика агента
-#   http://localhost:8080/#/rating/overview — рейтинг сюжетов под бизнес (конвейер, профили, сюжеты, оценки)
+#   http://localhost:8080            — экран клиента «Альфа-Бизнес» с новостями для бизнеса
+#   http://localhost:8080/panel/     — консоль разработчика агента
+#   http://localhost:8080/panel/#!section=rating — рейтинг сюжетов под бизнес (конвейер, профили, сюжеты, оценки)
 #   http://localhost:9080            — дашборд парсера на $mol (статьи, источники, расход LLM)
 #   http://localhost:8000/docs       — API сервиса данных (Swagger)
 include:
