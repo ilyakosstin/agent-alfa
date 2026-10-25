@@ -79,14 +79,23 @@ namespace $.$$ {
 
 		// ---------------------------------------------------------------- шаг 1: Synthetic ID
 
-		candidate_list() {
+		@ $mol_mem
+		candidate_data() {
 			try {
 				const q = encodeURIComponent( this.query().trim() )
-				return this.client().json< Candidate[] >( `/dataset/companies?min_revenue_bln=15&limit=40&q=${ q }` )
+				return { list: this.client().json< Candidate[] >( `/dataset/companies?min_revenue_bln=15&limit=40&q=${ q }` ), error: '' }
 			} catch( error: any ) {
 				$mol_fail_catch( error )
-				return [] as Candidate[]
+				return { list: [] as Candidate[], error: 'Данные кейса (CSV) на сервере не загружены — регистрация по Synthetic ID недоступна.' }
 			}
+		}
+
+		candidate_list() {
+			return this.candidate_data().list
+		}
+
+		override candidates_empty() {
+			return this.candidate_data().error || 'Ничего не нашлось.'
 		}
 
 		override candidates() {

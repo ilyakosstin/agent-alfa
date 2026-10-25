@@ -23,8 +23,8 @@ $bog_agentalfa_alfa_web_business_register $mol_view
 		value? <=> query? \
 	Candidates $mol_list
 		rows <= candidates /
-		Empty <= Candidates_empty $mol_view
-			sub / \Ничего не нашлось.
+		Empty <= Candidates_empty_view $mol_view
+			sub / <= candidates_empty \Ничего не нашлось.
 	Candidate* $mol_button_minor
 		enabled <= candidate_free* true
 		click? <=> pick*? null
