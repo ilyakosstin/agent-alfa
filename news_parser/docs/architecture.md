@@ -28,7 +28,7 @@ flowchart TB
     worker --> pg
 
     API[api: FastAPI read-only] --> pg
-    DASH[dashboard: $mol] --> API
+    DASH[alfa_web: $mol] --> API
     RANK[ранжирование и интерпретация<br/>другие модули] --> pg
 ```
 

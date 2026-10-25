@@ -1,0 +1,15 @@
+$bog_agentalfa_alfa_web_message $mol_list
+	question \
+	answer null
+	thinking false
+	news_src \api
+	rows /
+		<= Question $mol_view
+			sub / <= question
+		<= Answer $mol_list
+			rows /
+				<= Answer_text $mol_view
+					sub / <= answer_text \
+				<= Answer_claims $bog_agentalfa_alfa_web_claims
+					claims <= answer_claims /
+					news_src <= news_src

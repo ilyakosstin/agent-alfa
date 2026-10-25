@@ -5,7 +5,7 @@ import pytest
 from pydantic_ai import ModelRetry
 
 from agent import tools as T
-from agent.schemas import ChatAnswer, Claim, Digest, Insight
+from agent.schemas import BankFact, ChatAnswer, Claim, Digest, Insight
 from agent.validators import check_chat, check_digest
 
 
@@ -87,10 +87,30 @@ def test_six_questions_required(ready):
     assert "basis" in errs(ready, basis=[])
 
 
-def test_bank_view_empty_requires_flag(ready):
-    assert "no_bank_view" in errs(ready, bank_view=[])
-    assert errs(ready, bank_view=[], no_bank_view=True) == ""
-    assert "no_bank_view=true, но bank_view не пуст" in errs(ready, no_bank_view=True)
+QUOTE = "Мы ожидаем, что Банк России сохранит ключевую ставку на уровне 14,0% до конца 2026 года"
+
+
+def with_bank_fact(**kw):
+    fact = BankFact(text="Банк ждёт паузы по ставке", ref="alfa:alfa_rate_2026q4#p01", quote=QUOTE) if not kw else BankFact(**kw)
+    return [Claim(text="Спрос может упасть", origin="model_inference", refs=["article:8#chunk:1"], reasoning="Ставка не снизится", bank_facts=[fact])]
+
+
+def test_bank_facts_in_consequences(ready):
+    assert errs(ready, bank_view=[], consequences=with_bank_fact()) == ""
+    bad_quote = with_bank_fact(text="x", ref="alfa:alfa_rate_2026q4#p01", quote="Банк ждёт снижения ставки до 5%")
+    assert "цитата не найдена" in errs(ready, consequences=bad_quote)
+    bad_ref = with_bank_fact(text="x", ref="article:8#chunk:0", quote="первоначальный взнос")
+    assert "ref должен быть alfa:" in errs(ready, consequences=bad_ref)
+
+
+def test_bank_facts_only_for_inference(ready):
+    c = Claim(text="x", origin="news_fact", refs=["article:8#chunk:0"], quote="первоначальный взнос по льготной ипотеке",
+              bank_facts=[BankFact(text="x", ref="alfa:alfa_rate_2026q4#p01", quote=QUOTE)])
+    assert "только у model_inference" in errs(ready, what_happened=[c])
+
+
+def test_bank_view_not_required(ready):
+    assert errs(ready, bank_view=[]) == ""
 
 
 def test_limits_and_duplicate_events(ready, make):
@@ -115,3 +135,14 @@ def test_chat_claims_validated(ready):
     assert check_chat(ready, ok) == []
     bad = ChatAnswer(text="a", claims=[Claim(text="x", origin="news_fact", refs=["article:8#chunk:0"], quote="выдумка")])
     assert check_chat(ready, bad)
+
+
+def test_finalize_derives_bank_view_from_facts():
+    from agent.finalize import derive_bank
+    it = good_insight(bank_view=[], consequences=with_bank_fact())
+    derive_bank(it)
+    assert not it.no_bank_view and it.bank_view[0].origin == "alfa_view" and it.bank_view[0].quote == QUOTE
+    assert "alfa:alfa_rate_2026q4#p01" in it.consequences[0].refs
+    it2 = good_insight(bank_view=[])
+    derive_bank(it2)
+    assert it2.no_bank_view

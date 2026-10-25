@@ -111,8 +111,7 @@ class RatingService:
         stories = [s for s in stories if s.analyzed_version is not None]
         self.obs.emit("stage", f"оценка {company_id}: {len(stories)} сюжетов", stage="rate", company=company_id, total=len(stories))
         idf, rater = self.idf(), self.rater
-        with ThreadPoolExecutor(self.workers) as ex:
-            out = list(ex.map(lambda s: rater.rate(s, prof, idf, use_llm=use_llm, force=force), stories))
+        out = rater.rate_many(stories, prof, idf, use_llm=use_llm, force=force, workers=self.workers)
         out.sort(key=lambda r: (-r.rank, -r.S))
         self.obs.emit("stage", f"оценка {company_id} завершена: critical={sum(r.tier == 'critical' for r in out)}, shown={sum(r.tier == 'shown' for r in out)}",
                       stage="rate_done", company=company_id)

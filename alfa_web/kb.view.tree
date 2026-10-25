@@ -1,0 +1,65 @@
+$bog_agentalfa_alfa_web_kb $mol_book2
+	api $bog_agentalfa_alfa_web_api
+	pages /
+		<= List $mol_page
+			title \База знаний Альфа-Банка
+			body /
+				<= Source_note $mol_view
+					sub / <= source_note \
+				<= Query $mol_search
+					hint \Поиск по названию…
+					query? <=> query? \
+				<= Docs $mol_list
+					rows <= docs /
+		<= Doc $bog_agentalfa_alfa_web_kb_doc
+			api <= api
+			id <= doc_id \
+			para <= para \
+			quote <= quote \
+	Doc_link* $mol_link
+		arg <= doc_arg* *
+		sub /
+			<= Doc_title* $mol_view
+				sub / <= doc_title* \
+			<= Doc_meta* $mol_view
+				sub / <= doc_meta* \
+
+$bog_agentalfa_alfa_web_kb_doc $mol_page
+	api $bog_agentalfa_alfa_web_api
+	id \
+	para \
+	quote \
+	title <= doc_title \
+	tools /
+		<= Close $mol_link
+			arg *
+				kbdoc null
+				kbpara null
+				kbq null
+			sub / <= Close_icon $mol_icon_close
+	body /
+		<= Meta $mol_view
+			sub / <= meta \
+		<= Paragraphs $mol_list
+			rows <= paragraphs /
+	Para* $bog_agentalfa_alfa_web_kb_para
+		pid <= para_id* \
+		text <= para_text* \
+		hit <= para_hit* false
+		quote <= para_quote* \
+
+$bog_agentalfa_alfa_web_kb_para $mol_view
+	pid \
+	text \
+	hit false
+	quote \
+	attr *
+		bog_agentalfa_alfa_web_kb_hit <= hit
+	sub /
+		<= Pid $mol_view
+			sub / <= pid
+		<= Body $mol_view
+			sub <= parts /
+	Mark $mol_view
+		attr * bog_agentalfa_alfa_web_kb_mark true
+		sub / <= mark_text \

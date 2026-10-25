@@ -1,3 +1,4 @@
+import re
 import math
 
 import pytest
@@ -186,3 +187,62 @@ def test_select_keeps_critical_and_top_k(mk_service, res):
     rs = [mk("a", "critical", 0.9), mk("b", "shown", 0.6), mk("c", "shown", 0.5), mk("d", "shown", 0.4), mk("e", "below_floor", 0.3)]
     assert [r.story_id for r in svc.select(rs, 2)] == ["a", "b"]
     assert [r.story_id for r in svc.select(rs, 10)] == ["a", "b", "c", "d"]
+
+
+def batch_handler(counter, skip=None, per_pair=None):
+    """Модель: на запрос пачки отвечает по всем story_id (кроме skip), на одиночный — как pair_handler."""
+    single = pair_handler({"ECON.KEY_RATE": 3})
+
+    def h(role, system, user, tag):
+        counter.append(tag)
+        if tag.startswith("pairs:"):
+            ids = re.findall(r'"story_id": "(st_\d+)"', user)
+            return {"pairs": [{"story_id": i, "factors": [{"factor": "ECON.KEY_RATE", "applicability": 3, "direction": "threat", "why": "x", "basis": ["Q12"]}],
+                               "insights": [], "overall": {"direction": "threat", "note": "n"}} for i in ids if i != skip]}
+        return single(role, system, user, tag)
+    return h
+
+
+def _batch_setup(mk_service, res, n):
+    calls = []
+    svc, _ = mk_service(batch_handler(calls, skip="st_0003"))
+    for k in range(1, n + 1):
+        story = make_story(res, sid=f"st_{k:04d}", impact={"ECON.KEY_RATE": 3})
+        story.title = f"Тест {k}"                      # разные тексты: иначе одиночные вызовы совпадут в кэше LLM
+        svc.store.stories.save_story(story)
+    svc.store.save_profile(make_profile(res, dep={"ECON.KEY_RATE": 3}))
+    return svc, calls
+
+
+def test_rate_company_aggregates_pairs_into_one_llm_call(mk_service, res):
+    svc, calls = _batch_setup(mk_service, res, 4)
+    svc.res.scoring["llm"]["pair_batch_size"] = 5
+    rs = svc.rate_company("C1")
+    batch_calls = [c for c in calls if c.startswith("pairs:")]
+    single_calls = [c for c in calls if c.startswith("pair:")]
+    assert len(batch_calls) == 1, "4 сюжета — один запрос на пачку"
+    assert len(single_calls) == 1, "st_0003 модель пропустила — добирается одиночным вызовом"
+    assert len(rs) == 4 and all(r.llm["called"] and r.direction == "threat" for r in rs)
+    assert next(r for r in rs if r.story_id == "st_0001").llm["batch"] == 4
+
+
+def test_batch_size_one_means_one_call_per_pair(mk_service, res):
+    svc, calls = _batch_setup(mk_service, res, 3)
+    svc.res.scoring["llm"]["pair_batch_size"] = 1
+    svc.rate_company("C1")
+    assert not any(c.startswith("pairs:") for c in calls) and len([c for c in calls if c.startswith("pair:")]) == 3
+
+
+def test_batches_split_by_size(mk_service, res):
+    svc, calls = _batch_setup(mk_service, res, 5)
+    svc.res.scoring["llm"]["pair_batch_size"] = 2
+    svc.rate_company("C1")
+    assert len([c for c in calls if c.startswith("pairs:")]) == 3
+
+
+def test_cached_pairs_are_not_sent_again(mk_service, res):
+    svc, calls = _batch_setup(mk_service, res, 3)
+    svc.rate_company("C1")
+    n = len(calls)
+    svc.rate_company("C1")
+    assert len(calls) == n, "повторный проход по тем же сюжетам не обращается к LLM"

@@ -1,0 +1,6 @@
+$bog_agentalfa_alfa_web_levels $mol_view
+	level 0
+	max 4
+	sub <= cells /
+	Cell* $mol_view
+		attr * bog_agentalfa_alfa_web_levels_on <= on* false

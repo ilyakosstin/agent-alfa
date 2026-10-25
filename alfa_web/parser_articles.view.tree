@@ -1,0 +1,95 @@
+$bog_agentalfa_alfa_web_parser_articles $mol_book2
+	api $bog_agentalfa_alfa_web_parser_api
+	title \Статьи
+	page_size 50
+	pages /
+		<= List $mol_page
+			title <= title
+			tools /
+				<= Total $mol_view
+					sub / <= total_text \
+			body /
+				<= Filters $mol_view
+					sub /
+						<= Query $mol_search
+							hint \Поиск по заголовку
+							query? <=> q? \
+						<= Status $mol_select
+							hint \Статус
+							dictionary <= status_dict *
+							value? <=> status? \
+						<= Source $mol_select
+							hint \Источник
+							dictionary <= source_dict *
+							value? <=> source? \
+						<= Type $mol_select
+							hint \Тип источника
+							dictionary <= type_dict *
+							value? <=> type? \
+						<= Event_type $mol_select
+							hint \Тип события
+							dictionary <= event_type_dict *
+							value? <=> event_type? \
+						<= Okved $mol_select
+							hint \ОКВЭД
+							dictionary <= okved_dict *
+							value? <=> okved? \
+						<= Product $mol_select
+							hint \Продукт
+							dictionary <= product_dict *
+							value? <=> product? \
+						<= Region $mol_select
+							hint \Регион
+							dictionary <= region_dict *
+							value? <=> region? \
+						<= Min_relevance_field $mol_labeler
+							title \Релевантность от
+							content /
+								<= Min_relevance $mol_number
+									precision 0.1
+									value_min 0
+									value_max 1
+									value? <=> min_relevance? +NaN
+						<= From_field $mol_labeler
+							title \С
+							content /
+								<= From $mol_date
+									value? <=> from? \
+						<= To_field $mol_labeler
+							title \По
+							content /
+								<= To $mol_date
+									value? <=> to? \
+						<= Sort $mol_switch
+							value? <=> sort? \published_at
+							options *
+								published_at \По дате
+								relevance \По релевантности
+				<= Items $mol_list
+					rows <= items /
+					Empty <= Empty $mol_view
+						sub / <= empty_text \Ничего не найдено
+			foot /
+				<= Pager $mol_paginator
+					value? <=> page? 1
+				<= Pages $mol_view
+					sub / <= pages_text \
+		<= Article $bog_agentalfa_alfa_web_parser_article
+			api <= api
+			id <= article_id 0
+	Item* $mol_link
+		arg <= item_arg* *
+		sub /
+			<= Item_title* $mol_view
+				sub / <= item_title* \
+			<= Item_line* $mol_view
+				sub /
+					<= Item_status* $mol_view
+						attr *
+							^
+							bog_agentalfa_alfa_web_tone <= item_tone* \neutral
+						sub / <= item_status* \
+					<= Item_meta* $mol_view
+						sub / <= item_meta* \
+			<= Item_tags* $mol_view
+				sub / <= item_tags* \

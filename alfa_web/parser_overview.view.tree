@@ -1,0 +1,68 @@
+$bog_agentalfa_alfa_web_parser_overview $mol_page
+	api $bog_agentalfa_alfa_web_parser_api
+	title \Обзор
+	days 7
+	body /
+		<= Cards $mol_view
+			sub /
+				<= Last_day $bog_agentalfa_alfa_web_parser_card
+					title \Статей за 24 ч
+					value <= last_day \
+					note <= total_note \
+				<= Passed $bog_agentalfa_alfa_web_parser_card
+					title \Прошли фильтр
+					value <= passed \
+					note <= filtered_note \
+				<= With_body $bog_agentalfa_alfa_web_parser_card
+					title \С body
+					value <= with_body \
+				<= Failed $bog_agentalfa_alfa_web_parser_card
+					title \Ошибки
+					value <= failed \
+				<= Spent $bog_agentalfa_alfa_web_parser_card
+					title \Потрачено сегодня
+					value <= spent \
+					note <= budget \
+		<= Days_section $mol_section
+			title \Статьи по дням и статусам
+			content /
+				<= Days_chart $mol_chart
+					graphs <= days_graphs /
+		<= Dists $mol_view
+			sub /
+				<= Event_types $bog_agentalfa_alfa_web_parser_dist
+					title \Тип события
+					api <= api
+					axis \event_type
+					counts <= event_type_counts /
+				<= Okved $bog_agentalfa_alfa_web_parser_dist
+					title \Секции ОКВЭД
+					api <= api
+					axis \okved_sections
+					counts <= okved_counts /
+				<= Products $bog_agentalfa_alfa_web_parser_dist
+					title \Продукты
+					api <= api
+					axis \products_affected
+					counts <= product_counts /
+		<= Relevance_section $mol_section
+			title \Гистограмма business_relevance
+			content /
+				<= Relevance_chart $mol_chart
+					graphs /
+						<= Relevance_bars $mol_plot_bar
+							title \Статей
+							color \var(--bog_agentalfa_alfa_web_accent)
+							series_y <= relevance_y /number
+						<= Relevance_ruler $mol_plot_ruler_vert
+							title \шт
+						<= Relevance_marks $mol_plot_mark_hor
+							labels <= relevance_labels /string
+	Day_line* $mol_plot_line
+		title <= day_status* \
+		color <= day_color* \
+		series_y <= day_series* /number
+	Day_ruler $mol_plot_ruler_vert
+		title \шт
+	Day_marks $mol_plot_mark_hor
+		labels <= day_labels /string

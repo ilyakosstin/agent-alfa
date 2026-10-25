@@ -1,0 +1,15 @@
+$bog_agentalfa_alfa_web_business_refresh $mol_view
+	client $bog_agentalfa_alfa_web_business_client
+	sub /
+		<= Deep $mol_button_major
+			title <= deep_title \Глубокий анализ
+			enabled <= deep_enabled true
+			click? <=> deep? null
+		<= Check $mol_button_minor
+			title <= check_title \Проверить новые
+			enabled <= check_enabled true
+			click? <=> check? null
+		<= Status $mol_view
+			sub / <= status \
+		<= Error $mol_view
+			sub / <= error \

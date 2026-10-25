@@ -1,7 +1,0 @@
-$bog_agentalfa_panel_tag $mol_view
-	text \
-	tone \
-	attr *
-		^
-		bog_agentalfa_panel_tag_tone <= tone
-	sub / <= text

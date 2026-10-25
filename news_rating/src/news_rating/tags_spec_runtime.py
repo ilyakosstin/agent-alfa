@@ -21,8 +21,9 @@ from .tags_spec.idf import Idf
 from .tags_spec.models import CompanyProfile, NewsTags
 from .tags_spec.news import build_news_tags
 from .tags_spec.nli import NliScorer, get_shared_nli
+from .tags_spec.normalize import normalize_special
 from .tags_spec.profile import ProfileValidationError, build_company_profile
-from .tags_spec.special_service import SpecialService
+from .tags_spec.special_service import REJECT_REASONS, SpecialService
 
 
 class TagsSpecUnavailable(RuntimeError):
@@ -133,3 +134,63 @@ class TagsSpecEngine:
         nt = self.news_tags(story)
         return self.comparator.compute_R(nt, cp, self.idf(), company_id=profile.company_id,
                                          rejected_specials=getattr(self, "_last_rejected", []))
+
+    # --- описание тегов для консоли разработчика ---------------------------------------------------------
+    def _tag_row(self, code: str) -> dict:
+        t = self.tagdict.by_code[code]
+        return {"code": code, "facet": t.facet, "description": t.description, "parent": t.parent}
+
+    def _special_rows(self, ids: list[str]) -> list[dict]:
+        out = []
+        for sid in ids:
+            rec = self.specials.records[sid]
+            out.append({"id": sid, "text": rec.norm_text, "usage_count": rec.usage_count,
+                        "implied": [{**self._tag_row(c), "p": round(p, 3)} for c, p in rec.implied]})
+        return out
+
+    def _texts_to_ids(self, texts: list[str], ids: list[str]) -> tuple[list[tuple[str, str]], list[dict]]:
+        """Тексты SPECIAL → (текст, id) для принятых и причины отказа для отклонённых (id подряд в порядке принятых текстов)."""
+        accepted, rejected, it = [], [], iter(ids)
+        for text in texts:
+            norm = normalize_special(text)
+            if norm.ok:
+                accepted.append((text, next(it, "")))
+            else:
+                rejected.append({"text": text, "reason": norm.reason or "", "reason_text": REJECT_REASONS.get(norm.reason or "", norm.reason or "")})
+        return accepted, rejected
+
+    def describe_company(self, profile: BusinessProfile) -> dict:
+        """Все теги компании в системе SPEC_tags.md: фиксированные, унаследованные от предков, SPECIAL с выводимыми тегами, итоговые выводимые."""
+        cp = self.company_profile(profile)
+        fixed_set = set(cp.fixed)
+        old_ids = [t.tag for t in profile.tags]
+        _, bridge_specials = bridge_company_tags(old_ids, self.tagdict)
+        texts = bridge_specials + [sp.text for sp in profile.special]
+        accepted, rejected = self._texts_to_ids(texts, cp.specials)
+        sp_rows = {r["id"]: r for r in self._special_rows(cp.specials)}
+        specials = [{**sp_rows[sid], "source_text": text, "origin": "анкета (мост из старых тегов)" if text in bridge_specials else "разметка компании"}
+                    for text, sid in accepted if sid in sp_rows]
+        return {"company_id": cp.company_id, "profile_version": cp.profile_version, "profile_sentence": cp.profile_sentence,
+                "fixed": [self._tag_row(c) for c in cp.fixed],
+                "inherited": [self._tag_row(c) for c in cp.fixed_closed if c not in fixed_set],
+                "specials": specials, "rejected_specials": rejected,
+                "implied": [{**self._tag_row(c), "p": round(p, 3)} for c, p in cp.implied],
+                "description_sentences": [d.text for d in cp.description_sentences],
+                "bridged_from": old_ids}
+
+    def describe_news(self, story: Story) -> dict:
+        """Теги сюжета (кого затрагивает событие) в системе SPEC_tags.md."""
+        nt = self.news_tags(story)
+        texts = []
+        if story.audience_scope != "universal":
+            _, bridge_specials = bridge_company_tags(_flatten_old_audience(story.audience), self.tagdict)
+            texts += bridge_specials
+        texts += list(story.special_audience)
+        _, rejected = self._texts_to_ids(texts, nt.specials)
+        return {"story_id": story.story_id, "audience_scope": story.audience_scope, "fixed": [self._tag_row(c) for c in nt.fixed],
+                "specials": self._special_rows(nt.specials), "rejected_specials": rejected}
+
+    def dictionary(self) -> dict:
+        """Словарь фиксированных тегов (SPEC §3): фасеты и теги с родителями и взаимоисключающими группами."""
+        return {"facets": sorted({t.facet for t in self.tagdict.by_code.values()}),
+                "tags": [{**self._tag_row(t.code), "exclusive_group": t.exclusive_group} for t in self.tagdict.by_code.values()]}

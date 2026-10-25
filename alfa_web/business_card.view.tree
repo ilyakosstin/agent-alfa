@@ -1,0 +1,20 @@
+$bog_agentalfa_alfa_web_business_card $mol_link
+	client $bog_agentalfa_alfa_web_business_client
+	index 0
+	arg <= item_arg *
+	sub /
+		<= Badges $mol_view
+			sub <= badges /
+		<= Title $mol_view
+			sub / <= title \
+		<= Lead $mol_view
+			sub / <= lead \
+	Level $mol_view
+		attr * bog_agentalfa_alfa_web_business_card_tone <= tone \
+		sub / <= level \
+	Direction $mol_view
+		attr * bog_agentalfa_alfa_web_business_card_direction <= direction \
+		sub / <= direction_title \
+	Depth $mol_view
+		attr * bog_agentalfa_alfa_web_business_card_depth <= depth \
+		sub / <= depth_title \

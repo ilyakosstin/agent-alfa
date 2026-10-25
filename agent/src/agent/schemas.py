@@ -12,6 +12,14 @@ Origin = Literal["news_fact", "alfa_view", "company_data", "model_inference"]
 UserRole = Literal["owner", "ceo", "cfo", "treasurer", "accountant", "other"]
 
 
+class BankFact(BaseModel):
+    """Факт из позиции Альфа-Банка, использованный при выводе (только для model_inference): ссылка на цитату в базе знаний."""
+
+    text: str = Field(description="Кратко (до ~12 слов): какой факт из позиции банка использован")
+    ref: str = Field(description='"alfa:<doc>#pNN" — абзац базы знаний, полученный через search_alfa_kb/get_alfa_doc')
+    quote: str = Field(description="Дословная цитата — целое предложение из этого абзаца")
+
+
 class Claim(BaseModel):
     text: str
     origin: Origin
@@ -22,15 +30,18 @@ class Claim(BaseModel):
     quote: str | None = Field(None, description="Дословная цитата — целое предложение, в котором есть утверждение; "
                                                 "обязательна для news_fact и alfa_view")
     reasoning: str | None = Field(None, description="Для model_inference: 1–2 предложения, как вывод получен из refs")
+    bank_facts: list[BankFact] = Field(default_factory=list,
+                                       description="Для model_inference: факты из позиции банка, на которых основан вывод (пусто, если позиция не использована)")
 
 
 class Insight(BaseModel):
     sources: list[str] = Field(description='"article:12", "web:<slug>"; первым — первоисточник')
     title: str
     what_happened: list[Claim] = Field(description="Что произошло?")
-    consequences: list[Claim] = Field(description="Какие последствия возможны? (риски и возможности)")
-    bank_view: list[Claim] = Field(description="Как это оценивает банк? Пусто → no_bank_view=true")
-    no_bank_view: bool = False
+    consequences: list[Claim] = Field(description="Какие последствия возможны? (риски и возможности); выводы опираются в том числе на позицию банка (bank_facts)")
+    bank_view: list[Claim] = Field(default_factory=list, description="Устарело: позиция банка теперь внутри consequences (bank_facts); "
+                                                                     "код заполняет поле сам для экрана клиента")
+    no_bank_view: bool = Field(False, description="Считает код: True, если ни одно последствие не опирается на позицию банка")
     actions: list[str] = Field(description="Какие действия могут быть релевантны?")
     why_it_matters: list[Claim] = Field(description="Почему это важно именно этой компании? (нужен company_data)")
     basis: list[str] = Field(description="На чём основан вывод? refs всех использованных объектов")
@@ -197,9 +208,12 @@ class CompanyBundle(BaseModel):
 
 
 class UserEntry(BaseModel):
+    """Роль, под которой входят в компанию: ключ (role), название (name), чем занимается и что важно, пресет скоринга."""
     user_id: str
     name: str
-    role: UserRole
+    role: str
+    description: str = ""
+    preset: str = "other"
 
 
 # --------------------------------------------------------------------------- база знаний Альфы (SPEC §6.4)

@@ -10,7 +10,7 @@ import re
 from pydantic_ai.messages import ModelMessage, ModelRequest, ModelResponse, ToolCallPart, ToolReturnPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
-from .schemas import ChatAnswer, Claim, Digest, Insight
+from .schemas import BankFact, ChatAnswer, Claim, Digest, Insight
 
 TOP_N = 2
 
@@ -41,7 +41,7 @@ def _company_claim(profile: dict) -> Claim:
     return Claim(text="[заглушка] профиль компании учтён", origin="company_data", refs=[ref])
 
 
-def _model_fn(company_id: str, chat: bool):
+def _model_fn(company_id: str, chat: bool, candidates: list[dict] | None = None):
     def fn(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
         r = _returns(messages)
         out_tool = info.output_tools[0].name
@@ -52,7 +52,7 @@ def _model_fn(company_id: str, chat: bool):
                 ToolCallPart("prefilter_news", {"company_id": company_id, "limit": 8}),
                 ToolCallPart("get_macro_snapshot", {})])
 
-        items = [x for x in r["prefilter_news"][0]["items"]][:TOP_N]
+        items = candidates if candidates is not None else [x for x in r["prefilter_news"][0]["items"]][:TOP_N]
         if "get_article" not in r:
             calls = []
             for it in items:
@@ -73,17 +73,16 @@ def _model_fn(company_id: str, chat: bool):
             bank = []
             if res:
                 q = _first_sentence(_unwrap(res[0]["text"]))
-                bank = [Claim(text="[заглушка] позиция банка", origin="alfa_view", refs=[res[0]["ref"]], quote=q)]
+                bank = [BankFact(text="[заглушка] позиция банка", ref=res[0]["ref"], quote=q)]
             what = Claim(text=f"[заглушка] {fact['text']}", origin="news_fact", refs=[fact["ref"]], quote=fact["quote"])
             comp = _company_claim(profile)
             inf = Claim(text=f"[заглушка] событие «{it['title']}» может затронуть компанию (шаблонный вывод)",
                         origin="model_inference", refs=[fact["ref"], comp.refs[0]],
-                        reasoning="[заглушка] сопоставлены тема новости и факт из профиля компании")
+                        reasoning="[заглушка] сопоставлены тема новости и факт из профиля компании", bank_facts=bank)
             insights.append(Insight(
                 sources=[it["ref"]], title=it["title"], what_happened=[what], why_it_matters=[comp],
-                consequences=[inf], actions=["[заглушка] Оценить влияние на план на ближайший квартал"],
-                bank_view=bank, no_bank_view=not bank,
-                basis=[fact["ref"], comp.refs[0]] + [c.refs[0] for c in bank],
+                consequences=[inf], actions=[] if candidates is not None else ["[заглушка] Оценить влияние на план на ближайший квартал"],
+                basis=[fact["ref"], comp.refs[0]] + [f.ref for f in bank],
                 llm_relevance=min(1.0, it["importance"] + 0.2), llm_impact=0.6, llm_confidence=0.6))
         if chat:
             first = insights[0] if insights else None
@@ -97,5 +96,6 @@ def _model_fn(company_id: str, chat: bool):
     return fn
 
 
-def stub_model(company_id: str, chat: bool = False) -> FunctionModel:
-    return FunctionModel(_model_fn(company_id, chat), model_name="stub")
+def stub_model(company_id: str, chat: bool = False, candidates: list[dict] | None = None) -> FunctionModel:
+    """candidates — быстрый режим фонового пайплайна: [{"ref": "article:..", "title": .., "importance": ..}] вместо отбора по ленте."""
+    return FunctionModel(_model_fn(company_id, chat, candidates), model_name="stub")

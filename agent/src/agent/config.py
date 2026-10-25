@@ -111,6 +111,34 @@ class RatingCfg(BaseModel):
     blend: float = 0.5                            # доля оценки сюжета S в «кодовой» части важности пункта дайджеста (0 — не использовать)
 
 
+class PipelineCfg(BaseModel):
+    """Фоновая (асинхронная) обработка новостей под бизнес: рейтинг → быстрый анализ агентом → уведомления. Меняется из панели (/pipeline)."""
+    enabled: bool = False                  # главный выключатель: false — фоновые циклы не запускаются (ручной запуск из панели остаётся)
+    interval_sec: int = 300                # пауза между циклами
+    startup_delay_sec: int = 20            # первый цикл после старта сервера
+    only_on_changes: bool = True           # пропускать этапы анализа, если сюжеты и профили не менялись
+    dataset: Literal["parser", "agent"] = "parser"   # parser — готовые сюжеты news_parser; agent — сюжеты строятся из ленты агента
+    companies: list[str] = []              # пусто — все компании, у которых есть анкета рейтинга
+    stage_sync: bool = True                # этап 0: обновить сюжеты (для набора agent — склейка и анализ влияния) и профили
+    stage_triage: bool = True              # этап 1: оценка сюжет × компания (теги, факторы риска, инсайты)
+    stage_quick: bool = True               # этап 2: быстрый анализ лучших сюжетов одним агентом с базой знаний Альфы
+    stage_notify: bool = True              # уведомления о сюжетах выше порога
+    triage_llm: Literal["auto", "live", "replay", "off"] = "auto"   # ИИ-проверка пары «сюжет × компания» в оценке
+    quick_agent: Literal["auto", "llm", "stub", "off"] = "auto"      # auto: LLM, если настроен ключ, иначе заглушка
+    keep_threshold: float = 0.4            # ниже — сюжет в ленте компании не хранится
+    analyze_threshold: float = 0.65        # S ≥ порога — сюжет идёт в быстрый анализ
+    notify_threshold: float = 0.75         # S ≥ порога — уведомление пользователю
+    max_quick_per_company: int = 4         # сколько сюжетов анализировать за цикл на компанию
+    max_companies_per_cycle: int = 10
+    story_window_days: int = 14            # сюжеты старше не анализируются
+    quick_tool_calls_per_story: int = 7    # лимит вызовов инструментов за быстрый прогон = 8 + это число × число сюжетов
+    quick_max_requests: int = 14
+    quick_alfa_source: Literal["inherit", "mock", "rag", "rag_bm25"] = "inherit"
+    quick_web_search: bool = False         # быстрый режим без поиска в интернете
+    daily_budget_rub: float = 100          # быстрые анализы останавливаются, когда агент за сутки потратил больше
+    reanalyze_on_update: bool = True       # сюжет обновился (новые статьи) — повторить быстрый анализ
+
+
 class Config(BaseModel):
     mock: MockCfg
     dataset: DatasetCfg = DatasetCfg()
@@ -126,6 +154,7 @@ class Config(BaseModel):
     scoring_file: str = "scoring.yaml"
     trace: TraceCfg = TraceCfg()
     rating: RatingCfg = RatingCfg()
+    pipeline: PipelineCfg = PipelineCfg()
 
     @property
     def data_dir(self) -> Path:
@@ -161,7 +190,9 @@ class Env(BaseSettings):
 # Переопределения из окружения (Docker: адрес news_parser и источники без отдельного config.yaml)
 ENV_OVERRIDES = {"AGENT_NEWS_SOURCE": ("news", "source"), "AGENT_NEWS_HOST": ("news", "api", "host"),
                  "AGENT_NEWS_PORT": ("news", "api", "port"), "AGENT_ALFA_SOURCE": ("alfa_kb", "source"),
-                 "AGENT_RATING_DATASET": ("rating", "tool_dataset"), "AGENT_RATING_LLM": ("rating", "llm")}
+                 "AGENT_RATING_DATASET": ("rating", "tool_dataset"), "AGENT_RATING_LLM": ("rating", "llm"),
+                 "AGENT_PIPELINE_ENABLED": ("pipeline", "enabled"), "AGENT_PIPELINE_INTERVAL": ("pipeline", "interval_sec"),
+                 "AGENT_PIPELINE_DATASET": ("pipeline", "dataset")}
 
 
 def load_config(path: str | Path | None = None) -> Config:

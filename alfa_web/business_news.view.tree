@@ -1,0 +1,23 @@
+$bog_agentalfa_alfa_web_business_news $mol_view
+	client $bog_agentalfa_alfa_web_business_client
+	sub /
+		<= Head $mol_view
+			sub /
+				<= Intro $mol_view
+					sub /
+						<= Kicker $mol_view
+							sub / \Новости для бизнеса · AI
+						<= Title $mol_view
+							sub / <= title \Что важно сегодня
+				<= All $mol_link
+					arg * client_news \feed
+					title <= all_title \Все события
+		<= Cards $mol_view
+			sub <= cards /
+		<= Empty $mol_view
+			sub / <= empty \Важных событий пока нет — фоновый анализ проверяет новости каждые несколько минут.
+		<= Refresh $bog_agentalfa_alfa_web_business_refresh
+			client <= client
+	Card* $bog_agentalfa_alfa_web_business_card
+		client <= client
+		index <= card_index* 0

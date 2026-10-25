@@ -1,0 +1,60 @@
+$bog_agentalfa_alfa_web_pipeline_item $mol_page
+	api $bog_agentalfa_alfa_web_api
+	id 0
+	news_src \api
+	title <= page_title \
+	tools /
+		<= Close $mol_link
+			arg *
+				pitem null
+			sub / <= Close_icon $mol_icon_close
+	body <= main_body /
+		<= Badges $mol_view
+			sub <= badges /
+		<= Lead $mol_text
+			text <= lead \
+		<= Why_title $mol_view
+			sub / \Почему сюжет отобран для компании
+		<= Why $mol_text
+			text <= why \
+		<= Quick_title $mol_view
+			sub / \Быстрый анализ (фоновый агент)
+		<= Quick_note $mol_text
+			text <= quick_note \
+		<= Quick $bog_agentalfa_alfa_web_insight
+			api <= api
+			insight <= quick null
+			news_src <= news_src
+		<= Deep_box $mol_list
+			rows <= deep_rows /
+				<= Deep_text $mol_text
+					text <= deep_text \
+				<= Deep $mol_button_major
+					title <= deep_title \Более подробный анализ
+					enabled <= deep_enabled true
+					click? <=> deep? null
+				<= Deep_error $mol_view
+					attr *
+						bog_agentalfa_alfa_web_alert true
+					sub / <= deep_error? \
+		<= Runs $mol_view
+			sub <= runs /
+		<= Deep_result_title $mol_view
+			sub / \Результат глубокого анализа
+		<= Deep_result $bog_agentalfa_alfa_web_insight
+			api <= api
+			insight <= deep_result null
+			news_src <= news_src
+		<= Sources_title $mol_view
+			sub / \Статьи сюжета
+		<= Sources $mol_view
+			sub <= sources /
+	Run_link* $mol_link
+		arg <= run_arg* *
+		sub / <= run_title* \
+	Badge* $bog_agentalfa_alfa_web_tag
+		text <= badge_text* \
+		tone <= badge_tone* \
+	Source* $bog_agentalfa_alfa_web_ref
+		ref <= source_ref* \
+		news_src <= news_src

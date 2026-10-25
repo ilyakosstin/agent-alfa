@@ -1,0 +1,28 @@
+$bog_agentalfa_alfa_web_business_feed $mol_list
+	client $bog_agentalfa_alfa_web_business_client
+	rows /
+		<= Back $mol_link
+			arg * client_news null
+			title \← Главная
+		<= Head $mol_view
+			sub /
+				<= Title $mol_view
+					sub / \Новости для бизнеса
+				<= Refresh $bog_agentalfa_alfa_web_business_refresh
+					client <= client
+		<= Cut $mol_switch
+			value? <=> cut? \all
+			options *
+				all \Все
+				high \Важное
+				threat \Риски
+				opportunity \Возможности
+		<= Cards $mol_list
+			rows <= cards /
+			Empty <= Empty $mol_view
+				sub / <= empty \
+		<= Disclaimer $bog_agentalfa_alfa_web_business_disclaimer
+			client <= client
+	Card* $bog_agentalfa_alfa_web_business_card
+		client <= client
+		index <= card_index* 0

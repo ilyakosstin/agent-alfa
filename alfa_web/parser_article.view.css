@@ -1,0 +1,67 @@
+[bog_agentalfa_alfa_web_parser_article_original],
+[bog_agentalfa_alfa_web_parser_article_raw] {
+	color: var(--bog_agentalfa_alfa_web_text_info);
+	font-weight: 500;
+}
+
+[bog_agentalfa_alfa_web_parser_article_kind] {
+	border-radius: 2px;
+}
+
+[bog_agentalfa_alfa_web_parser_article_kind="fact"] {
+	background: var(--bog_agentalfa_alfa_web_muted_positive);
+	box-shadow: inset 0 -2px 0 var(--bog_agentalfa_alfa_web_positive);
+}
+
+[bog_agentalfa_alfa_web_parser_article_kind="forecast"] {
+	background: var(--bog_agentalfa_alfa_web_muted_info);
+	box-shadow: inset 0 -2px 0 var(--bog_agentalfa_alfa_web_info);
+}
+
+[bog_agentalfa_alfa_web_parser_article_kind="opinion"] {
+	background: var(--bog_agentalfa_alfa_web_muted_attention);
+	box-shadow: inset 0 -2px 0 var(--bog_agentalfa_alfa_web_attention);
+}
+
+[bog_agentalfa_alfa_web_parser_article_overlap] {
+	text-decoration: underline wavy var(--bog_agentalfa_alfa_web_text_negative);
+	text-underline-offset: 3px;
+}
+
+[bog_agentalfa_alfa_web_parser_article_legend_fact],
+[bog_agentalfa_alfa_web_parser_article_legend_forecast],
+[bog_agentalfa_alfa_web_parser_article_legend_opinion] {
+	padding: 6px 12px;
+	border-radius: var(--bog_agentalfa_alfa_web_radius_pill);
+	box-shadow: none;
+	font-size: 13px;
+	line-height: 16px;
+}
+
+[bog_agentalfa_alfa_web_parser_article_tag] {
+	background: var(--bog_agentalfa_alfa_web_translucent_300);
+	border-radius: var(--bog_agentalfa_alfa_web_radius_pill);
+	min-height: 32px;
+	padding: 6px 12px;
+	box-sizing: border-box;
+	align-items: center;
+}
+
+[bog_agentalfa_alfa_web_parser_article_reason] {
+	background: var(--bog_agentalfa_alfa_web_muted_attention);
+	box-shadow: inset 0 0 0 1px var(--bog_agentalfa_alfa_web_attention);
+	border-radius: var(--bog_agentalfa_alfa_web_radius_16);
+	padding: 12px 16px;
+}
+
+[bog_agentalfa_alfa_web_parser_article_meta] {
+	background: var(--bog_agentalfa_alfa_web_bg_primary);
+	border-radius: var(--bog_agentalfa_alfa_web_radius_16);
+	box-shadow: var(--bog_agentalfa_alfa_web_shadow_xs);
+	padding: 16px 20px;
+}
+
+[bog_agentalfa_alfa_web_parser_article_chunk_text] {
+	background: var(--bog_agentalfa_alfa_web_translucent_100);
+	border-radius: var(--bog_agentalfa_alfa_web_radius_12);
+}

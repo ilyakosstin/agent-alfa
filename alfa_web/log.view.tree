@@ -1,0 +1,21 @@
+$bog_agentalfa_alfa_web_log $mol_page
+	title \Ход работы
+	events /
+	running false
+	news_src \api
+	tools /
+		<= Spin $mol_view
+			attr *
+				bog_agentalfa_alfa_web_spin true
+		<= Verbose $mol_check_box
+			title \подробный вывод
+			checked? <=> verbose? false
+	body /
+		<= Rows $mol_list
+			rows <= rows /
+			Empty <= Empty $mol_view
+				sub / \Ожидание событий…
+	Row* $bog_agentalfa_alfa_web_event
+		item <= row_item* null
+		verbose <= verbose
+		news_src <= news_src
