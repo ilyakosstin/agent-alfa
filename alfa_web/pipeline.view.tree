@@ -1,0 +1,26 @@
+$bog_agentalfa_alfa_web_pipeline $mol_book2
+	api $bog_agentalfa_alfa_web_api
+	pages /
+		<= Main $mol_page
+			title \Фоновая обработка новостей
+			body /
+				<= Status $bog_agentalfa_alfa_web_pipeline_status
+					api <= api
+				<= Tabs $mol_switch
+					value? <=> tab? \feed
+					options <= tab_options *
+				<= Content $mol_list
+					rows <= content /
+	Feed $bog_agentalfa_alfa_web_pipeline_feed
+		api <= api
+	Notes $bog_agentalfa_alfa_web_pipeline_notes
+		api <= api
+	Progress $bog_agentalfa_alfa_web_pipeline_progress
+		api <= api
+	Cycles $bog_agentalfa_alfa_web_pipeline_cycles
+		api <= api
+	Settings $bog_agentalfa_alfa_web_pipeline_settings
+		api <= api
+	Item* $bog_agentalfa_alfa_web_pipeline_item
+		api <= api
+		id <= item_id* 0

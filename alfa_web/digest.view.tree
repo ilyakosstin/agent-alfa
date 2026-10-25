@@ -1,0 +1,37 @@
+$bog_agentalfa_alfa_web_digest $mol_list
+	api $bog_agentalfa_alfa_web_api
+	digest null
+	draft false
+	host null
+	news_src \api
+	rows /
+		<= Head $mol_list
+			rows /
+				<= Title $mol_view
+					sub / <= title \Дайджест
+				<= Note $mol_view
+					sub / <= note \
+				<= Empty $mol_view
+					sub / <= empty_text \
+		<= Items $mol_list
+			rows <= items /
+		<= Skipped $mol_list
+			rows <= skipped /
+		<= Gaps $mol_text
+			text <= gaps \
+		<= Disclaimer $mol_view
+			sub / <= disclaimer \
+	Insight* $bog_agentalfa_alfa_web_insight
+		api <= api
+		insight <= insight* null
+		key <= insight_key* \
+		host <= insight_host null
+		news_src <= news_src
+	Skipped_title $mol_view
+		sub / \Рассмотрено, но отброшено
+	Skip* $mol_view
+		sub /
+			<= Skip_ref* $mol_view
+				sub / <= skip_ref* \
+			<= Skip_reason* $mol_view
+				sub / <= skip_reason* \

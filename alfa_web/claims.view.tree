@@ -1,0 +1,7 @@
+$bog_agentalfa_alfa_web_claims $mol_list
+	claims /
+	news_src \api
+	rows <= items /
+	Claim* $bog_agentalfa_alfa_web_claim
+		claim <= claim* null
+		news_src <= news_src

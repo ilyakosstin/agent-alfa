@@ -1,0 +1,23 @@
+$bog_agentalfa_alfa_web_claim $mol_list
+	claim null
+	news_src \api
+	rows /
+		<= Head $mol_check_expand
+			expanded? <=> expanded? false
+			expandable true
+			label /
+				<= Text $mol_view
+					sub / <= text \
+		<= Body $mol_list
+			rows <= body /
+	Origin $mol_view
+		sub / <= origin \
+	Quote $mol_view
+		sub / <= quote \
+	Reasoning $mol_view
+		sub / <= reasoning \
+	Bank_facts $mol_view
+		sub <= bank_facts /
+	Bank_fact* $mol_link
+		arg <= bank_fact_arg* *
+		sub / <= bank_fact_text* \

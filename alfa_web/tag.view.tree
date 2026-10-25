@@ -1,0 +1,7 @@
+$bog_agentalfa_alfa_web_tag $mol_view
+	text \
+	tone \
+	attr *
+		^
+		bog_agentalfa_alfa_web_tag_tone <= tone
+	sub / <= text

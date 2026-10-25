@@ -1,0 +1,28 @@
+$bog_agentalfa_alfa_web_business_news $mol_view
+	client $bog_agentalfa_alfa_web_business_client
+	tools /
+	sub /
+		<= Head $mol_view
+			sub /
+				<= Intro $mol_view
+					sub /
+						<= Kicker $mol_view
+							sub / \Новости для вашего бизнеса · AI
+						<= Title $mol_view
+							sub / \Что сегодня важно для компании
+						<= Text $mol_view
+							sub / \События отобраны под ваш профиль: отрасль, продукты банка, ВЭД и контрагентов. Позиция Альфа-Банка отмечена отдельно.
+				<= Tools $mol_view
+					sub <= tools
+				<= All $mol_link
+					arg * client_news \feed
+					title <= all_title \Все события
+		<= Cards $mol_view
+			sub <= cards /
+		<= Empty $mol_view
+			sub / \Подборки пока нет — нажмите «Обновить подборку».
+		<= Refresh $bog_agentalfa_alfa_web_business_refresh
+			client <= client
+	Card* $bog_agentalfa_alfa_web_business_card
+		client <= client
+		index <= card_index* 0

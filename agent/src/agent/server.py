@@ -1,10 +1,11 @@
 """HTTP-API дашборда: данные, создание компаний, запуск агента с живой лентой действий, уточняющие вопросы.
 
-Запуск: python -m agent.server [--port 8080]; фронтенд на $mol (собранные business/- и panel/-) отдаёт сам.
+Запуск: python -m agent.server [--port 8080]; фронтенд на $mol (собранный alfa_web/-) отдаёт сам.
 """
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import contextvars
 import json
 import logging
@@ -13,14 +14,14 @@ from datetime import datetime
 from pathlib import Path
 
 import yaml
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ValidationError
 from pydantic_ai.messages import ModelMessagesTypeAdapter
 
-from .agent import RunResult, _usage_dict, ask_followup, make_deps, make_news, now_for, run_digest
+from .agent import RunResult, _usage_dict, ask_followup, make_alfa, make_deps, make_news, now_for, run_digest
 from .company_builder import NewCompany, create_company
 from .config import ROOT, Config, Env, load_config
 from .formatting import format_digest
@@ -31,7 +32,7 @@ from .schemas import Digest
 from .stub import stub_model
 
 cfg = load_config()
-app = FastAPI(title="Alfa news agent dashboard")
+app = FastAPI(title="Alfa news agent")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])  # фронт на $mol с дев-сервера MAM (:9080)
 from . import rating_api  # noqa: E402  (рейтинг сюжетов под бизнес: /api/rating/...)
 
@@ -207,6 +208,17 @@ def company(cid: str):
     return {**b.model_dump(mode="json"), "users": [u.model_dump() for u in repo.users(cid)]}
 
 
+@app.get("/api/companies/{cid}/tags")
+def company_tag_profile(cid: str):
+    """Теги компании по новой системе (SPEC_tags.md): берётся профиль из первого набора рейтинга, где он построен."""
+    from .rating_api import company_tags
+    from .rating_hub import DATASETS
+    for d in DATASETS:
+        if (rating_api.hub().var(d.id) / "profiles" / f"{cid}.json").exists():
+            return company_tags(d.id, cid)
+    raise HTTPException(404, "профиль рейтинга для компании не построен — запустите онбординг в разделе «Рейтинг сюжетов»")
+
+
 @app.post("/api/companies", status_code=201)
 def add_company(body: NewCompany):
     try:
@@ -346,12 +358,24 @@ def feedback_list(company_id: str | None = None):
 
 
 @app.get("/api/data/news")
-def news_list():
-    return sorted(_jsonl(cfg.data_dir / "news/feed/_index.jsonl"), key=lambda x: x["published_at"], reverse=True)
+def news_list(src: str = "api"):
+    """Лента новостей: по умолчанию настоящие статьи news_parser; src=mock — встроенная мок-лента (скрыта в интерфейсе)."""
+    if src == "mock":
+        return sorted(_jsonl(cfg.data_dir / "news/feed/_index.jsonl"), key=lambda x: x["published_at"], reverse=True)
+    c = cfg.model_copy(update={"news": cfg.news.model_copy(update={"source": "api"})})
+    try:
+        arts = make_news(c, now_for(c)).all()
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(502, f"news_parser недоступен: {e}") from e
+    return [{"id": a.id, "title": a.title, "summary": a.header.summary if a.header else "", "published_at": a.published_at.isoformat(),
+             "source": a.source, "source_type": a.source_type, "trust": a.trust, "url": a.url,
+             "event_type": a.header.event_type if a.header else None,
+             "business_relevance": a.header.business_relevance if a.header else None}
+            for a in sorted(arts, key=lambda x: x.published_at, reverse=True)]
 
 
 @app.get("/api/data/news/{aid}")
-def news_item(aid: str, src: str = "mock"):
+def news_item(aid: str, src: str = "api"):
     if src == "api":                       # статья из news_parser (id там числовые и пересекаются с мок-id)
         c = cfg.model_copy(update={"news": cfg.news.model_copy(update={"source": "api"})})
         try:
@@ -377,6 +401,23 @@ def web_item(slug: str):
 @app.get("/api/data/alfa")
 def alfa_list():
     return [json.loads(p.read_text(encoding="utf-8")) for p in sorted((cfg.data_dir / "alfa_kb").glob("*.json"))]
+
+
+@app.get("/api/kb/docs")
+def kb_docs():
+    """База знаний Альфы, которой пользуется агент (config alfa_kb.source): список документов."""
+    kb = make_alfa(cfg, cfg.data_dir)
+    return {"source": cfg.alfa_kb.source,
+            "docs": [{"doc_id": d.doc_id, "title": d.title, "date": d.date, "paragraphs": len(d.paragraphs)} for d in kb.all()]}
+
+
+@app.get("/api/kb/docs/{doc_id}")
+def kb_doc(doc_id: str):
+    """Документ базы знаний целиком: абзацы с id (ссылки вида alfa:<doc_id>#pNN)."""
+    d = make_alfa(cfg, cfg.data_dir).get(doc_id)
+    if d is None:
+        raise HTTPException(404, "документ не найден")
+    return d.model_dump(mode="json")
 
 
 @app.get("/api/data/macro")
@@ -461,6 +502,70 @@ def start_run(body: RunIn):
          "created_at": datetime.now().isoformat(timespec="seconds")}, ensure_ascii=False, indent=2), encoding="utf-8")
     _spawn(st, work)
     return {"run_id": run_id}
+
+
+def _new_run(company_id: str, role: str | None, question: str | None, view: str | None, stub: bool, run_cfg: Config, meta: dict | None) -> RunState:
+    """Каталог прогона, run.json и состояние для живой ленты (общее для запуска из панели и из фонового конвейера)."""
+    base = f"{datetime.now():%Y%m%d_%H%M%S}_{company_id}"
+    run_id, n = base, 1
+    while (run_cfg.runs_dir / run_id).exists() or run_id in STATES:
+        n += 1
+        run_id = f"{base}_{n}"
+    d = run_cfg.runs_dir / run_id
+    d.mkdir(parents=True, exist_ok=True)
+    st = RunState(run_id, d, run_cfg)
+    st.status, st.busy = "running", True
+    STATES[run_id] = st
+    settings = {"max_tool_calls": run_cfg.limits.max_tool_calls, "max_requests": run_cfg.limits.max_requests, "news_source": run_cfg.news.source,
+                "alfa_source": run_cfg.alfa_kb.source, "max_tokens": run_cfg.model_settings.max_tokens}
+    (d / "run.json").write_text(json.dumps(
+        {"run_id": run_id, "company_id": company_id, "role": role, "question": question, "view": view or cfg.company.view, "stub": stub,
+         "settings": settings, "created_at": datetime.now().isoformat(timespec="seconds"), **(meta or {})}, ensure_ascii=False, indent=2), encoding="utf-8")
+    return st
+
+
+def _finish(st: RunState) -> None:
+    st.busy = False
+    st.emit({"kind": "status", "level": "info", "msg": st.status, "data": {"status": st.status}})
+
+
+def run_agent_sync(company_id: str, role: str | None, question: str, stub: bool, cfg: Config, mode: str = "quick", meta: dict | None = None,
+                   candidates: list[dict] | None = None) -> dict:
+    """Синхронный прогон агента для фонового конвейера; ход виден в «Прогонах» панели так же, как у ручного запуска."""
+    st = _new_run(company_id, role, question, None, stub, cfg, meta)
+    token = RUN_ID.set(st.run_id)
+    try:
+        model = stub_model(company_id, candidates=candidates) if stub else None
+        st.result = run_digest(cfg, company_id, role, question, None, model=model, run_id=st.run_id, mode=mode)
+        st.status = "done"
+        return {"run_id": st.run_id, "digest": st.result.digest, "usage": st.result.usage}
+    except Exception as e:  # noqa: BLE001
+        st.status = "error"
+        st.emit({"kind": "error", "level": "error", "msg": _hint(e)})
+        e.run_id = st.run_id  # type: ignore[attr-defined]
+        raise
+    finally:
+        RUN_ID.reset(token)
+        _finish(st)
+
+
+def start_run_async(company_id: str, question: str, stub: bool, cfg: Config, meta: dict | None = None, role: str | None = None) -> str:
+    """Фоновый полный прогон (глубокий анализ по кнопке): возвращает run_id сразу."""
+    st = _new_run(company_id, role, question, None, stub, cfg, meta)
+
+    def work():
+        RUN_ID.set(st.run_id)
+        try:
+            st.result = run_digest(cfg, company_id, role, question, None, model=_model_for(stub, company_id), run_id=st.run_id)
+            st.status = "done"
+        except Exception as e:  # noqa: BLE001
+            st.status = "error"
+            st.emit({"kind": "error", "level": "error", "msg": _hint(e)})
+        finally:
+            _finish(st)
+
+    _spawn(st, work)
+    return st.run_id
 
 
 @app.get("/api/runs")
@@ -552,17 +657,48 @@ def ask(run_id: str, body: AskIn):
     return {"events_from": len(st.events)}
 
 
+# --------------------------------------------------------------------------- фоновый конвейер (/api/pipeline/...)
+
+from . import pipeline_api  # noqa: E402
+
+PIPELINE = pipeline_api.init(cfg, run_agent_sync, start_run_async)
+app.include_router(pipeline_api.router)
+
+
+@contextlib.asynccontextmanager
+async def _lifespan(_app):
+    rating_api.warm_tags()           # модели тегов и теги компаний — заранее, чтобы страница компании не ждала
+    PIPELINE.start()                 # планировщик: циклы идут, только если pipeline.enabled
+    yield
+    PIPELINE.stop()
+
+
+app.router.lifespan_context = _lifespan
+
+
 # --------------------------------------------------------------------------- статика фронтенда
 
-# Фронтенд на $mol (MAM): сборки business/- и panel/- (в Docker собираются в agent/Dockerfile.server, локально — дев-сервер MAM).
-#   /          — экран клиента «Альфа-Бизнес» с новостями для бизнеса (bog/agent-alfa/business)
-#   /panel/    — консоль разработчика: компании, данные, рейтинг сюжетов, запуск, прогоны (bog/agent-alfa/panel)
+# Прокси к API news_parser для раздела «Новости парсера» в alfa_web: браузер ходит только на сервер агента (без CORS и открытого порта :8000).
+@app.get("/parser/{path:path}")
+def parser_proxy(path: str, request: Request):
+    import httpx
+    from fastapi import Response
+    a = cfg.news.api
+    try:
+        r = httpx.get(f"{a.scheme}://{a.host}:{a.port}/{path}", params=dict(request.query_params), timeout=30)
+    except httpx.HTTPError as e:
+        raise HTTPException(502, f"news_parser недоступен: {e}") from e
+    return Response(r.content, status_code=r.status_code, media_type=r.headers.get("content-type"))
+
+
+# Фронтенд — один SPA на $mol (MAM): alfa_web/-. В Docker собирается в agent/Dockerfile.server, локально — дев-сервер MAM.
+#   /           — экран клиента «Альфа-Бизнес» с новостями для бизнеса; консоль разработчика и дашборд парсера — #!section=...
+#   /alfa_web/  — тот же SPA (прежний адрес, ссылки продолжают работать)
 # Монтируется после всех /api-маршрутов: «/» перехватывает только то, что API не обработал.
-MOL = {"panel": ROOT.parent / "panel" / "-", "business": ROOT.parent / "business" / "-"}
-if MOL["panel"].exists():
-    app.mount("/panel", StaticFiles(directory=MOL["panel"], html=True), name="panel")
-if MOL["business"].exists():
-    app.mount("/", StaticFiles(directory=MOL["business"], html=True), name="business")
+ALFA_WEB = ROOT.parent / "alfa_web" / "-"
+if ALFA_WEB.exists():
+    app.mount("/alfa_web", StaticFiles(directory=ALFA_WEB, html=True), name="alfa_web")
+    app.mount("/", StaticFiles(directory=ALFA_WEB, html=True), name="site")
 
 
 def main() -> None:

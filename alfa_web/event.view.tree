@@ -1,0 +1,28 @@
+$bog_agentalfa_alfa_web_event $mol_list
+	item null
+	verbose false
+	news_src \api
+	attr *
+		^
+		bog_agentalfa_alfa_web_event_kind <= kind \
+	rows /
+		<= Head $mol_view
+			sub / <= head \
+		<= Note $mol_view
+			sub / <= note \
+		<= Text $mol_view
+			sub / <= text \
+		<= Snips $mol_text
+			text <= snips \
+		<= Args $mol_view
+			sub / <= args \
+		<= Refs $mol_view
+			sub <= refs /
+		<= Preview $mol_expander
+			title \показать данные, с которыми работает
+			content /
+				<= Preview_code $mol_text_code
+					text <= preview \
+	Ref* $bog_agentalfa_alfa_web_ref
+		ref <= ref* \
+		news_src <= news_src

@@ -173,7 +173,7 @@ scoring = {
                 "resynth_min_new_facts": 1, "close_after_hours": 168, "representatives": 2},
     "freshness": {"half_life_hours": {"operative": 48, "tactical": 168, "strategic": 504}, "default_horizon": "tactical"},
     "llm": {"roles": {"story_card": "fast", "story_impact": "strong", "company_sens": "strong", "pair_analysis": "strong",
-                      "story_match": "fast", "special_extract": "fast"},
-            "daily_budget_rub": 40, "max_workers": 6},
+                      "pair_analysis_batch": "strong", "story_match": "fast", "special_extract": "fast"},
+            "daily_budget_rub": 40, "max_workers": 6, "pair_batch_size": 5},
 }
 (R / "scoring.json").write_text(json.dumps(scoring, ensure_ascii=False, indent=2) + "\n", "utf-8")

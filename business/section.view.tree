@@ -1,8 +1,0 @@
-$bog_agentalfa_business_section $mol_view
-	title \
-	content /
-	sub /
-		<= Title $mol_view
-			sub / <= title
-		<= Content $mol_view
-			sub <= content

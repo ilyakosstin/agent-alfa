@@ -1,0 +1,26 @@
+[bog_agentalfa_alfa_web_parser_articles_filters],
+[bog_agentalfa_alfa_web_parser_articles_items] {
+	background: var(--bog_agentalfa_alfa_web_bg_primary);
+	border-radius: var(--bog_agentalfa_alfa_web_radius_16);
+	box-shadow: var(--bog_agentalfa_alfa_web_shadow_xs);
+}
+
+[bog_agentalfa_alfa_web_parser_articles_item] {
+	color: var(--bog_agentalfa_alfa_web_text_primary);
+	border-radius: var(--bog_agentalfa_alfa_web_radius_12);
+}
+
+[bog_agentalfa_alfa_web_parser_articles_item][mol_link_current="true"] {
+	color: var(--bog_agentalfa_alfa_web_text_primary);
+	background: var(--bog_agentalfa_alfa_web_translucent_300);
+	box-shadow: inset 3px 0 0 var(--bog_agentalfa_alfa_web_accent);
+	text-shadow: none;
+}
+
+[bog_agentalfa_alfa_web_parser_articles_item_status] {
+	padding: 2px 8px;
+	border-radius: var(--bog_agentalfa_alfa_web_radius_pill);
+	font-size: 12px;
+	line-height: 16px;
+	font-weight: 500;
+}

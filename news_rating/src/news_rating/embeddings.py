@@ -152,6 +152,8 @@ class CachedEmbedder:
 
 def cosine(a, b) -> float:
     a, b = np.asarray(a, dtype=np.float32), np.asarray(b, dtype=np.float32)
+    if a.shape != b.shape:                      # векторы разных моделей несравнимы
+        return 0.0
     d = float(np.linalg.norm(a) * np.linalg.norm(b))
     return float(a @ b) / d if d else 0.0
 

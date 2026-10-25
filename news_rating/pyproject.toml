@@ -1,9 +1,14 @@
 [project]
 name = "alfa-news-rating"
 version = "0.1.0"
-description = "Рейтинг сюжетов новостей под бизнес: теги (фасеты+деревья+SPECIAL), векторы факторов риска, инсайты (Альфа Хак)"
+description = "Рейтинг сюжетов новостей под бизнес: теги (SPEC_tags.md — эмбеддинги+NLI), векторы факторов риска, инсайты (Альфа Хак)"
 requires-python = ">=3.12,<3.13"
-dependencies = ["pydantic>=2.8", "numpy>=1.26", "openai>=1.40", "httpx>=0.27"]
+dependencies = [
+    "pydantic>=2.8", "numpy>=1.26", "openai>=1.40", "httpx>=0.27",
+    # модуль tags_spec (SPEC_tags.md): эмбеддинги + NLI, без LLM в рантайме
+    "sentence-transformers>=3.0", "transformers>=4.44", "torch>=2.2",
+    "pymorphy3>=1.2", "pymorphy3-dicts-ru>=2.4",
+]
 
 [project.optional-dependencies]
 local-embeddings = ["sentence-transformers>=3.0"]

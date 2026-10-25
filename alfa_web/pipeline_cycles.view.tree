@@ -1,0 +1,16 @@
+$bog_agentalfa_alfa_web_pipeline_cycles $mol_list
+	api $bog_agentalfa_alfa_web_api
+	rows /
+		<= Rows $mol_list
+			rows <= list_rows /
+			Empty <= Empty $mol_view
+				sub / \Циклов ещё не было.
+	Row* $mol_link
+		arg <= row_arg* *
+		sub /
+			<= Row_title* $mol_view
+				sub / <= row_title* \
+			<= Row_meta* $mol_view
+				sub / <= row_meta* \
+			<= Row_text* $mol_text
+				text <= row_text* \

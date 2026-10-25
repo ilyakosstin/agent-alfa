@@ -5,7 +5,8 @@
 | Файл | Содержимое | Лимит |
 |---|---|---|
 | `factors.json` | 7 категорий STEEPLE (элементы-«остатки») + 43 узких фактора | ≤ 50 (сейчас 50) |
-| `tags.json` | 5 фасетов (INDUSTRY, REGION, COUNTRY, COMMODITY, PROPERTY), деревья, SPECIAL-лимиты | ≤ 250 (сейчас 230) |
+| `tags.json` | старый словарь (5 фасетов, деревья Ву-Палмера) — больше не используется в `R_tag`, оставлен ради `tests/test_tags.py`; анкета (`questionnaire.json`) всё ещё ссылается на его id, см. `docs/tags.md` | ≤ 250 (сейчас 230) |
+| `tags_spec.json` + `tags_spec.embeddings.npz` + `tags_spec.model_versions.json` | актуальный словарь тегов для `R_tag` — [SPEC_tags.md](../../SPEC_tags.md), см. `docs/tags.md` | ≤ 125 (сейчас 108) |
 | `scales.json` | 8 дискретных шкал оценок LLM (уровень → число, критерии, примеры) | — |
 | `questionnaire.json` | 24 вопроса: правила «ответ → теги и уровни зависимости» | — |
 | `scoring.json` | веса каналов, пороги, β, режимы SPECIAL, окна склейки, роли моделей, бюджет | — |

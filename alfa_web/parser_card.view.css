@@ -1,0 +1,5 @@
+[bog_agentalfa_alfa_web_parser_card] {
+	background: var(--bog_agentalfa_alfa_web_bg_primary);
+	border-radius: var(--bog_agentalfa_alfa_web_radius_16);
+	box-shadow: var(--bog_agentalfa_alfa_web_shadow_xs);
+}

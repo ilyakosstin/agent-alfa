@@ -1,0 +1,36 @@
+$bog_agentalfa_alfa_web_pipeline_status $mol_list
+	api $bog_agentalfa_alfa_web_api
+	rows /
+		<= Head $mol_view
+			sub <= head /
+		<= Now $mol_view
+			sub / <= now_text \
+		<= Progress $mol_view
+			sub / <= progress_text \
+		<= Stats $mol_view
+			sub <= stats /
+		<= Controls $mol_view
+			sub /
+				<= Enabled $mol_check_box
+					title <= enabled_title \
+					checked? <=> enabled? false
+				<= Run $mol_button_major
+					title \▶ Запустить цикл сейчас
+					enabled <= run_enabled true
+					click? <=> run? null
+				<= Cancel $mol_button_minor
+					title \■ Остановить цикл
+					enabled <= cancel_enabled false
+					click? <=> cancel? null
+		<= Error $mol_view
+			attr *
+				bog_agentalfa_alfa_web_alert true
+			sub / <= error? \
+		<= Hint $mol_view
+			sub / <= hint \
+	Tag* $bog_agentalfa_alfa_web_tag
+		text <= tag_text* \
+		tone <= tag_tone* \
+	Stat* $bog_agentalfa_alfa_web_stat
+		value <= stat_value* \
+		title <= stat_title* \

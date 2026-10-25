@@ -1,0 +1,156 @@
+{
+  "note": "Форма для клиента (задача 1). Принцип отбора вопросов: таблицы кейса однозначно определяют industry, geography (частично), ownership и факт отдельных банковских продуктов (HAS_DEBT/LEASING/FACTORING) — см. USED_DATA.md. Вопросы ниже закрывают именно то, что из таблиц НЕ достать: facet=sales_model (целиком), facet=regulation (целиком), детали facet=supply_chain/finance/scale_group. core — всем клиентам; branch — по верхнеуровневой группе ОКВЭД (ветвление по общим группам, не по каждому классу — так короче форма и выше процент заполнения).",
+  "okved_section_to_branch": {
+    "A": "agriculture", "B": "manufacturing_mining", "C": "manufacturing_mining",
+    "F": "construction", "G": "trade", "H": "transport_logistics",
+    "I": "hospitality_food", "J": "it_services", "M": "it_services",
+    "K": "finance_realestate", "L": "finance_realestate", "Q": "healthcare",
+    "D": "generic", "E": "generic", "N": "generic", "O": "generic", "P": "generic", "R": "generic", "S": "generic", "T": "generic", "U": "generic"
+  },
+  "core_questions": [
+    {"id": "C01", "text": "Кто основные клиенты компании?", "type": "multi",
+     "options": [
+       {"value": "b2c", "label": "Население (физические лица)", "tags": ["sales_model.B2C"]},
+       {"value": "b2b", "label": "Другой бизнес", "tags": ["sales_model.B2B"]},
+       {"value": "b2g", "label": "Государство / госкомпании", "tags": ["sales_model.B2G"]},
+       {"value": "gov_contracts", "label": "Работаем по госконтрактам", "tags": ["sales_model.GOV_CONTRACTS"]},
+       {"value": "tenders", "label": "Участвуем в закупочных тендерах", "tags": ["sales_model.TENDERS"]},
+       {"value": "marketplace", "label": "Продаём через маркетплейсы/агрегаторы", "tags": ["sales_model.MARKETPLACE"]},
+       {"value": "franchise", "label": "Работаем по франшизе", "tags": ["sales_model.FRANCHISE"]},
+       {"value": "direct", "label": "Прямые продажи, без посредников", "tags": ["sales_model.DIRECT_SALES"]}
+     ]},
+    {"id": "C02", "text": "Долг — по фиксированной или плавающей ставке?", "type": "single",
+     "condition": "CL_PRODUCT_LOA_MARK == 1",
+     "options": [
+       {"value": "fixed", "label": "Фиксированная", "tags": ["finance.FIXED_RATE_DEBT"]},
+       {"value": "floating", "label": "Плавающая / привязана к ключевой ставке", "tags": ["finance.FLOATING_RATE"]},
+       {"value": "both", "label": "И то, и другое", "tags": ["finance.FIXED_RATE_DEBT", "finance.FLOATING_RATE"]}
+     ]},
+    {"id": "C03", "text": "Есть валютный долг или расчёты в валюте?", "type": "single",
+     "options": [{"value": "yes", "label": "Да", "tags": ["finance.FX_DEBT"]}, {"value": "no", "label": "Нет", "tags": []}]},
+    {"id": "C04", "text": "Отношение долга к EBITDA?", "type": "single",
+     "condition": "CL_PRODUCT_LOA_MARK == 1",
+     "options": [
+       {"value": "lt1", "label": "Меньше 1", "tags": []}, {"value": "1_3", "label": "От 1 до 3", "tags": []},
+       {"value": "gt3", "label": "Больше 3", "tags": ["finance.HIGH_LEVERAGE"]}, {"value": "na", "label": "Не знаю / нет долга", "tags": []}
+     ]},
+    {"id": "C05", "text": "Какая рентабельность бизнеса?", "type": "single",
+     "options": [
+       {"value": "high", "label": "Высокая (>15%)", "tags": []}, {"value": "mid", "label": "Средняя (5-15%)", "tags": []},
+       {"value": "low", "label": "Низкая (<5%)", "tags": ["finance.LOW_MARGIN"]},
+       {"value": "loss", "label": "Бизнес убыточен", "tags": ["finance.LOSS_MAKING"]}
+     ]},
+    {"id": "C06", "text": "Какая доля фонда оплаты труда в затратах?", "type": "single",
+     "options": [{"value": "lt15", "label": "До 15%", "tags": []}, {"value": "15_25", "label": "15-25%", "tags": []},
+                {"value": "gt25", "label": "Более 25%", "tags": ["scale_group.LABOR_INTENSIVE"]}]},
+    {"id": "C07", "text": "Какая доля основных средств (оборудование, недвижимость) в активах?", "type": "single",
+     "options": [{"value": "lt30", "label": "До 30%", "tags": []}, {"value": "gt30", "label": "Более 30%", "tags": ["scale_group.CAPITAL_INTENSIVE"]}]},
+    {"id": "C08", "text": "Компания управляет дочерними компаниями как холдинг?", "type": "single",
+     "options": [{"value": "yes", "label": "Да", "tags": ["scale_group.HOLDING_COMPANY"]}, {"value": "no", "label": "Нет", "tags": []}]},
+    {"id": "C09", "text": "На какой стадии сейчас бизнес?", "type": "single",
+     "condition": "ECO_MARK_LABEL in ('Оптимизация', 'Бизнес в новой реальности', '')",
+     "note": "Табличное поле ECO_MARK_LABEL однозначно отвечает на этот вопрос только для значений «Рождение»/«Стремительный рост» — для остальных нужен прямой вопрос (см. field_descriptions.json).",
+     "options": [
+       {"value": "startup", "label": "Старт", "tags": ["stage.STARTUP"]}, {"value": "growth", "label": "Быстрый рост", "tags": ["stage.GROWTH"]},
+       {"value": "mature", "label": "Зрелый, стабильный", "tags": ["stage.MATURE"]}, {"value": "decline", "label": "Сокращение бизнеса", "tags": ["stage.DECLINE"]}
+     ]},
+    {"id": "C10", "text": "Критично зависите от одного-двух поставщиков или подрядчиков?", "type": "single",
+     "note": "Граф платежей (graph_features.py) уже даёт подсказку top_counterparty_share — вопрос подтверждает её смысл (поставщик это или покупатель, платежи не различают направление).",
+     "options": [{"value": "yes", "label": "Да", "tags": ["supply_chain.SINGLE_SUPPLIER_DEPENDENT"]}, {"value": "no", "label": "Нет", "tags": []}]},
+    {"id": "C11", "text": "Есть выраженная сезонность спроса или зависимость от погоды?", "type": "multi",
+     "options": [{"value": "seasonal", "label": "Да, сезонность спроса", "tags": ["supply_chain.SEASONAL_DEMAND"]},
+                {"value": "weather", "label": "Да, зависимость от погоды", "special": "зависимость бизнеса от погодных условий"},
+                {"value": "no", "label": "Нет", "tags": []}]},
+    {"id": "C12", "text": "Что ещё важно знать о бизнесе: особенности, планы, уязвимости, зависимости?", "type": "text",
+     "note": "Свободный текст — источник SPECIAL. Каждое самостоятельное утверждение нормализуется (news_rating/tags_spec/normalize.py) и становится кандидатом SPECIAL; то, что не проходит формат (глагол в личной форме, цифры, не 2-7 слов), агент должен переформулировать в именную группу, а не отбрасывать смысл."}
+  ],
+  "branch_questions": {
+    "manufacturing_mining": [
+      {"id": "M01", "text": "Критично зависите от импортного сырья, комплектующих или оборудования?", "type": "multi",
+       "options": [{"value": "raw", "label": "Сырьё", "tags": ["supply_chain.RAW_MATERIALS_DEPENDENT"]},
+                  {"value": "components", "label": "Комплектующие", "tags": ["supply_chain.IMPORT_COMPONENTS"]},
+                  {"value": "equipment", "label": "Оборудование", "tags": ["supply_chain.IMPORT_EQUIPMENT"]},
+                  {"value": "no", "label": "Нет", "tags": []}]},
+      {"id": "M02", "text": "Энергия — значимая статья затрат (от 15%)?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["supply_chain.ENERGY_INTENSIVE"]}, {"value": "no", "label": "Нет", "tags": []}]},
+      {"id": "M03", "text": "Производственный/инвестиционный цикл длинный (месяцы и дольше)?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["supply_chain.LONG_PRODUCTION_CYCLE"]}, {"value": "no", "label": "Нет", "tags": []}]},
+      {"id": "M04", "text": "Продукция требует лицензии, маркировки или облагается акцизом?", "type": "multi",
+       "options": [{"value": "licensed", "label": "Лицензия", "tags": ["regulation.LICENSED"]},
+                  {"value": "marking", "label": "Маркировка (Честный знак)", "tags": ["regulation.MARKING"]},
+                  {"value": "excise", "label": "Акциз", "tags": ["regulation.EXCISE"]},
+                  {"value": "none", "label": "Нет", "tags": []}]}
+    ],
+    "trade": [
+      {"id": "T01", "text": "Какая доля товаров — импортные?", "type": "single",
+       "options": [{"value": "lt10", "label": "До 10%", "tags": []}, {"value": "10_50", "label": "10-50%", "tags": ["supply_chain.IMPORTER"]},
+                  {"value": "gt50", "label": "Более 50%", "tags": ["supply_chain.IMPORTER"]}]},
+      {"id": "T02", "text": "Товары подлежат обязательной маркировке?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["regulation.MARKING"]}, {"value": "no", "label": "Нет", "tags": []}]},
+      {"id": "T03", "text": "Существенная доля продаж — через маркетплейсы?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["sales_model.MARKETPLACE"]}, {"value": "no", "label": "Нет", "tags": []}]}
+    ],
+    "construction": [
+      {"id": "F01", "text": "Проекты финансируются через проектное финансирование/эскроу?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["finance.HAS_DEBT", "supply_chain.LONG_PRODUCTION_CYCLE"]}, {"value": "no", "label": "Нет", "tags": []}]},
+      {"id": "F02", "text": "Нужны допуски СРО или лицензии на виды работ?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["regulation.LICENSED"]}, {"value": "no", "label": "Нет", "tags": []}]},
+      {"id": "F03", "text": "Цены на металл/цемент/стройматериалы критичны для маржи?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["supply_chain.RAW_MATERIALS_DEPENDENT"]}, {"value": "no", "label": "Нет", "tags": []}]}
+    ],
+    "it_services": [
+      {"id": "I01", "text": "Дефицит квалифицированных специалистов — ощутимая проблема?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "special": "дефицит квалифицированных кадров и специалистов"}, {"value": "no", "label": "Нет", "tags": []}]},
+      {"id": "I02", "text": "Используете импортное/иностранное ПО, облачные сервисы или оборудование?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["supply_chain.IMPORTER"], "special": "использование иностранного программного обеспечения"}, {"value": "no", "label": "Нет", "tags": []}]},
+      {"id": "I03", "text": "Продаёте продукт или услуги за рубеж?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["supply_chain.EXPORTER"]}, {"value": "no", "label": "Нет", "tags": []}]}
+    ],
+    "agriculture": [
+      {"id": "A01", "text": "Урожайность/продуктивность сильно зависит от погодных условий?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "special": "зависимость бизнеса от погодных условий"}, {"value": "no", "label": "Нет", "tags": []}]},
+      {"id": "A02", "text": "Получаете государственную поддержку (субсидии, льготные кредиты)?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "special": "получение государственной финансовой поддержки"}, {"value": "no", "label": "Нет", "tags": []}]},
+      {"id": "A03", "text": "Экспортируете продукцию?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["supply_chain.EXPORTER"]}, {"value": "no", "label": "Нет", "tags": []}]}
+    ],
+    "finance_realestate": [
+      {"id": "K01", "text": "Доходы напрямую зависят от ключевой ставки или спроса на ипотеку/кредиты?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["finance.HAS_DEBT"]}, {"value": "no", "label": "Нет", "tags": []}]},
+      {"id": "K02", "text": "Проводите валютные операции, подпадающие под валютный контроль?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["regulation.CURRENCY_CONTROL"]}, {"value": "no", "label": "Нет", "tags": []}]},
+      {"id": "K03", "text": "Деятельность лицензируется регулятором (ЦБ и т.п.)?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["regulation.LICENSED"]}, {"value": "no", "label": "Нет", "tags": []}]}
+    ],
+    "transport_logistics": [
+      {"id": "H01", "text": "Топливо — значимая статья затрат?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["supply_chain.ENERGY_INTENSIVE"]}, {"value": "no", "label": "Нет", "tags": []}]},
+      {"id": "H02", "text": "Используете импортную технику или запчасти?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["supply_chain.IMPORT_EQUIPMENT"]}, {"value": "no", "label": "Нет", "tags": []}]},
+      {"id": "H03", "text": "Нужны лицензии на перевозки?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["regulation.LICENSED"]}, {"value": "no", "label": "Нет", "tags": []}]}
+    ],
+    "hospitality_food": [
+      {"id": "HF01", "text": "Высокая текучка или дефицит линейного персонала?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["scale_group.LABOR_INTENSIVE"], "special": "дефицит квалифицированных кадров и специалистов"}, {"value": "no", "label": "Нет", "tags": []}]},
+      {"id": "HF02", "text": "Существенная доля продаж — через агрегаторы доставки?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "special": "продажи через агрегаторы доставки еды"}, {"value": "no", "label": "Нет", "tags": []}]},
+      {"id": "HF03", "text": "Деятельность подлежит санитарному контролю?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["regulation.SANITARY_CONTROL"]}, {"value": "no", "label": "Нет", "tags": []}]}
+    ],
+    "healthcare": [
+      {"id": "Q01", "text": "Деятельность требует медицинской лицензии?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["regulation.LICENSED"]}, {"value": "no", "label": "Нет", "tags": []}]},
+      {"id": "Q02", "text": "Используете импортное оборудование, расходники или лекарства?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["supply_chain.IMPORT_EQUIPMENT", "supply_chain.IMPORTER"]}, {"value": "no", "label": "Нет", "tags": []}]},
+      {"id": "Q03", "text": "Существенная доля выручки — госзаказ или ОМС?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["sales_model.GOV_CONTRACTS"]}, {"value": "no", "label": "Нет", "tags": []}]}
+    ],
+    "generic": [
+      {"id": "G01", "text": "Деятельность требует лицензии или специального разрешения?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["regulation.LICENSED"]}, {"value": "no", "label": "Нет", "tags": []}]},
+      {"id": "G02", "text": "Зависите от импортных товаров, сырья или оборудования?", "type": "single",
+       "options": [{"value": "yes", "label": "Да", "tags": ["supply_chain.IMPORTER"]}, {"value": "no", "label": "Нет", "tags": []}]}
+    ]
+  }
+}

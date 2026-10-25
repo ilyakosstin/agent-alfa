@@ -1,7 +1,9 @@
+import re
 import math
 
 import pytest
 
+from news_rating.models import SpecialItem
 from news_rating.relevance import Rater, aggregate, combine, decay_nor
 from news_rating.tags import Idf
 from tests.conftest import T0, make_profile, make_story
@@ -65,26 +67,18 @@ def test_tag_channel_audience_clauses(res, store):
     assert only_tags == pytest.approx(0.4) and only_tags < res.scoring["thresholds"]["t_floor"]       # одной тематики для показа мало
 
 
-def test_special_channel_with_hash_embedder(res, store):
-    from news_rating.embeddings import HashEmbedder
-    emb = HashEmbedder(384)
-    story = make_story(res, special_audience=["компании, планирующие открытие точек в торговых центрах Казани в 2027 году"])
-    story.special_embeddings = [list(map(float, emb.embed([story.special_audience[0]])[0]))]
-    story.embedder = "hash"
-    near = make_profile(res, "N")
-    near.special = [type("S", (), {})()] if False else near.special
-    from news_rating.models import SpecialItem
-    near.special = [SpecialItem(text="Планируем открыть 20 новых точек в Казани в 2027 году, в первую очередь в торговых центрах",
-                                embedding=list(map(float, emb.embed(["Планируем открыть 20 новых точек в Казани в 2027 году, в первую очередь в торговых центрах"])[0])))]
-    near.embedder = "hash"
-    far = make_profile(res, "F")
-    far.special = [SpecialItem(text="Обжиг кирпича даёт выбросы фтора", embedding=list(map(float, emb.embed(["Обжиг кирпича даёт выбросы фтора"])[0])))]
-    far.embedder = "hash"
-    rt = rater(res, store, emb=emb)
-    assert rt.tag_channel(story, near, Idf())[0] > 0
-    assert rt.tag_channel(story, far, Idf())[0] == 0
-    rt0 = rater(res, store, emb=None)                                          # без эмбеддингов SPECIAL не участвует
-    assert rt0.tag_channel(story, near, Idf())[0] == 0
+def test_special_channel_tags_spec(res, store):
+    """Канал SPECIAL теперь считает модуль tags_spec (SPEC_tags.md §6-7): эмбеддинги + NLI, без LLM и без
+    ручной подстановки эмбеддингов в модель — они пересчитываются модулем из текста. SPECIAL — короткая
+    именная группа 2-7 слов без цифр (§6.1); старые многословные формулировки с цифрами и глаголами
+    («Планируем открыть 20 точек...») модуль отклоняет (SPEC §6.2.4), поэтому здесь используется
+    корректная по формату формулировка того же смысла."""
+    story = make_story(res, special_audience=["открытие точек в казани"])
+    near = make_profile(res, "N_kazan", tags=[("INDUSTRY.56",)], special=[SpecialItem(text="расширение сети в казани")])
+    far = make_profile(res, "F_bricks", tags=[("INDUSTRY.23",)], special=[SpecialItem(text="обжиг кирпича даёт выбросы фтора")])
+    rt = rater(res, store)
+    assert rt.tag_channel(story, near, Idf())[0] > 0, "SPECIAL новости и компании об одном и том же — совпадение должно быть > 0"
+    assert rt.tag_channel(story, far, Idf())[0] == 0, "несвязанный SPECIAL (кирпич) не должен совпасть"
 
 
 def pair_handler(app=None, grade=None, direction="threat", counter=None, bad_first=False):
@@ -193,3 +187,62 @@ def test_select_keeps_critical_and_top_k(mk_service, res):
     rs = [mk("a", "critical", 0.9), mk("b", "shown", 0.6), mk("c", "shown", 0.5), mk("d", "shown", 0.4), mk("e", "below_floor", 0.3)]
     assert [r.story_id for r in svc.select(rs, 2)] == ["a", "b"]
     assert [r.story_id for r in svc.select(rs, 10)] == ["a", "b", "c", "d"]
+
+
+def batch_handler(counter, skip=None, per_pair=None):
+    """Модель: на запрос пачки отвечает по всем story_id (кроме skip), на одиночный — как pair_handler."""
+    single = pair_handler({"ECON.KEY_RATE": 3})
+
+    def h(role, system, user, tag):
+        counter.append(tag)
+        if tag.startswith("pairs:"):
+            ids = re.findall(r'"story_id": "(st_\d+)"', user)
+            return {"pairs": [{"story_id": i, "factors": [{"factor": "ECON.KEY_RATE", "applicability": 3, "direction": "threat", "why": "x", "basis": ["Q12"]}],
+                               "insights": [], "overall": {"direction": "threat", "note": "n"}} for i in ids if i != skip]}
+        return single(role, system, user, tag)
+    return h
+
+
+def _batch_setup(mk_service, res, n):
+    calls = []
+    svc, _ = mk_service(batch_handler(calls, skip="st_0003"))
+    for k in range(1, n + 1):
+        story = make_story(res, sid=f"st_{k:04d}", impact={"ECON.KEY_RATE": 3})
+        story.title = f"Тест {k}"                      # разные тексты: иначе одиночные вызовы совпадут в кэше LLM
+        svc.store.stories.save_story(story)
+    svc.store.save_profile(make_profile(res, dep={"ECON.KEY_RATE": 3}))
+    return svc, calls
+
+
+def test_rate_company_aggregates_pairs_into_one_llm_call(mk_service, res):
+    svc, calls = _batch_setup(mk_service, res, 4)
+    svc.res.scoring["llm"]["pair_batch_size"] = 5
+    rs = svc.rate_company("C1")
+    batch_calls = [c for c in calls if c.startswith("pairs:")]
+    single_calls = [c for c in calls if c.startswith("pair:")]
+    assert len(batch_calls) == 1, "4 сюжета — один запрос на пачку"
+    assert len(single_calls) == 1, "st_0003 модель пропустила — добирается одиночным вызовом"
+    assert len(rs) == 4 and all(r.llm["called"] and r.direction == "threat" for r in rs)
+    assert next(r for r in rs if r.story_id == "st_0001").llm["batch"] == 4
+
+
+def test_batch_size_one_means_one_call_per_pair(mk_service, res):
+    svc, calls = _batch_setup(mk_service, res, 3)
+    svc.res.scoring["llm"]["pair_batch_size"] = 1
+    svc.rate_company("C1")
+    assert not any(c.startswith("pairs:") for c in calls) and len([c for c in calls if c.startswith("pair:")]) == 3
+
+
+def test_batches_split_by_size(mk_service, res):
+    svc, calls = _batch_setup(mk_service, res, 5)
+    svc.res.scoring["llm"]["pair_batch_size"] = 2
+    svc.rate_company("C1")
+    assert len([c for c in calls if c.startswith("pairs:")]) == 3
+
+
+def test_cached_pairs_are_not_sent_again(mk_service, res):
+    svc, calls = _batch_setup(mk_service, res, 3)
+    svc.rate_company("C1")
+    n = len(calls)
+    svc.rate_company("C1")
+    assert len(calls) == n, "повторный проход по тем же сюжетам не обращается к LLM"

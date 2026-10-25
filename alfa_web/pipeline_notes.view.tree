@@ -1,0 +1,24 @@
+$bog_agentalfa_alfa_web_pipeline_notes $mol_list
+	api $bog_agentalfa_alfa_web_api
+	rows /
+		<= Head $mol_view
+			sub /
+				<= Intro $mol_view
+					sub / <= intro \
+				<= Read_all $mol_button_minor
+					title \Отметить все прочитанными
+					enabled <= read_enabled true
+					click? <=> read_all? null
+		<= Rows $mol_list
+			rows <= list_rows /
+			Empty <= Empty $mol_view
+				sub / <= empty_text \
+	Row* $mol_link
+		arg <= row_arg* *
+		sub /
+			<= Row_title* $mol_view
+				sub / <= row_title* \
+			<= Row_meta* $mol_view
+				sub / <= row_meta* \
+			<= Row_reason* $mol_view
+				sub / <= row_reason* \

@@ -1,0 +1,41 @@
+$bog_agentalfa_alfa_web_pipeline_settings $mol_list
+	api $bog_agentalfa_alfa_web_api
+	rows <= form_rows /
+		<= Intro $mol_text
+			text <= intro \
+		<= Error $mol_view
+			attr *
+				bog_agentalfa_alfa_web_alert true
+			sub / <= error? \
+		<= Footer $mol_view
+			sub /
+				<= Reset $mol_button_minor
+					title \Сбросить к значениям config.yaml
+					click? <=> reset? null
+				<= Clear $mol_button_minor
+					title \Очистить данные конвейера
+					click? <=> clear? null
+	Group* $mol_list
+		rows <= group_rows* /
+	Group_title* $mol_view
+		sub / <= group_title* \
+	Row* $mol_list
+		rows /
+			<= Field* $mol_form_field
+				name <= field_name* \
+				control <= field_control* null
+			<= Hint* $mol_view
+				sub / <= field_hint* \
+	Bool* $mol_check_box
+		title \включено
+		checked? <=> bool_value*? false
+	Num* $mol_number
+		value? <=> num_value*? 0
+		precision_change <= num_step* 1
+		value_min 0
+	Pick* $mol_switch
+		value? <=> pick_value*? \
+		options <= pick_options* *
+	Text* $mol_string
+		value? <=> text_value*? \
+		hint \все
