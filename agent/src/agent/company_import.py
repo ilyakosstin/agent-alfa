@@ -1,4 +1,4 @@
-"""Профиль любой компании из данных кейса (`../data/*.csv`) → `mock_data/companies/<id>/` в формате MockCompanyRepo.
+"""Профиль любой компании из данных кейса (`../data/*.csv`) → база компаний (store.py) в том же формате, что и моки.
 
 Числа, теги, контрагенты, группа и связи через физлиц считает код. Описание бизнеса (narrative) по умолчанию собирается
 шаблоном из этих фактов; с `llm=True` быстрая модель **только формулирует** разделы «чем занимается / как зарабатывает /
@@ -14,7 +14,6 @@ from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
 
-import yaml
 
 from .company_builder import DIV, PRODUCT_COLS, PRODUCT_NAMES, size_tier
 
@@ -271,16 +270,12 @@ def _ai_sections(facts: list[dict], model_role: str = "fast") -> dict:
     return out
 
 
-def import_company(data_dir: Path, dataset_dir: Path, cid: str, *, llm: bool = False, name: str | None = None,
-                   overwrite: bool = False) -> str:
-    """Собрать профиль компании `cid` из датасета в `data_dir/companies/<cid>/`. Возвращает id."""
+def build_from_dataset(dataset_dir: Path, cid: str, *, llm: bool = False, name: str | None = None) -> dict:
+    """Профиль компании `cid` из датасета: bundle (meta, raw, facts, narrative, tags, counterparties, links)."""
     prof = _companies(str(dataset_dir))
     row = prof.get(cid)
     if row is None:
         raise ValueError(f"компании {cid} нет в {FILES['companies']}")
-    out = data_dir / "companies" / cid
-    if out.exists() and not overwrite:
-        raise FileExistsError(f"профиль {cid} уже есть (overwrite=True — пересобрать)")
     sec = section(row["MAINOKVED_CODE"])
     rev = float(row.get("REVENUE_COMPANY") or 0)
     derived = {"revenue_mln_rub": round(rev / 1e6, 1), "okved_section": sec, "size_tier": size_tier(rev),
@@ -297,19 +292,28 @@ def import_company(data_dir: Path, dataset_dir: Path, cid: str, *, llm: bool = F
     links = _links(cid, row, dataset_dir, prof)
     facts = _facts(cid, row, derived, tags, cp, links)
     ai = _ai_sections(facts) if llm else {}
-    title = name or f"Компания {cid} — {SECTION_NAMES.get(sec or '', 'бизнес')}, {row.get('REGION')}"
-    out.mkdir(parents=True, exist_ok=True)
-    w = lambda n, o: (out / n).write_text(json.dumps(o, ensure_ascii=False, indent=2), encoding="utf-8")  # noqa: E731
-    w("meta.json", {"name": title, "fictional_name": False, "imported_from_dataset": True, "llm_narrative": bool(ai)})
-    w("raw.json", {"row": row, "dictionary": {}, "derived": derived})
-    w("tags.json", tags)
-    w("counterparties.json", cp)
-    w("facts.json", facts)
-    (out / "narrative.md").write_text(_narrative(title, row, derived, tags, cp, links, ai), encoding="utf-8")
-    users_path = data_dir / "companies" / "users.yaml"
-    users = yaml.safe_load(users_path.read_text(encoding="utf-8")) if users_path.exists() else {}
-    users = users or {}
-    users.setdefault(cid, [{"user_id": f"{cid}_u1", "name": "Генеральный директор", "role": "ceo"},
-                           {"user_id": f"{cid}_u2", "name": "Финансовый директор", "role": "cfo"}])
-    users_path.write_text(yaml.safe_dump(users, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    title = name or default_name(cid, row)
+    return {"meta": {"name": title, "fictional_name": False, "imported_from_dataset": True, "llm_narrative": bool(ai)},
+            "raw": {"row": row, "dictionary": {}, "derived": derived}, "tags": tags, "counterparties": cp, "facts": facts,
+            "narrative": _narrative(title, row, derived, tags, cp, links, ai), "links": links}
+
+
+def default_name(cid: str, row: dict) -> str:
+    return f"Компания {cid} — {SECTION_NAMES.get(section(row['MAINOKVED_CODE']) or '', 'бизнес')}, {row.get('REGION')}"
+
+
+def dataset_row(dataset_dir: Path, cid: str) -> dict | None:
+    return _companies(str(dataset_dir)).get(cid)
+
+
+def import_company(store, dataset_dir: Path, cid: str, *, llm: bool = False, name: str | None = None,
+                   overwrite: bool = False) -> str:
+    """Собрать профиль компании `cid` из датасета и сохранить в базу (новой компании — роли гендиректора и финдиректора)."""
+    from .store import default_roles
+
+    prev = store.get(cid)
+    if prev is not None and not overwrite:
+        raise FileExistsError(f"профиль {cid} уже есть (overwrite=True — пересобрать)")
+    b = build_from_dataset(dataset_dir, cid, llm=llm, name=name)
+    store.save(cid, name=b["meta"]["name"], bundle=b, synthetic_id=cid, origin="dataset", roles=None if prev else default_roles())
     return cid

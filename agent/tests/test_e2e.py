@@ -50,7 +50,7 @@ def test_prompt_contains_run_parameters(tmp_cfg):
     deps = make_deps(tmp_cfg, "U_5658", "cfo", question="Что с лизингом?", view="tags")
     from agent.agent import render_prompt
     p = render_prompt(deps)
-    assert "U_5658" in p and "cfo" in p and "«tags»" in p and "Вопрос пользователя: Что с лизингом?" in p
+    assert "U_5658" in p and "Финансовый директор — " in p and "«tags»" in p and "Вопрос пользователя: Что с лизингом?" in p
     assert "{now}" not in p and "{company_id}" not in p and "{question_block}" not in p
     assert "2026-10-20T09:00" in p and "поисков: 5" in p
 

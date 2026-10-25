@@ -160,7 +160,7 @@ def prefilter_news(ctx: Ctx, company_id: str, since_hours: int | None = None, li
     for a in d.news.all():
         if a.published_at < since:
             continue
-        r = d.scorer.score(b, a, d.user_role, profile)
+        r = d.scorer.score(b, a, d.role_preset, profile)
         if r.importance > 0:
             groups.setdefault(a.event_id or a.ref, []).append((a, r))
     # дубли одного события сворачиваются в первоисточник; важность — максимальная в группе
@@ -177,7 +177,7 @@ def prefilter_news(ctx: Ctx, company_id: str, since_hours: int | None = None, li
         if also:
             row["also_in"] = also
         rows.append(row)
-    return {"items": rows, "profile": d.scorer.profile_for(d.user_role, profile)}
+    return {"items": rows, "profile": d.scorer.profile_for(d.role_preset, profile)}
 
 
 @tool
@@ -439,7 +439,7 @@ def score_news(ctx: Ctx, company_id: str, refs: list[str]) -> dict:
         if a.header is None:
             items.append({"ref": ref, "error": "no_header"})
             continue
-        r = d.scorer.score(b, a, d.user_role)
+        r = d.scorer.score(b, a, d.role_preset)
         items.append({"ref": ref, "importance": r.importance, "breakdown": r.breakdown, "reasons": r.reasons})
     return {"items": items}
 
