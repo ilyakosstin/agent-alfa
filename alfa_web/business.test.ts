@@ -44,6 +44,35 @@ namespace $.$$ {
 			$mol_assert_equal( app.request_step( 0 ), '2 из 5' )
 		},
 
+		'login is derived from company name like on the server'() {
+			$mol_assert_equal( $bog_agentalfa_alfa_web_business_register_slug( 'СтройАльянс Групп (вымышленное название)' ), 'stroyalyans-grupp' )
+			$mol_assert_equal( $bog_agentalfa_alfa_web_business_register_slug( 'ООО «Ёлка-Палка»' ), 'ooo-elka-palka' )
+		},
+
+		'questionnaire answers are shown as text and cleaned before sending'() {
+			const q = { id: 'Q19', type: 'single', options: [ { value: 'gt15', label: 'Более 15 млрд ₽' } ] }
+			$mol_assert_equal( $bog_agentalfa_alfa_web_questionnaire_value( q, 'gt15', [] ), 'Более 15 млрд ₽' )
+			const shares = { id: 'Q02', type: 'shares', options: [ { value: 'b2b', label: 'Компании' } ] }
+			$mol_assert_equal( $bog_agentalfa_alfa_web_questionnaire_value( shares, { b2b: 100 }, [] ), 'Компании 100%' )
+			$mol_assert_equal( $bog_agentalfa_alfa_web_questionnaire_clean( { a: '', b: [], c: {}, d: 'x', e: null } ), { d: 'x' } )
+		},
+
+		'locked question shows value from bank data instead of controls'() {
+			const q = { id: 'Q19', type: 'single', text: 'Выручка?', required: true, options: [ { value: 'gt15', label: 'Более 15 млрд ₽' } ] }
+			const block = $bog_agentalfa_alfa_web_questionnaire_block( q, 'gt15', () => {}, [], { locked: true, note: 'по данным банка' } ) as any
+			$mol_assert_equal( block.blocks[ 0 ].items, [ 'по данным банка' ] )
+			$mol_assert_equal( block.blocks[ 1 ].items[ 0 ].text, 'из данных банка' )
+			$mol_assert_equal( block.tools, [] )
+		},
+
+		'without session the client screen asks to log in'( $ ) {
+			const app = $bog_agentalfa_alfa_web_business.make( { $ } )
+			app.authed = () => false
+			$mol_assert_equal( app.sub(), [ app.Login() ] )
+			$.$mol_state_arg.value( 'client_auth', 'register' )
+			$mol_assert_equal( app.sub(), [ app.Register() ] )
+		},
+
 		'only summary tab is current'( $ ) {
 			const app = $bog_agentalfa_alfa_web_business.make( { $ } )
 			$mol_assert_equal( app.tabs().map( ( _, index ) => app.tab_current( index ) ), [ true, false, false, false ] )

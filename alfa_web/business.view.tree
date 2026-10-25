@@ -100,7 +100,7 @@ $bog_agentalfa_alfa_web_business $mol_view
 								<= Bell $mol_button_minor
 									hint \Уведомления
 									sub / <= Bell_icon $mol_icon_bell_outline
-								<= Company $mol_button_minor
+								<= Company $mol_view
 									sub /
 										<= Company_logos $mol_view
 											sub /
@@ -112,14 +112,17 @@ $bog_agentalfa_alfa_web_business $mol_view
 											sub /
 												<= Company_title $mol_view
 													sub / <= company_title \Мои компании
-												<= Company_owner $mol_view
-													sub / <= company_role \
+												<= Role_select $mol_select
+													value? <=> role? \
+													dictionary <= role_options *
 								<= User $mol_button_minor
+									hint \Выйти
+									click? <=> logout? null
 									sub /
 										<= User_avatar $mol_view
-											sub / \АБ
+											sub / <= user_initials \АБ
 										<= User_name $mol_view
-											sub / \Альфа Босс
+											sub / \Выйти
 								<= Dock $mol_button_minor
 									hint \Свернуть меню
 									sub / <= Dock_icon $mol_icon_dock_left
@@ -314,23 +317,16 @@ $bog_agentalfa_alfa_web_business $mol_view
 				sub / <= rate_sell* \
 			<= Rate_buy* $mol_view
 				sub / <= rate_buy* \
-	profile /
-		<= Company_select
-		<= Role_select
 	News $bog_agentalfa_alfa_web_business_news
 		client <= Client
-		tools <= profile
 	Feed $bog_agentalfa_alfa_web_business_feed
 		client <= Client
-		tools <= profile
 	Insight $bog_agentalfa_alfa_web_business_insight
 		client <= Client
 		index <= item_index 0
-	Company_select $mol_select
-		value? <=> company_id? \
-		dictionary <= company_options *
-	Role_select $mol_select
-		value? <=> role? \
-		dictionary <= role_options *
+	Login $bog_agentalfa_alfa_web_business_login
+		client <= Client
+	Register $bog_agentalfa_alfa_web_business_register
+		client <= Client
 	Stub $bog_agentalfa_alfa_web_business_stub
 		section <= section \

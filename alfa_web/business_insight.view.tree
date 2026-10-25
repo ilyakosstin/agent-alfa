@@ -8,16 +8,23 @@ $bog_agentalfa_alfa_web_business_insight $mol_list
 				client_item null
 			title \← Все события
 		<= Badges $mol_view
-			sub /
+			sub <= badges /
 				<= Level $mol_view
 					attr * bog_agentalfa_alfa_web_business_card_tone <= tone \
 					sub / <= level \
-				<= Importance $mol_view
-					sub / <= importance \
+				<= Direction $mol_view
+					attr * bog_agentalfa_alfa_web_business_card_direction <= direction \
+					sub / <= direction_title \
 		<= Title $mol_view
 			sub / <= title \
-		<= Legend $mol_view
-			sub <= legend /
+		<= Depth $mol_view
+			attr * bog_agentalfa_alfa_web_business_insight_depth <= depth \
+			sub <= depth_sub /
+				<= Depth_text $mol_view
+					sub / <= depth_text \
+				<= Deep_button $mol_button_major
+					title \Более подробный анализ
+					click? <=> deep? null
 		<= What $bog_agentalfa_alfa_web_business_section
 			title \Что произошло
 			content / <= What_claims $bog_agentalfa_alfa_web_business_claims
@@ -101,9 +108,6 @@ $bog_agentalfa_alfa_web_business_insight $mol_list
 					sub / <= feedback_done? \
 		<= Disclaimer $bog_agentalfa_alfa_web_business_disclaimer
 			client <= client
-	Origin* $mol_view
-		attr * bog_agentalfa_alfa_web_business_claims_origin <= origin_tone* \
-		sub / <= origin_title* \
 	No_bank $mol_view
 		sub / \По этому событию в аналитике банка позиции нет.
 	Bank_claims $bog_agentalfa_alfa_web_business_claims

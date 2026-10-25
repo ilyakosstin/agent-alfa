@@ -2,6 +2,23 @@ namespace $.$$ {
 
 	export class $bog_agentalfa_alfa_web_business extends $.$bog_agentalfa_alfa_web_business {
 
+		authed() {
+			return !!this.Client().company_id()
+		}
+
+		override sub() {
+			if( this.authed() ) return super.sub()
+			return [ this.$.$mol_state_arg.value( 'client_auth' ) === 'register' ? this.Register() : this.Login() ]
+		}
+
+		override logout() {
+			this.Client().logout()
+		}
+
+		override user_initials() {
+			return this.Client().role_title().split( /\s+/ ).map( w => w[ 0 ] ?? '' ).join( '' ).slice( 0, 2 ).toUpperCase() || 'АБ'
+		}
+
 		view() {
 			const news = this.$.$mol_state_arg.value( 'client_news' )
 			if( !news && this.section() ) return 'stub'
@@ -31,33 +48,20 @@ namespace $.$$ {
 			}
 		}
 
-		override company_id( next?: string ) {
-			return this.Client().company_id( next )
-		}
-
-		override company_options() {
-			return Object.fromEntries( this.Client().companies().map( c => [ c.id, c.name ] ) )
-		}
-
 		override role( next?: string ) {
 			return this.Client().role( next )
 		}
 
 		override role_options() {
-			return Object.fromEntries( this.Client().roles().map( r => [ r, $bog_agentalfa_alfa_web_business_roles[ r ] ?? r ] ) )
+			return Object.fromEntries( this.Client().roles().map( r => [ r.role, r.name ] ) )
 		}
 
 		override company_title() {
 			return this.Client().company()?.name ?? 'Мои компании'
 		}
 
-		override company_role() {
-			const role = this.Client().role()
-			return $bog_agentalfa_alfa_web_business_roles[ role ] ?? role
-		}
-
 		override news_badge() {
-			const count = this.Client().items().length
+			const count = this.Client().entries().length
 			return count ? String( count ) : 'AI'
 		}
 

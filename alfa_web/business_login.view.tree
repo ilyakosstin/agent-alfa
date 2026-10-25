@@ -1,0 +1,51 @@
+$bog_agentalfa_alfa_web_business_login $mol_view
+	client $bog_agentalfa_alfa_web_business_client
+	sub /
+		<= Card $mol_list
+			rows <= rows /
+				<= Brand $mol_view
+					sub /
+						<= Logo $mol_view
+							sub / \А
+						<= Brand_title $mol_view
+							sub / \Альфа-Бизнес
+				<= Title $mol_view
+					sub / <= title \Вход
+				<= Hint $mol_view
+					sub / <= hint \Логин компании — без пароля. Роль выберете на следующем шаге.
+				<= Form $mol_view
+					sub /
+						<= Login $mol_string
+							hint \Логин компании
+							value? <=> login? \
+							submit? <=> next? null
+						<= Next $mol_button_major
+							title \Продолжить
+							enabled <= next_enabled true
+							click? <=> next? null
+				<= Error $mol_view
+					sub / <= error \
+				<= Roles $mol_list
+					rows <= roles /
+				<= Back $mol_button_minor
+					title \← Другой логин
+					click? <=> back? null
+				<= Demo $mol_view
+					sub /
+						<= Demo_title $mol_view
+							sub / \Демо-компании
+						<= Demo_list $mol_view
+							sub <= demo /
+				<= Register $mol_link
+					arg * client_auth \register
+					title \Зарегистрировать компанию →
+	Role* $mol_button_minor
+		click? <=> enter*? null
+		sub /
+			<= Role_title* $mol_view
+				sub / <= role_title* \
+			<= Role_text* $mol_view
+				sub / <= role_text* \
+	Demo_login* $mol_button_minor
+		title <= demo_title* \
+		click? <=> demo_pick*? null
