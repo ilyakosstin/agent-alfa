@@ -7,7 +7,6 @@ $bog_agentalfa_alfa_web_business $mol_view
 			sub /
 				<= Brand $mol_link
 					arg *
-						client_section null
 						client_news null
 						client_item null
 					sub /
@@ -15,79 +14,27 @@ $bog_agentalfa_alfa_web_business $mol_view
 							sub / \А
 						<= Brand_title $mol_view
 							sub / \Альфа-Бизнес
-				<= Nav_all $bog_agentalfa_alfa_web_business_nav
-					section \all
-					Icon <= Nav_all_icon $mol_icon_view_grid_outline
-					title \Все сервисы
 				<= Nav_main $mol_list
 					rows /
-						<= Nav_requests $bog_agentalfa_alfa_web_business_nav
-							section \requests
-							Icon <= Nav_requests_icon $mol_icon_file_document_edit_outline
-							title \Заявки
-							badge \Новое
-						<= Nav_payment $bog_agentalfa_alfa_web_business_nav
-							section \payment
-							Icon <= Nav_payment_icon $mol_icon_plus
-							title \Новый платёж
-						<= Nav_feed $bog_agentalfa_alfa_web_business_nav
-							section \operations
-							Icon <= Nav_feed_icon $mol_icon_inbox_arrow_down_outline
-							title \Лента операций
-						<= Nav_pending $bog_agentalfa_alfa_web_business_nav
-							section \pending
-							Icon <= Nav_pending_icon $mol_icon_history
-							title \Платежи в работе
-						<= Nav_import $bog_agentalfa_alfa_web_business_nav
-							section \registries
-							Icon <= Nav_import_icon $mol_icon_file_import_outline
-							title \Импорт реестров
-						<= Nav_statement $bog_agentalfa_alfa_web_business_nav
-							section \statement
-							Icon <= Nav_statement_icon $mol_icon_file_document_outline
-							title \Выписка
-						<= Nav_accounts $bog_agentalfa_alfa_web_business_nav
-							section \accounts
-							Icon <= Nav_accounts_icon $mol_icon_text_box_outline
-							title \Счета
-						<= Nav_partners $bog_agentalfa_alfa_web_business_nav
-							section \partners
-							Icon <= Nav_partners_icon $mol_icon_account_multiple_outline
-							title \Контрагенты
-						<= Nav_certs $bog_agentalfa_alfa_web_business_nav
-							section \certificates
-							Icon <= Nav_certs_icon $mol_icon_file_chart_outline
-							title \Справки
-						<= Nav_invoices $bog_agentalfa_alfa_web_business_nav
-							section \invoices
-							Icon <= Nav_invoices_icon $mol_icon_receipt_text_outline
-							title \Счета на оплату
-						<= Nav_cards $bog_agentalfa_alfa_web_business_nav
-							section \cards
-							Icon <= Nav_cards_icon $mol_icon_credit_card_outline
-							title \Карты
+						<= Nav_home $bog_agentalfa_alfa_web_business_nav
+							arg *
+								client_news null
+								client_item null
+							current <= home_current false
+							Icon <= Nav_home_icon $mol_icon_view_grid_outline
+							title \Главная
 						<= Nav_agent $bog_agentalfa_alfa_web_business_nav
 							arg *
 								client_news \feed
-								client_section null
+								client_item null
 							current <= news_current false
 							Icon <= Nav_agent_icon $mol_icon_newspaper_variant_outline
 							title \Новости для бизнеса
 							badge <= news_badge \AI
-				<= Nav_extra $mol_list
-					rows /
-						<= Nav_tenders $bog_agentalfa_alfa_web_business_nav
-							section \tenders
-							Icon <= Nav_tenders_icon $mol_icon_trophy_outline
-							title \Госзакупки
 				<= Nav_console $bog_agentalfa_alfa_web_business_nav
 					arg * section \pipeline
 					Icon <= Nav_console_icon $mol_icon_robot_outline
 					title \Консоль разработчика
-				<= Nav_settings $bog_agentalfa_alfa_web_business_nav
-					section \menu
-					Icon <= Nav_settings_icon $mol_icon_cog_outline
-					title \Настроить меню
 		<= Main $mol_scroll
 			sub /
 				<= Content $mol_view
@@ -250,7 +197,6 @@ $bog_agentalfa_alfa_web_business $mol_view
 								<= Story_agent $mol_link
 									arg *
 										client_news \feed
-										client_section null
 									sub /
 										<= Story_agent_badge $mol_view
 											sub / \AI
@@ -328,5 +274,3 @@ $bog_agentalfa_alfa_web_business $mol_view
 		client <= Client
 	Register $bog_agentalfa_alfa_web_business_register
 		client <= Client
-	Stub $bog_agentalfa_alfa_web_business_stub
-		section <= section \
