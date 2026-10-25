@@ -21,13 +21,12 @@ namespace $.$$ {
 
 		view() {
 			const news = this.$.$mol_state_arg.value( 'client_news' )
-			if( !news && this.section() ) return 'stub'
 			if( news === 'item' && this.Client().item( this.item_index() ) ) return 'item'
 			return news === 'feed' || news === 'item' ? 'feed' : 'home'
 		}
 
-		override section() {
-			return this.$.$mol_state_arg.value( 'client_section' ) ?? ''
+		override home_current() {
+			return this.view() === 'home'
 		}
 
 		override news_current() {
@@ -43,7 +42,6 @@ namespace $.$$ {
 			switch( this.view() ) {
 				case 'feed': return [ top, this.Feed() ]
 				case 'item': return [ top, this.Insight() ]
-				case 'stub': return [ top, this.Stub() ]
 				default: return [ top, actions, this.News(), hero, tabs, widgets ]
 			}
 		}
