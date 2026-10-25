@@ -2,7 +2,7 @@
 
 Набор данных (dataset) = источник статей/сюжетов + источник анкет компаний + свой каталог артефактов runs/rating/<id>/:
   rating_mock — мок-статьи news_rating (84 статьи, без event_id: склейка с LLM-судьёй) и компании B1–B6;
-  agent       — лента агента (news.source: mock | api), компании агента (mock_data/companies/<id>/rating_answers.json);
+  agent       — лента агента (news.source: mock | api), компании агента (база компаний, store.py);
   parser      — готовые сюжеты сервиса news_parser (GET /api/v1/stories), компании агента.
 """
 from __future__ import annotations
@@ -148,17 +148,15 @@ class RatingHub:
         return []
 
     def answers(self, ds: str) -> dict[str, dict]:
-        """company_id → {"name", "answers"} из файлов анкет набора данных."""
+        """company_id → {"name", "answers"}: мок-анкеты news_rating или анкеты компаний из базы агента (store.py)."""
         out: dict[str, dict] = {}
         if ds == "rating_mock":
             for f in sorted((RATING_ROOT / "mock" / "answers").glob("*.json")):
                 d = json.loads(f.read_text("utf-8"))
                 out[d["company_id"]] = {"name": d.get("name", ""), "answers": d["answers"]}
-        else:
-            for f in sorted((self.cfg.data_dir / "companies").glob("*/rating_answers.json")):
-                d = json.loads(f.read_text("utf-8"))
-                out[d["company_id"]] = {"name": d.get("name", ""), "answers": d["answers"]}
-        return out
+            return out
+        from .store import get_store
+        return get_store(self.cfg).answers()
 
     def expectations(self, ds: str) -> dict | None:
         if ds != "rating_mock":
@@ -250,8 +248,9 @@ class RatingHub:
         for cid in (p.get("company_ids") or list(src)):
             if cid not in src:
                 continue
-            if only_missing and svc.store.get_profile(cid):
-                continue
+            prof = svc.store.get_profile(cid)
+            if only_missing and prof and prof.answers == src[cid]["answers"] and prof.name == src[cid]["name"]:
+                continue                                       # профиль есть и анкета не менялась
             svc.onboard(cid, src[cid]["answers"], src[cid]["name"])
             done.append(cid)
         return done

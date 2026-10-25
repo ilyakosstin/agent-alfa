@@ -20,11 +20,12 @@ namespace $.$$ {
 
 		override user_text( id: string ) {
 			const user = this.data().users.find( user => user.user_id === id )!
-			return `${ $bog_agentalfa_alfa_web_roles[ user.role ] ?? user.role }: ${ user.name }`
+			return user.name
 		}
 
 		override content() {
 			switch( this.tab() ) {
+				case 'edit': return [ this.Edit() ]
 				case 'facts': return [ this.Facts() ]
 				case 'tags': return [ this.Tags_new() ]
 				case 'tags_old': return [ this.Tags_json() ]

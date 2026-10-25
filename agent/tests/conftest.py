@@ -15,7 +15,10 @@ def _mock_config() -> None:
     raw = yaml.safe_load((Path(__file__).resolve().parents[1] / "config.yaml").read_text(encoding="utf-8"))
     raw["news"]["source"] = "mock"
     raw["limits"].update(max_web_searches=5, max_web_fetches=8)
-    path = Path(tempfile.mkdtemp()) / "config.yaml"
+    tmp = Path(tempfile.mkdtemp())
+    raw["trace"] = {"dir": str(tmp / "runs")}      # прогоны и база компаний (SQLite, засевается моками) — во временном каталоге
+    os.environ.pop("AGENT_DATABASE_URL", None)
+    path = tmp / "config.yaml"
     path.write_text(yaml.safe_dump(raw, allow_unicode=True), encoding="utf-8")
     os.environ["AGENT_CONFIG"] = str(path)
 

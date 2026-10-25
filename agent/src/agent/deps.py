@@ -102,6 +102,8 @@ class AgentDeps:
     user_role: str | None = None
     company_view: str = "facts"
     question: str | None = None
+    role_preset: str | None = None    # пресет роли (профиль скоринга scoring.yaml), роль — ключ из базы компаний
+    role_text: str = ""               # «название — чем занимается и что важно»: в промпт агента
     mode: str = "full"                # full — полный дайджест; quick — быстрый анализ фонового пайплайна (без возможностей и связей)
 
     # ------------------------------------------------------------------ ссылки

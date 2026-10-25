@@ -21,10 +21,11 @@ from .finalize import finalize_digest
 from .formatting import format_answer, format_digest
 from .log import log, log_messages, log_response, run_log
 from .repos.api import ApiNewsRepo
-from .repos.mock import MockAlfaKB, MockCompanyRepo, MockMacroRepo, MockNewsRepo, MockWebSearch
+from .repos.mock import MockAlfaKB, MockMacroRepo, MockNewsRepo, MockWebSearch
 from .repos.rag import RagAlfaKB
 from .schemas import ChatAnswer, Digest
 from .scoring import Scorer
+from .store import company_repo
 from .tools import register_tools
 from .validators import register_validators
 
@@ -70,7 +71,7 @@ def make_deps(cfg: Config, company_id: str, role: str | None = None, question: s
     d = cfg.data_dir
     now = now_for(cfg)
     snap = cfg.macro.snapshot == "mock" or (cfg.macro.snapshot == "auto" and cfg.news.source == "mock")
-    news, companies = make_news(cfg, now), MockCompanyRepo(d)
+    news, companies = make_news(cfg, now), company_repo(cfg)
     macro = MockMacroRepo(d, cfg.macro.elasticities, snap)
     scorer = Scorer(load_scoring(cfg), news, companies, macro, now, cfg.digest.window_days)
     if companies.get(company_id) is None:
@@ -79,16 +80,18 @@ def make_deps(cfg: Config, company_id: str, role: str | None = None, question: s
         if not cfg.company.allow_view_override:
             raise ValueError("config: company.allow_view_override=false")
         cfg = cfg.model_copy(update={"company": cfg.company.model_copy(update={"view": view})})
+    who = next((u for u in companies.users(company_id) if u.role == role), None) if role else None
     return AgentDeps(news=news, web=MockWebSearch(d), companies=companies, alfa=make_alfa(cfg, d),
                      macro=macro, scorer=scorer, cfg=cfg, now=now, trace=Trace(run_dir), counters=Counters(),
-                     company_id=company_id, user_role=role, company_view=cfg.company.view, question=question, mode=mode)
+                     company_id=company_id, user_role=role, company_view=cfg.company.view, question=question, mode=mode,
+                     role_preset=who.preset if who else role, role_text=f"{who.name} — {who.description}" if who else (role or ""))
 
 
 def render_prompt(deps: AgentDeps, chat: bool = False) -> str:
     c = deps.cfg
     vals = {
         "{now}": deps.now.isoformat(timespec="minutes"), "{company_id}": deps.company_id,
-        "{user_role}": deps.user_role or "не указана", "{company_view}": deps.company_view,
+        "{user_role}": deps.role_text or "не указана", "{company_view}": deps.company_view,
         "{window_days}": str(c.digest.window_days), "{max_items}": str(c.digest.max_items),
         "{searches_left}": str(c.limits.max_web_searches - deps.counters.web_searches),
         "{fetches_left}": str(c.limits.max_web_fetches - deps.counters.web_fetches),

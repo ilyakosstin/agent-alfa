@@ -4,30 +4,44 @@ namespace $.$$ {
 
 		override sub() {
 			return [
-				this.Start(),
-				... this.client().busy( 'refresh' ) ? [ this.Progress() ] : [],
+				... this.client().entries().some( e => e.item_id !== null && ( !e.deep || e.status === 'deep_running' ) ) ? [ this.Deep() ] : [],
+				this.Check(),
+				... this.status() ? [ this.Status() ] : [],
 				... this.error() ? [ this.Error() ] : [],
 			]
 		}
 
-		override start_title() {
-			return this.client().busy( 'refresh' ) ? 'Агент анализирует новости… (обычно 2–4 мин)' : 'Обновить подборку'
+		override deep_title() {
+			return this.client().deep_running() ? 'Агент дорабатывает анализ…' : 'Глубокий анализ'
 		}
 
-		override start_enabled() {
-			return !this.client().pending()
+		override deep_enabled() {
+			return !this.client().deep_running()
 		}
 
-		override start() {
+		override deep() {
+			$mol_wire_async( this.client() ).deep()
+		}
+
+		override check_title() {
+			return this.client().feed()?.pipeline.state === 'running' ? 'Ищем новые события…' : 'Проверить новые'
+		}
+
+		override check_enabled() {
+			return this.client().feed()?.pipeline.state !== 'running'
+		}
+
+		override check() {
 			$mol_wire_async( this.client() ).refresh()
 		}
 
-		override progress_arg() {
-			return { section: 'runs', run: this.client().pending()?.run ?? '' }
+		override status() {
+			const last = this.client().feed()?.pipeline.last_cycle
+			const at = last?.finished ?? last?.started
+			return at ? `обновлено ${ $bog_agentalfa_alfa_web_business_when( at ) }` : ''
 		}
 
 		override error() {
-			this.client().pending_watch()
 			return this.client().pending_error()
 		}
 

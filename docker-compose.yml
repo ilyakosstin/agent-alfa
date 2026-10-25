@@ -22,7 +22,9 @@ services:
       AGENT_NEWS_HOST: api
       AGENT_NEWS_PORT: "8000"
       AGENT_ALFA_SOURCE: rag_bm25         # база знаний Альфы из rag/index (rag — с LLM-реранкингом)
-      AGENT_DATASET_DIR: /repo/data       # CSV кейса для импорта профилей компаний
+      AGENT_DATASET_DIR: /repo/data       # CSV кейса: выбор Synthetic ID при регистрации и импорт профилей компаний
+      # Компании и роли (вход по логину и роли) — в PostgreSQL news_parser, схема agent; пустая база засевается моками
+      AGENT_DATABASE_URL: postgresql://${POSTGRES_USER:-news}:${POSTGRES_PASSWORD:-news}@db:5432/${POSTGRES_DB:-news}
       AGENT_RATING_DATASET: parser        # инструмент rated_stories берёт готовые сюжеты news_parser (agent — строит свои из ленты)
       # Фоновая обработка новостей под бизнес (оценка → уведомления → быстрый анализ агентом): настройки и ход — в панели на $mol
       AGENT_PIPELINE_ENABLED: "true"      # первый цикл через ~20 с после старта; выключатель и все пороги — в панели, они сохраняются в agent/runs/pipeline
@@ -35,6 +37,8 @@ services:
     ports:
       - "8080:8080"
     depends_on:
+      db:
+        condition: service_healthy
       api:
         condition: service_started
     restart: unless-stopped

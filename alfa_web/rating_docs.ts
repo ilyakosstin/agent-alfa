@@ -847,51 +847,14 @@ namespace $ {
 
 		submit() {
 			this.guard( () => {
-				const clean = Object.fromEntries( Object.entries( this.answers() ).filter( ( [ , v ] ) =>
-					v !== '' && v != null && !( Array.isArray( v ) && !v.length ) && !( typeof v === 'object' && !Array.isArray( v ) && !Object.keys( v ).length ) ) )
+				const clean = $bog_agentalfa_alfa_web_questionnaire_clean( this.answers() )
 				this.store().start( { kind: 'onboard', company: { company_id: this.company_id().trim(), name: this.name().trim(), answers: clean } } )
 				this.$.$mol_state_arg.go( $bog_agentalfa_alfa_web_rating_nav( 'overview' ) )
 			} )
 		}
 
 		question( q: any, tags: any[] ): Block {
-			const value = this.answers()[ q.id ]
-			const options: any[] = q.options ?? []
-			let items: Inline[]
-			if( q.type === 'single' ) {
-				items = options.map( o => ( { kind: 'button', text: `${ value === o.value ? '● ' : '' }${ o.label }`, click: () => this.set( q.id, value === o.value ? undefined : o.value ) } as Inline ) )
-			} else if( q.type === 'multi' ) {
-				const cur: string[] = value ?? []
-				items = options.map( o => ( { kind: 'button', text: `${ cur.includes( o.value ) ? '✓ ' : '' }${ o.label }`,
-					click: () => this.set( q.id, cur.includes( o.value ) ? cur.filter( x => x !== o.value ) : [ ... cur, o.value ] ) } as Inline ) )
-			} else if( q.type === 'shares' ) {
-				const cur: Record< string, number > = value ?? {}
-				const total = Object.values( cur ).reduce( ( a, b ) => a + ( Number( b ) || 0 ), 0 )
-				items = [
-					... options.flatMap( o => [ text( o.label ), { kind: 'number', value: cur[ o.value ] ?? 0, set: next => this.set( q.id, { ... cur, [ o.value ]: next } ) } as Inline ] ),
-					text( `сумма: ${ total }% (нужно 100%)`, Math.abs( total - 100 ) <= 5 ? 'ok' : 'warn' ),
-				]
-			} else if( q.type === 'tags' ) {
-				const cur: any[] = value ?? []
-				const facet_tags = tags.filter( t => q.facets.includes( t.facet ) )
-				items = [
-					... cur.flatMap( ( c, i ) => [
-						tag( tags.find( t => t.id === c.tag )?.name ?? c.tag ),
-						... q.with_role ? [ { kind: 'select', value: c.role ?? 'INPUT', options: { INPUT: 'покупаем', OUTPUT: 'продаём' },
-							set: next => this.set( q.id, cur.map( ( x, j ) => j === i ? { ... x, role: next } : x ) ) } as Inline ] : [],
-						... q.with_share ? [ { kind: 'number', value: c.share ?? 0, set: next => this.set( q.id, cur.map( ( x, j ) => j === i ? { ... x, share: next } : x ) ) } as Inline ] : [],
-						{ kind: 'button', text: '×', click: () => this.set( q.id, cur.filter( ( _, j ) => j !== i ) ) } as Inline,
-					] ),
-					... cur.length < ( q.max_choices ?? 99 ) ? [ { kind: 'select', value: '', set: next => next && this.set( q.id, [ ... cur, { tag: next, ... q.with_role ? { role: 'INPUT' } : {}, ... q.with_share ? { share: 100 } : {} } ] ),
-						options: { '': '+ добавить…', ... Object.fromEntries( facet_tags.map( t => [ t.id, `${ '· '.repeat( Math.max( 0, t.depth - 1 ) ) }${ t.name }` ] ) ) } } as Inline ] : [],
-				]
-			} else {
-				items = [ { kind: 'textarea', value: value ?? '', set: next => this.set( q.id, next ) } ]
-			}
-			return { kind: 'section', title: q.text, tools: [ text( `${ q.id }${ q.required ? ' · обязательный' : '' }`, 'muted' ) ], blocks: [
-				... q.help ? [ { kind: 'p', style: 'muted', items: [ q.help ] } as Block ] : [],
-				{ kind: 'p', items },
-			] }
+			return $bog_agentalfa_alfa_web_questionnaire_block( q, this.answers()[ q.id ], next => this.set( q.id, next ), tags, { ids: true } )
 		}
 
 		override blocks(): Block[] {

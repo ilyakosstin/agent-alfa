@@ -20,6 +20,52 @@ namespace $.$$ {
 			return this.client().item( this.index() )!
 		}
 
+		entry() {
+			return this.client().entry( this.index() )!
+		}
+
+		override rows() {
+			const item = this.item()
+			return super.rows().filter( view => {
+				if( view === this.Depth() ) return !!this.depth()
+				if( view === this.Actions() ) return item.actions.length > 0
+				return true
+			} )
+		}
+
+		override badges() {
+			return this.direction_title() ? [ this.Level(), this.Direction() ] : [ this.Level() ]
+		}
+
+		override direction() {
+			return this.entry().direction ?? ''
+		}
+
+		override direction_title() {
+			return $bog_agentalfa_alfa_web_business_directions[ this.direction() ] ?? ''
+		}
+
+		/** quick — быстрый разбор фоновой обработки (можно доработать), running — агент дорабатывает, '' — разбор полный. */
+		override depth() {
+			const entry = this.entry()
+			if( entry.status === 'deep_running' ) return 'running'
+			return entry.deep || entry.item_id === null ? '' : 'quick'
+		}
+
+		override depth_text() {
+			if( this.depth() === 'running' ) return 'Агент дорабатывает анализ: ищет возможности и связи с другими новостями. Обычно 1–3 минуты, страница обновится сама.'
+			const missing = this.entry().missing
+			return `Быстрый анализ. ${ missing.length ? 'Ещё не выяснено: ' + missing.join( '; ' ) + '.' : '' }`
+		}
+
+		override depth_sub() {
+			return this.depth() === 'running' ? [ this.Depth_text() ] : [ this.Depth_text(), this.Deep_button() ]
+		}
+
+		override deep() {
+			$mol_wire_async( this.client() ).deep( this.index() )
+		}
+
 		override level() {
 			return $bog_agentalfa_alfa_web_business_level( this.item().importance )[ 0 ]
 		}
@@ -28,24 +74,8 @@ namespace $.$$ {
 			return $bog_agentalfa_alfa_web_business_level( this.item().importance )[ 1 ]
 		}
 
-		override importance() {
-			return `важность ${ this.item().importance.toFixed( 2 ) }`
-		}
-
 		override title() {
 			return this.item().title
-		}
-
-		override legend() {
-			return Object.keys( $bog_agentalfa_alfa_web_business_origins ).map( key => this.Origin( key ) )
-		}
-
-		override origin_tone( key: string ) {
-			return $bog_agentalfa_alfa_web_business_origins[ key ][ 1 ]
-		}
-
-		override origin_title( key: string ) {
-			return $bog_agentalfa_alfa_web_business_origins[ key ][ 0 ]
 		}
 
 		override what() {
