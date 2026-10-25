@@ -2,6 +2,7 @@ import math
 
 import pytest
 
+from news_rating.models import SpecialItem
 from news_rating.relevance import Rater, aggregate, combine, decay_nor
 from news_rating.tags import Idf
 from tests.conftest import T0, make_profile, make_story
@@ -65,26 +66,18 @@ def test_tag_channel_audience_clauses(res, store):
     assert only_tags == pytest.approx(0.4) and only_tags < res.scoring["thresholds"]["t_floor"]       # одной тематики для показа мало
 
 
-def test_special_channel_with_hash_embedder(res, store):
-    from news_rating.embeddings import HashEmbedder
-    emb = HashEmbedder(384)
-    story = make_story(res, special_audience=["компании, планирующие открытие точек в торговых центрах Казани в 2027 году"])
-    story.special_embeddings = [list(map(float, emb.embed([story.special_audience[0]])[0]))]
-    story.embedder = "hash"
-    near = make_profile(res, "N")
-    near.special = [type("S", (), {})()] if False else near.special
-    from news_rating.models import SpecialItem
-    near.special = [SpecialItem(text="Планируем открыть 20 новых точек в Казани в 2027 году, в первую очередь в торговых центрах",
-                                embedding=list(map(float, emb.embed(["Планируем открыть 20 новых точек в Казани в 2027 году, в первую очередь в торговых центрах"])[0])))]
-    near.embedder = "hash"
-    far = make_profile(res, "F")
-    far.special = [SpecialItem(text="Обжиг кирпича даёт выбросы фтора", embedding=list(map(float, emb.embed(["Обжиг кирпича даёт выбросы фтора"])[0])))]
-    far.embedder = "hash"
-    rt = rater(res, store, emb=emb)
-    assert rt.tag_channel(story, near, Idf())[0] > 0
-    assert rt.tag_channel(story, far, Idf())[0] == 0
-    rt0 = rater(res, store, emb=None)                                          # без эмбеддингов SPECIAL не участвует
-    assert rt0.tag_channel(story, near, Idf())[0] == 0
+def test_special_channel_tags_spec(res, store):
+    """Канал SPECIAL теперь считает модуль tags_spec (SPEC_tags.md §6-7): эмбеддинги + NLI, без LLM и без
+    ручной подстановки эмбеддингов в модель — они пересчитываются модулем из текста. SPECIAL — короткая
+    именная группа 2-7 слов без цифр (§6.1); старые многословные формулировки с цифрами и глаголами
+    («Планируем открыть 20 точек...») модуль отклоняет (SPEC §6.2.4), поэтому здесь используется
+    корректная по формату формулировка того же смысла."""
+    story = make_story(res, special_audience=["открытие точек в казани"])
+    near = make_profile(res, "N_kazan", tags=[("INDUSTRY.56",)], special=[SpecialItem(text="расширение сети в казани")])
+    far = make_profile(res, "F_bricks", tags=[("INDUSTRY.23",)], special=[SpecialItem(text="обжиг кирпича даёт выбросы фтора")])
+    rt = rater(res, store)
+    assert rt.tag_channel(story, near, Idf())[0] > 0, "SPECIAL новости и компании об одном и том же — совпадение должно быть > 0"
+    assert rt.tag_channel(story, far, Idf())[0] == 0, "несвязанный SPECIAL (кирпич) не должен совпасть"
 
 
 def pair_handler(app=None, grade=None, direction="threat", counter=None, bad_first=False):

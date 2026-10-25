@@ -8,13 +8,16 @@ from datetime import datetime, timezone
 
 from pydantic import BaseModel
 
-from .embeddings import Embedder, cosine
+from .embeddings import Embedder
 from .llm import Llm
 from .models import BusinessProfile, RelevanceResult, Story
 from .observer import NULL, Observer
 from .onboard import profile_text
 from .resources import Resources
-from .tags import Idf, clause_score
+from .tags import Idf
+from .tags_spec.bridge import bridge_company_tags
+from .tags_spec.news import build_news_tags
+from .tags_spec_runtime import TagsSpecUnavailable, _flatten_old_audience
 
 
 def decay_nor(values: list[float], beta: float) -> float:
@@ -91,69 +94,48 @@ class Rater:
         r = aggregate([x["m_final"] for x in drivers], self.fc["aggregation"], self.fc["beta"])
         return r, drivers
 
-    # --- канал тегов ------------------------------------------------------------------------------------
-    def _special_thr(self) -> dict | None:
-        sp = self.sc["tag_channel"]["special"]
-        if sp.get("mode") != "embedding" or self.emb is None or not self.emb.available:
-            return None
-        return sp["thresholds"].get(self.emb.name)
-
-    @staticmethod
-    def _step(cos: float, thr: dict) -> float:
-        return 1.0 if cos >= thr["hi"] else 0.5 if cos >= thr["lo"] else 0.0
-
+    # --- канал тегов (SPEC_tags.md: словарь + SPECIAL, эмбеддинги + NLI, без LLM) -----------------------
     def tag_channel(self, story: Story, profile: BusinessProfile, idf: Idf) -> tuple[float, dict]:
-        tc = self.sc["tag_channel"]
-        ctags = [t.model_dump() for t in profile.tags]
-        clauses, matched = [], []
-        for clause in story.audience:
-            sc_, items = clause_score(self.res.tree, clause, ctags, idf, tc["role_mismatch_factor"])
-            if clause and all(self.res.tree.facet.get(it["tag"]) == "PROPERTY" for it in clause):
-                sc_ *= tc.get("property_only_clause_factor", 1.0)         # «все компании с общим свойством» — слабая адресация
-            matched.append({"audience": [it["tag"] for it in clause], "clause_score": round(sc_, 3), "items": items})
-            clauses.append(sc_)
-        special = []
-        thr = self._special_thr()
-        flag = None
-        if thr and (story.special_embeddings or profile.special or story.embedding):
-            if profile.embedder and profile.embedder != self.emb.name:
-                flag = "special_embedder_mismatch"
-            else:
-                for txt, vec in zip(story.special_audience, story.special_embeddings):
-                    best, why = 0.0, ""
-                    for sp in profile.special:
-                        if sp.embedding:
-                            c = cosine(vec, sp.embedding)
-                            sc_ = self._step(c, thr)
-                            if sc_ > best or not why:
-                                best, why = max(best, sc_), f"SPECIAL компании «{sp.text[:60]}» cos={c:.2f}"
-                    if profile.description_embedding:
-                        c = cosine(vec, profile.description_embedding)
-                        sc_ = self._step(c, thr) * tc["special"]["description_factor"]
-                        if sc_ > best:
-                            best, why = sc_, f"описание компании cos={c:.2f}"
-                    special.append({"kind": "story_special", "text": txt, "score": best, "why": why})
-                    clauses.append(best)
-                if story.embedding and story.embedder == self.emb.name:
-                    for sp in profile.special:
-                        if sp.embedding:
-                            c = cosine(story.embedding, sp.embedding)
-                            sc_ = self._step(c, thr) * tc["special"]["weight"]
-                            special.append({"kind": "company_special", "text": sp.text, "cos": round(c, 3), "score": sc_})
-                            clauses.append(sc_)
-        r = max(clauses, default=0.0)
-        return r, {"matched": matched, "special": special, "audience_scope": story.audience_scope, **({"flag": flag} if flag else {})}
+        """R_tag считает модуль tags_spec (SPEC_tags.md) — см. tags_spec_runtime.TagsSpecEngine.rate().
+        `idf` здесь — старый индекс (news_rating.tags.Idf), больше не используется: у нового модуля свой idf
+        по fixed_closed компаний (SPEC §7.3), параметр сохранён только для обратной совместимости сигнатуры."""
+        try:
+            engine = self.res.tags_spec()
+        except TagsSpecUnavailable as e:
+            self.obs.emit("warning", f"{profile.company_id} × {story.story_id}: модуль тегов не готов ({e})", level="warning")
+            return 0.0, {"matched": [], "special": [], "audience_scope": story.audience_scope, "flag": "tags_spec_unavailable"}
+        out = engine.rate(story, profile)
+        if out is None:
+            return 0.0, {"matched": [], "special": [], "audience_scope": story.audience_scope, "flag": "tags_spec_profile_invalid"}
+        matched = [{"audience": [m.news_tag], "clause_score": round(m.m, 3),
+                   "items": [{"news_tag": m.news_tag, "kind": m.kind, "basis": m.basis.kind, "detail": m.basis.detail,
+                             **({"premise": m.basis.premise} if m.basis.premise else {})}]}
+                  for m in out.matches]
+        tag_info = {"matched": matched, "special": [], "audience_scope": story.audience_scope,
+                   "rejected_specials": out.rejected_specials, "engine": "tags_spec"}
+        return out.R, tag_info
 
     # --- канал инсайтов ---------------------------------------------------------------------------------
     def insight_candidates(self, story: Story, profile: BusinessProfile, idf: Idf) -> list[dict]:
+        """Адресат инсайта — та же механика тегов, что и у сюжета (SPEC_tags.md), только на уровне одного инсайта."""
         ic = self.sc["insight_channel"]
-        ctags = [t.model_dump() for t in profile.tags]
+        try:
+            engine = self.res.tags_spec()
+        except TagsSpecUnavailable:
+            return []
+        try:
+            cp = engine.company_profile(profile)
+        except Exception:  # noqa: BLE001 — профиль не прошёл валидацию (exclusive_group) — без кандидатов инсайтов
+            return []
         out = []
         for ins in story.insights:
             if not ins.audience:        # без адресата — для всех: нейтральная релевантность
                 rel = 0.5
             else:
-                rel = max(clause_score(self.res.tree, cl, ctags, idf, self.sc["tag_channel"]["role_mismatch_factor"])[0] for cl in ins.audience)
+                old_ids = _flatten_old_audience(ins.audience)
+                fixed, specials = bridge_company_tags(old_ids, engine.tagdict)
+                nt = build_news_tags(engine.specials, news_id=f"{story.story_id}:{ins.id}", fixed=fixed, special_texts=specials).tags
+                rel = engine.comparator.compute_R(nt, cp, engine.idf(), company_id=profile.company_id).R
             if rel >= ic["candidate_min_tag_rel"]:
                 out.append({"id": ins.id, "content": ins.content, "tag_rel": round(rel, 3)})
         out.sort(key=lambda x: -x["tag_rel"])

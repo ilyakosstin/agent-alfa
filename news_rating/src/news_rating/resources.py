@@ -1,6 +1,7 @@
 """Загрузчики и валидаторы справочников (SPEC §3). Весь словарь — в JSON; код не знает ни одного id фактора или тега."""
 from __future__ import annotations
 
+import copy
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -23,11 +24,33 @@ class Resources:
     tree: TagTree = field(init=False)
     factors: dict[str, dict] = field(init=False)
     categories: dict[str, dict] = field(init=False)
+    _tags_spec_engine: object = field(init=False, default=None, repr=False)
 
     def __post_init__(self) -> None:
         self.tree = TagTree(self.tags_doc["tags"])
         self.factors = {f["id"]: f for f in self.factors_doc["factors"]}
         self.categories = {c["id"]: c for c in self.factors_doc["categories"]}
+
+    def tags_spec(self):
+        """Модуль тегов SPEC_tags.md (ленивая загрузка: эмбеддинг- и NLI-модели тяжёлые, грузятся один раз).
+
+        Используется relevance.Rater.tag_channel вместо старого дерева фасетов (news_rating.tags.TagTree) —
+        см. tags_spec_runtime.TagsSpecEngine и SPEC_tags.md в корне agent-alfa."""
+        if self._tags_spec_engine is None:
+            from .tags_spec_runtime import TagsSpecEngine
+            self._tags_spec_engine = TagsSpecEngine(self.root)
+        return self._tags_spec_engine
+
+    def __deepcopy__(self, memo: dict) -> "Resources":
+        """copy.deepcopy(resources) используется в тестах для мутации словарей без побочных эффектов.
+        Модуль тегов (эмбеддинг- и NLI-модели, torch-тензоры) — общий на процесс (tags_spec.embed/nli
+        get_shared_*) и не копируется: клон получает ту же ссылку, модели отдельно не грузятся повторно."""
+        cls = self.__class__
+        new = cls.__new__(cls)
+        memo[id(self)] = new
+        for k, v in self.__dict__.items():
+            setattr(new, k, v if k == "_tags_spec_engine" else copy.deepcopy(v, memo))
+        return new
 
     @classmethod
     def load(cls, root: str | Path | None = None) -> "Resources":
