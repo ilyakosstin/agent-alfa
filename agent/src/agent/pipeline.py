@@ -288,13 +288,12 @@ class Pipeline:
 
     # ------------------------------------------------------------------------------------------ цикл
     def companies(self, s: PipelineCfg, only: list[str] | None = None) -> tuple[list[str], dict[str, str]]:
-        from .repos.mock import MockCompanyRepo
-        repo = MockCompanyRepo(self.cfg.data_dir)
-        have = repo.ids()
+        from .store import get_store
+        have = get_store(self.cfg).ids()
         ans = self.hub.answers(s.dataset)
         want = only or s.companies or list(ans)
         ids = [c for c in want if c in ans and c in have]
-        skipped = {c: ("нет анкеты рейтинга (rating_answers.json)" if c not in ans else "компании нет в данных агента") for c in want if c not in ids}
+        skipped = {c: ("нет анкеты рейтинга" if c not in ans else "компании нет в данных агента") for c in want if c not in ids}
         return ids[: s.max_companies_per_cycle], skipped
 
     def run_cycle(self, trigger: str = "schedule", companies: list[str] | None = None, stages: list[str] | None = None, force: bool = False,
@@ -662,8 +661,8 @@ class Pipeline:
     def company_overview(self) -> list[dict]:
         s = self.settings()
         ids, skipped = self.companies(s)
-        from .repos.mock import MockCompanyRepo
-        repo = MockCompanyRepo(self.cfg.data_dir)
+        from .store import company_repo
+        repo = company_repo(self.cfg)
         out = []
         for cid in dict.fromkeys([*ids, *self.db_companies()]):
             b = repo.get(cid)
@@ -721,7 +720,7 @@ class Pipeline:
         cfg = self.cfg.model_copy(update={"limits": lim, "digest": self.cfg.digest.model_copy(update={"max_items": max(self.cfg.digest.max_items, len(rows))}),
                                           "rating": self.cfg.rating.model_copy(update={"tool_dataset": self.settings().dataset})})
         run_id = self.start_run(company_id=company_id, question="\n".join(lines), stub=mode_stub, cfg=cfg, role=role,
-                                meta={"pipeline": "deep", "items": [r["id"] for r in rows]}, mode="deep")
+                                meta={"pipeline": "deep", "items": [r["id"] for r in rows], "role": role}, mode="deep")
         for r in rows:
             self.db.x("UPDATE items SET status='deep_running', deep_run_id=?, updated=? WHERE id=?", (run_id, now_s(), r["id"]))
         self.event("deep", f"запущен глубокий анализ {len(rows)} сюжетов, прогон {run_id}", company=company_id, kind="deep_start", run_id=run_id, items=[r["id"] for r in rows])

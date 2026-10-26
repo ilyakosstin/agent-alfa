@@ -232,9 +232,12 @@ class CompanyBundle(BaseModel):
 
 
 class UserEntry(BaseModel):
+    """Роль, под которой входят в компанию: ключ (role), название (name), чем занимается и что важно, пресет скоринга."""
     user_id: str
     name: str
-    role: UserRole
+    role: str
+    description: str = ""
+    preset: str = "other"
 
 
 # --------------------------------------------------------------------------- база знаний Альфы (SPEC §6.4)

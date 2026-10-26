@@ -1,16 +1,14 @@
-"""Создание мок-компании из формы дашборда: файлы companies/<id>/* по тем же шаблонам, что в scripts/build_mock_companies.py.
+"""Создание компании из формы панели: профиль по тем же шаблонам, что в scripts/build_mock_companies.py, сохраняется в базу (store.py).
 
 Числа и теги считает код; facts и narrative собираются по шаблонам из введённых пользователем полей (LLM не участвует).
 """
 from __future__ import annotations
 
-import json
-import re
-from pathlib import Path
 from typing import Literal
 
-import yaml
 from pydantic import BaseModel, Field
+
+from .store import default_roles
 
 
 DIV = [(1, 3, "A"), (5, 9, "B"), (10, 33, "C"), (35, 35, "D"), (36, 39, "E"), (41, 43, "F"), (45, 47, "G"),
@@ -54,11 +52,6 @@ def section(code: str) -> str | None:
 
 def size_tier(rev_rub: float) -> str:
     return "micro" if rev_rub < 120e6 else "small" if rev_rub < 800e6 else "medium" if rev_rub < 2e9 else "large"
-
-
-def next_company_id(companies_dir: Path) -> str:
-    nums = [int(m.group(1)) for p in companies_dir.iterdir() if (m := re.fullmatch(r"U_M(\d+)", p.name))]
-    return f"U_M{max(nums, default=0) + 1}"
 
 
 def _facts(cid: str, c: NewCompany, sec: str, tier: str, cp: dict) -> list[dict]:
@@ -111,9 +104,8 @@ def _narrative(c: NewCompany, cp: dict) -> str:
             "## Чего не знаем\nдолговая нагрузка и график платежей; валюта расчётов; структура себестоимости.\n")
 
 
-def create_company(data_dir: Path, c: NewCompany) -> str:
-    cdir = data_dir / "companies"
-    cid = next_company_id(cdir)
+def create_company(store, c: NewCompany) -> str:
+    cid = store.next_manual_id()
     sec = section(c.okved_code)
     if sec is None:
         raise ValueError(f"неизвестный код ОКВЭД {c.okved_code}")
@@ -135,13 +127,9 @@ def create_company(data_dir: Path, c: NewCompany) -> str:
     cp = {"suppliers_by_okved": c.suppliers_by_okved, "buyers_by_okved": c.buyers_by_okved,
           "share_counterparties_with_fts": 0, "top_counterparty_share": 0, "profile_coverage": 0,
           "n_suppliers": len(c.suppliers_by_okved), "n_buyers": len(c.buyers_by_okved)}
-    out = cdir / cid
-    out.mkdir(parents=True)
-    w = lambda n, o: (out / n).write_text(json.dumps(o, ensure_ascii=False, indent=2), encoding="utf-8")  # noqa: E731
-    w("meta.json", {"name": c.name, "fictional_name": True, "created_in_dashboard": True})
-    w("raw.json", {"row": row, "dictionary": {}, "derived": derived})
-    w("tags.json", tags)
-    w("counterparties.json", cp)
-    w("facts.json", _facts(cid, c, sec, tier, cp))
-    (out / "narrative.md").write_text(_narrative(c, cp), encoding="utf-8")
+    bundle = {"meta": {"name": c.name, "fictional_name": True, "created_in_dashboard": True},
+              "raw": {"row": row, "dictionary": {}, "derived": derived}, "tags": tags, "counterparties": cp,
+              "facts": _facts(cid, c, sec, tier, cp), "narrative": _narrative(c, cp)}
+    roles = default_roles()                                   # набор ролей фиксирован для всех компаний
+    store.save(cid, name=c.name, bundle=bundle, description=c.does, origin="manual", answers=None, roles=roles)
     return cid

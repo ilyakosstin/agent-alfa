@@ -234,3 +234,26 @@ def test_deep_run_rules_and_result(pl, monkeypatch):
         time.sleep(0.5)
     assert got["state"] == "done", [x["msg"] for x in server.STATES[run_id].events if x.get("level") == "error"]
     assert got["overall"] and got["user_id"] == "user-aaaa-1" and got["story_ids"]
+
+
+def test_client_feed_shows_background_analysis(pl):
+    """Экран клиента: лента из фоновой обработки (без ожидания агента), глубокий анализ по кнопке — с ролью пользователя."""
+    pipeline_api._pl = pl
+    cl = TestClient(server.app)
+    pl.launch("manual")
+    wait_idle(pl)
+    feed = cl.get("/api/client/U_5658/feed", params={"role": "cfo"}).json()
+    assert feed["source"] == "pipeline" and feed["items"] and feed["notifications"]
+    it = feed["items"][0]
+    assert it["insight"]["what_happened"] and not it["deep"] and it["missing"] and it["level"] in ("high", "mid", "low")
+    r = cl.post("/api/pipeline/deep", json={"company_id": "U_5658", "item_ids": [it["item_id"]], "stub": True, "role": "cfo"})
+    assert r.status_code == 202
+    t0 = time.time()
+    while time.time() - t0 < 120 and pl.item(it["item_id"])["status"] == "deep_running":
+        time.sleep(0.2)
+    run = json.loads((pl.cfg.runs_dir / r.json()["run_id"] / "run.json").read_text(encoding="utf-8"))
+    assert run["role"] == "cfo"
+    again = next(x for x in cl.get("/api/client/U_5658/feed").json()["items"] if x["item_id"] == it["item_id"])
+    assert again["status"] == "deep"
+    if again["deep"]:                     # заглушка агента может не включить этот сюжет в глубокий разбор — тогда остаётся быстрый
+        assert not again["missing"] and again["run_id"] == r.json()["run_id"]

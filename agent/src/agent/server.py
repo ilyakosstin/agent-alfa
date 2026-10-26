@@ -25,7 +25,6 @@ from pydantic_ai.messages import ModelMessagesTypeAdapter
 
 from .agent import RunResult, _usage_dict, ask_followup, make_alfa, make_deps, make_news, now_for, run_digest
 from .cardmeta import ensure_cards
-from .company_builder import NewCompany, create_company
 from .config import ROOT, Config, Env, load_config
 from .formatting import format_digest
 from .log import log
@@ -34,14 +33,19 @@ from .repos.rag import rag_available
 from . import seed
 from .roles import role_ids, role_list
 from .schemas import Digest
+from .store import get_store
 from .stub import stub_model
 
 cfg = load_config()
 app = FastAPI(title="Alfa news agent")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])  # фронт на $mol с дев-сервера MAM (:9080)
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST", "PUT", "DELETE"], allow_headers=["*"])  # фронт на $mol с дев-сервера MAM (:9080)
 from . import rating_api  # noqa: E402  (рейтинг сюжетов под бизнес: /api/rating/...)
 
+from . import accounts_api  # noqa: E402  (компании, роли, регистрация и вход: /api/companies, /api/register, /api/auth)
+
 rating_api.init(cfg)
+accounts_api.init(cfg)
+app.include_router(accounts_api.router)
 app.include_router(rating_api.router)
 RUN_ID: contextvars.ContextVar[str | None] = contextvars.ContextVar("run_id", default=None)
 ROLES = role_ids()
@@ -192,32 +196,6 @@ def meta():
                      "up": news_api_up(cfg.news.api.host, cfg.news.api.port, cfg.news.api.scheme)}}
 
 
-def _companies():
-    from .repos.mock import MockCompanyRepo
-    return MockCompanyRepo(cfg.data_dir)
-
-
-@app.get("/api/companies")
-def companies():
-    repo = _companies()
-    out = []
-    for cid in repo.ids():
-        b = repo.get(cid)
-        out.append({"id": cid, "name": b.name, "okved": b.raw.row.get("MAINOKVED_NAME"), "size": b.tags.size,
-                    "revenue_mln_rub": b.raw.derived.get("revenue_mln_rub"), "client_type": b.raw.row.get("CL_TYPE"),
-                    "products": b.tags.products, "drivers": b.tags.drivers})
-    return out
-
-
-@app.get("/api/companies/{cid}")
-def company(cid: str):
-    repo = _companies()
-    b = repo.get(cid)
-    if not b:
-        raise HTTPException(404, "компания не найдена")
-    return b.model_dump(mode="json")
-
-
 @app.get("/api/companies/{cid}/tags")
 def company_tag_profile(cid: str):
     """Теги компании по новой системе (SPEC_tags.md): берётся профиль из первого набора рейтинга, где он построен."""
@@ -227,46 +205,6 @@ def company_tag_profile(cid: str):
         if (rating_api.hub().var(d.id) / "profiles" / f"{cid}.json").exists():
             return company_tags(d.id, cid)
     raise HTTPException(404, "профиль рейтинга для компании не построен — запустите онбординг в разделе «Рейтинг сюжетов»")
-
-
-@app.post("/api/companies", status_code=201)
-def add_company(body: NewCompany):
-    try:
-        return {"id": create_company(cfg.data_dir, body)}
-    except (ValueError, ValidationError) as e:
-        raise HTTPException(422, str(e)) from e
-
-
-class ImportCompany(BaseModel):
-    company_id: str
-    llm: bool = False
-    overwrite: bool = False
-
-
-@app.get("/api/dataset/companies")
-def dataset_companies(min_revenue_bln: float = 15, q: str = "", limit: int = 200):
-    """Компании из CSV кейса для импорта (по умолчанию — целевой сегмент от 15 млрд ₽)."""
-    from .company_import import dataset_available, list_dataset_companies
-
-    if not dataset_available(cfg.dataset_dir):
-        raise HTTPException(404, f"нет данных кейса в {cfg.dataset_dir}")
-    existing = set(_companies().ids())
-    return [r | {"imported": r["id"] in existing}
-            for r in list_dataset_companies(cfg.dataset_dir, min_revenue_bln * 1e9, q, limit)]
-
-
-@app.post("/api/companies/import", status_code=201)
-def import_from_dataset(body: ImportCompany):
-    """Профиль любой компании датасета: признаки, контрагенты, группа и связи считает код (LLM — только формулировки)."""
-    from .company_import import import_company
-
-    try:
-        return {"id": import_company(cfg.data_dir, cfg.dataset_dir, body.company_id, llm=body.llm and _llm_configured(),
-                                     overwrite=body.overwrite)}
-    except FileExistsError as e:
-        raise HTTPException(409, str(e)) from e
-    except (ValueError, FileNotFoundError) as e:
-        raise HTTPException(422, str(e)) from e
 
 
 def _jsonl(p: Path) -> list[dict]:
@@ -456,6 +394,50 @@ def client_notifications(cid: str):
     return out
 
 
+def _level(x: float) -> str:
+    return "high" if x >= 0.7 else "mid" if x >= 0.5 else "low"
+
+
+@app.get("/api/client/{cid}/feed")
+def client_feed(cid: str, role: str | None = None):
+    """Лента экрана клиента: сюжеты, уже разобранные фоновой обработкой (быстрый или глубокий анализ), — без ожидания агента.
+
+    Пока фоновая обработка ничего не разобрала, отдаются пункты последнего дайджеста (ручной прогон агента)."""
+    from .pipeline_api import pl
+
+    items: list[dict] = []
+    for r in pl().items(company=cid, limit=100):
+        full = pl().item(r["id"]) or {}
+        ins = full.get("deep") or full.get("quick")
+        if not ins:
+            continue
+        run = (r["deep_run_id"] if full.get("deep") else None) or r["quick_run_id"]
+        items.append({"key": f"p{r['id']}", "item_id": r["id"], "title": ins.get("title") or r["title"], "importance": round(r["S"], 3),
+                      "level": _level(r["S"]), "direction": r["direction"], "status": r["status"], "deep": bool(full.get("deep")),
+                      "missing": [] if full.get("deep") else r["missing_titles"], "insight": ins, "run_id": run,
+                      "updated": r["story_updated"] or r["updated"], "notified": r["notified"]})
+    source = "pipeline"
+    latest = None
+    if not items:
+        try:
+            latest = client_latest(cid, role)
+        except HTTPException:
+            latest = None
+        source = "digest" if latest else "empty"
+        for i, it in enumerate((latest or {}).get("digest", {}).get("items", [])):
+            items.append({"key": f"d{i}", "item_id": None, "title": it["title"], "importance": it["importance"], "level": _level(it["importance"]),
+                          "direction": None, "status": "digest", "deep": True, "missing": [], "insight": it, "run_id": latest["run_id"],
+                          "updated": latest["digest"].get("generated_at"), "notified": False})
+    items.sort(key=lambda x: -x["importance"])
+    runs = {x["run_id"] for x in items if x["run_id"]}
+    chat = [c | {"run_id": rid} for rid in runs for c in _jsonl(cfg.runs_dir / rid / "chat.jsonl") if (c.get("fragment") or "").startswith("client:")]
+    notes = pl().notifications(cid, unread_only=True, limit=20)
+    st = pl().status()
+    return {"source": source, "items": items, "chat": chat, "notifications": notes,
+            "news_source": (latest or {}).get("news_source") or cfg.news.source,
+            "pipeline": {"enabled": st.get("enabled"), "state": st.get("state"), "last_cycle": st.get("last_cycle")}}
+
+
 @app.get("/api/client/sources")
 def client_sources(refs: str, src: str = "mock"):
     """Заголовок, издание, дата и URL первоисточника для ссылок article:/web: (для перехода к первоисточнику)."""
@@ -622,14 +604,14 @@ class AskIn(BaseModel):
 
 @app.post("/api/runs", status_code=202)
 def start_run(body: RunIn):
-    if body.role and body.role not in ROLES:
-        raise HTTPException(422, "неизвестная роль")
     if body.view and body.view not in VIEWS:
         raise HTTPException(422, "неизвестный режим профиля")
     if not body.stub and not _llm_configured():
         raise HTTPException(409, "LLM не настроена (agent/.env) — включите режим заглушки")
-    if _companies().get(body.company_id) is None:
+    if get_store(cfg).get(body.company_id) is None:
         raise HTTPException(404, "компания не найдена")
+    if body.role and body.role not in ROLES:
+        raise HTTPException(422, "неизвестная роль")
     if body.alfa_source and body.alfa_source not in ("mock", "real", "both", "rag", "rag_bm25"):
         raise HTTPException(422, "alfa_source: mock | real | both | rag | rag_bm25")
     if body.news_source and body.news_source not in ("mock", "api"):

@@ -11,6 +11,7 @@ $bog_agentalfa_alfa_web_company $mol_page
 			value? <=> tab? \narrative
 			options *
 				narrative \Описание
+				edit \Редактировать
 				facts \Факты
 				tags \Теги
 				tags_old \Теги (старая система)
@@ -18,6 +19,9 @@ $bog_agentalfa_alfa_web_company $mol_page
 				raw \Сырые данные
 		<= Content $mol_list
 			rows <= content /
+	Edit $bog_agentalfa_alfa_web_company_edit
+		api <= api
+		id <= id
 	Narrative $mol_text
 		text <= narrative \
 	Facts $mol_list

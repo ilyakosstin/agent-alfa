@@ -10,6 +10,7 @@ import argparse
 import json
 
 from agent.company_import import import_company, list_dataset_companies
+from agent.store import get_store
 from agent.config import load_config
 
 
@@ -27,8 +28,9 @@ def main() -> None:
         for r in list_dataset_companies(cfg.dataset_dir, a.min_revenue_bln * 1e9):
             print(json.dumps(r, ensure_ascii=False))
         return
-    cid = import_company(cfg.data_dir, cfg.dataset_dir, a.company_id, llm=a.llm, name=a.name, overwrite=a.overwrite)
-    print(f"готово: {cfg.data_dir / 'companies' / cid}")
+    st = get_store(cfg)
+    cid = import_company(st, cfg.dataset_dir, a.company_id, llm=a.llm, name=a.name, overwrite=a.overwrite)
+    print(f"готово: {cid} → база компаний ({st.backend}), логин {st.get(cid)['login']}")
 
 
 if __name__ == "__main__":

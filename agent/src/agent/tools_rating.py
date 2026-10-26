@@ -44,7 +44,7 @@ def rated_stories(ctx: Ctx, company_id: str, limit: int = 8, tiers: list[str] | 
     if prof is None:
         ans = get_hub(d.cfg).answers(ds).get(company_id)
         if ans is None:
-            raise ToolError("no_profile", f"для {company_id} нет анкеты рейтинга (mock_data/companies/{company_id}/rating_answers.json)")
+            raise ToolError("no_profile", f"для {company_id} нет анкеты рейтинга (заполните анкету компании в панели: Компании → компания → Анкета)")
         prof, degraded = svc.onboard(company_id, ans["answers"], ans["name"]), True
     results = svc.store.list_results(company_id)
     if not results:

@@ -77,7 +77,7 @@ namespace $.$$ {
 
 		// без входа показывается только экран входа: компания и роль выбираются на нём
 		override sub() {
-			return this.Client().logged() ? super.sub() : [ this.Login() ]
+			return this.Client().logged() ? super.sub() : [ this.$.$mol_state_arg.value( 'client_auth' ) === 'register' ? this.Register() : this.Login() ]
 		}
 
 		override logout() {

@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from agent.company_import import _companies, import_company, list_dataset_companies
-from agent.repos.mock import MockCompanyRepo
+from agent.store import CompanyStore, StoreCompanyRepo
 
 HEAD = ("SYNTHETIC_U;ORG_TYPE;OKFS_NAME;COMPANY_AGE_YEARS_GRADATION;ECO_MARK_LABEL;MAINOKVED_CODE;MAINOKVED_NAME;"
         "NEGATIVEMARK;AMOUNT_WORKERS_FNS_GRADATION;AMOUNT_WORKERS_SPARK_GRADATION;CL_TYPE;CL_PRODUCT_RKO_MARK;"
@@ -39,10 +39,10 @@ def test_list_filters_target_segment(dataset):
 
 
 def test_import_builds_valid_profile(dataset, tmp_path):
-    out = tmp_path / "mock"
-    (out / "companies").mkdir(parents=True)
-    import_company(out, dataset, "U_1")
-    b = MockCompanyRepo(out).get("U_1")
+    st = CompanyStore(sqlite_path=tmp_path / "agent.db")
+    import_company(st, dataset, "U_1")
+    repo = StoreCompanyRepo(st, tmp_path)
+    b = repo.get("U_1")
     assert b.tags.okved_sections == ["G"] and "LOA" in b.tags.products and "FOREIGN_TRADE" in b.tags.products
     assert b.tags.trade_countries == ["КИТАЙ", "ТУРЦИЯ"] and "key_rate" in b.tags.drivers
     # самоплатёж не учитывается; поставщики U_3 (H, 300) и U_2 (C, 100)
@@ -51,14 +51,16 @@ def test_import_builds_valid_profile(dataset, tmp_path):
     text = " ".join(f.statement for f in b.facts)
     assert "группу компаний (1 других" in text and "общих физлиц связана ещё с 1" in text
     assert "депозиты" in text and "Чего не знаем" in b.narrative
+    assert st.get("U_1")["synthetic_id"] == "U_1"
 
 
 def test_import_refuses_unknown_and_existing(dataset, tmp_path):
-    out = tmp_path / "mock"
-    (out / "companies").mkdir(parents=True)
+    st = CompanyStore(sqlite_path=tmp_path / "agent.db")
     with pytest.raises(ValueError):
-        import_company(out, dataset, "U_404")
-    import_company(out, dataset, "U_2")
+        import_company(st, dataset, "U_404")
+    import_company(st, dataset, "U_2")
     with pytest.raises(FileExistsError):
-        import_company(out, dataset, "U_2")
-    import_company(out, dataset, "U_2", overwrite=True)
+        import_company(st, dataset, "U_2")
+    st.set_roles("U_2", [{"preset": "owner"}])                    # свои роли задать нельзя: набор фиксирован
+    import_company(st, dataset, "U_2", overwrite=True)
+    assert [r["key"] for r in st.roles("U_2")][:2] == ["owner", "ceo"]      # пересборка профиля не трогает роли

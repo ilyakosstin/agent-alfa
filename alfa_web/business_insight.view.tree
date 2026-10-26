@@ -105,10 +105,14 @@ $bog_agentalfa_alfa_web_business_insight $mol_list
 				sub / <= message_question* \
 			<= Message_answer* $mol_view
 				sub / <= message_answer* \
-			<= Message_claims* $bog_agentalfa_alfa_web_business_claims
-				client <= client
-				index <= index
-				claims <= message_claims* /
+			<= Message_materials* $mol_expander
+				title <= message_materials_title* \Использованные материалы
+				expanded? <=> message_open*? false
+				content /
+					<= Message_claims* $bog_agentalfa_alfa_web_business_claims
+						client <= client
+						index <= index
+						claims <= message_claims* /
 	Quick_ask* $mol_button_minor
 		title <= quick_title* \
 		enabled <= ask_enabled true

@@ -278,6 +278,8 @@ $bog_agentalfa_alfa_web_business $mol_view
 	Hint $bog_agentalfa_alfa_web_business_hint
 		client <= Client
 		page <= hint_page \home
+	Register $bog_agentalfa_alfa_web_business_register
+		client <= Client
 	Kbdoc $bog_agentalfa_alfa_web_business_kbdoc
 		client <= Client
 	Run $bog_agentalfa_alfa_web_business_run

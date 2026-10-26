@@ -20,7 +20,7 @@ namespace $.$$ {
 		}
 
 		override go_title() {
-			return this.mine().state === 'running' ? 'Открыть ход анализа →' : this.mine().state === 'done' ? 'Открыть результат →' : 'Провести глубокий анализ →'
+			return this.mine().state === 'running' ? 'Открыть ход анализа' : this.mine().state === 'done' ? 'Открыть результат' : 'Провести глубокий анализ'
 		}
 
 	}

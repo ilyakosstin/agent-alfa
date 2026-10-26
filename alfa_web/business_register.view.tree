@@ -1,0 +1,84 @@
+$bog_agentalfa_alfa_web_business_register $mol_view
+	client $bog_agentalfa_alfa_web_business_client
+	sub /
+		<= Card $mol_list
+			rows <= rows /
+	Brand $mol_view
+		sub /
+			<= Logo $mol_view
+				sub / \А
+			<= Brand_title $mol_view
+				sub / \Регистрация компании
+	Steps $mol_view
+		sub <= steps /
+	Step* $mol_view
+		attr * bog_agentalfa_alfa_web_business_register_step <= step_state* \
+		sub / <= step_title* \
+	Title $mol_view
+		sub / <= title \
+	Hint $mol_view
+		sub / <= hint \
+	Query $mol_string
+		hint \Отрасль, регион или ID
+		value? <=> query? \
+	Candidates $mol_list
+		rows <= candidates /
+		Empty <= Candidates_empty_view $mol_view
+			sub / <= candidates_empty \Ничего не нашлось.
+	Candidate* $mol_button_minor
+		enabled <= candidate_free* true
+		click? <=> pick*? null
+		sub /
+			<= Candidate_name* $mol_view
+				sub / <= candidate_name* \
+			<= Candidate_meta* $mol_view
+				sub / <= candidate_meta* \
+	Tiles $mol_view
+		sub <= tiles /
+	Tile* $mol_view
+		sub /
+			<= Tile_title* $mol_view
+				sub / <= tile_title* \
+			<= Tile_value* $mol_view
+				sub / <= tile_value* \
+	Facts $mol_expander
+		title <= facts_title \
+		content /
+			<= Facts_list $mol_list
+				rows <= facts /
+	Fact* $mol_view
+		sub / <= fact* \
+	Name_label $mol_view
+		sub / \Название компании
+	Name $mol_string
+		hint \Например, «СтройАльянс»
+		value? <=> name? \
+	Description_label $mol_view
+		sub / \Коротко о бизнесе
+	Description $mol_textarea
+		hint \Чем занимаетесь, на чём зарабатываете, какие внешние риски волнуют — 2–3 предложения
+		value? <=> description? \
+	Questions $bog_agentalfa_alfa_web_doc
+		blocks <= questions /
+	More $mol_check_box
+		title <= more_title \
+		checked? <=> more? false
+	Login_label $mol_view
+		sub / \Логин для входа
+	Login $mol_string
+		hint \латиница, цифры и дефис
+		value? <=> login? \
+	Error $mol_view
+		sub / <= error \
+	Nav $mol_view
+		sub <= nav /
+	Back $mol_button_minor
+		title \← Назад
+		click? <=> back? null
+	Next $mol_button_major
+		title <= next_title \Далее
+		enabled <= next_enabled true
+		click? <=> next? null
+	To_login $mol_link
+		arg * client_auth null
+		title \У меня уже есть логин

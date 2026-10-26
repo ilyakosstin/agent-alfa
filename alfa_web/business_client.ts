@@ -242,6 +242,15 @@ namespace $ {
 			try { return !!this.$.$mol_dom_context.localStorage.getItem( key ) } catch { return !!next }
 		}
 
+		// вход после регистрации новой компании: роль — «Другая роль» (общая аналитика), её можно сменить кнопкой «Сменить роль»
+		enter( company: string ) {
+			this.api().reload( '/companies' )
+			this.company_id( company )
+			this.role( 'other' )
+			this.logged( true )
+			this.$.$mol_state_arg.go( { client_auth: null } )
+		}
+
 		// открытый во всплывающем окне материал Альфа-Банка (alfa:<документ>#<абзац>)
 		@ $mol_mem
 		kb_ref( next?: string ) {

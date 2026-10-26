@@ -134,6 +134,10 @@ namespace $.$$ {
 			return this.entries()[ index ].answer.text
 		}
 
+		override message_materials_title( index: number ) {
+			return `Использованные материалы (${ this.entries()[ index ].answer.claims.length })`
+		}
+
 		override message_claims( index: number ) {
 			return this.entries()[ index ].answer.claims as any
 		}

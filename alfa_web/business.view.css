@@ -1877,3 +1877,22 @@
 [bog_agentalfa_alfa_web_business_hint_title] { font-weight: 700; }
 [bog_agentalfa_alfa_web_business_hint_text] { margin: 0; font-size: 14px; }
 [bog_agentalfa_alfa_web_business_hint_off] { align-self: flex-start; font-size: 12px; color: var(--bog_agentalfa_alfa_web_business_text_secondary); }
+
+/* ответ агента: абзацы, материалы свёрнуты */
+
+[bog_agentalfa_alfa_web_business_insight_message_answer],
+[bog_agentalfa_alfa_web_business_run_message_answer] { margin: 0; padding: 0; font-size: 14px; line-height: 21px; overflow-wrap: anywhere; }
+[bog_agentalfa_alfa_web_business_insight_message_answer] p,
+[bog_agentalfa_alfa_web_business_run_message_answer] p { margin: 0 0 10px; }
+[bog_agentalfa_alfa_web_business_insight_message_materials],
+[bog_agentalfa_alfa_web_business_run_message_materials] { color: var(--bog_agentalfa_alfa_web_business_text_secondary); font-size: 13px; }
+
+/* кнопка глубокого анализа на странице «Новости для бизнеса» */
+
+[bog_agentalfa_alfa_web_business_agent_go] {
+	padding: 10px 20px;
+	border-radius: 12px;
+	background: var(--bog_agentalfa_alfa_web_business_accent);
+	color: #fff !important;
+	font-weight: 600;
+}

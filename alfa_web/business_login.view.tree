@@ -28,3 +28,6 @@ $bog_agentalfa_alfa_web_business_login $mol_view
 				<= Enter $mol_button_major
 					title \Войти
 					click? <=> enter? null
+				<= Register $mol_link
+					arg * client_auth \register
+					sub / \Нет вашей компании? Зарегистрировать →

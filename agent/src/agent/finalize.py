@@ -29,7 +29,7 @@ def finalize_digest(deps: AgentDeps, d: Digest) -> Digest:
         used = {r for grp in (it.what_happened, it.why_it_matters, it.consequences, it.bank_view) for c in grp for r in c.refs}
         it.basis = list(dict.fromkeys(it.basis + sorted(used)))
         a = deps.article_by_ref(it.sources[0])
-        heur = deps.scorer.score(b, a, deps.user_role) if a and a.header and b else None
+        heur = deps.scorer.score(b, a, deps.role_preset) if a and a.header and b else None
         h = heur.importance if heur else 0.0
         story = story_score_for_article(deps.cfg, deps.company_id, it.sources[0].split(":", 1)[-1].split("#")[0]) if it.sources[0].startswith("article:") else None
         blend = deps.cfg.rating.blend
