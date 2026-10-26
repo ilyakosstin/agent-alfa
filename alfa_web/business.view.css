@@ -88,13 +88,12 @@
 	font-weight: 700;
 }
 
-[bog_agentalfa_alfa_web_business_nav_main],
-[bog_agentalfa_alfa_web_business_nav_extra] {
+[bog_agentalfa_alfa_web_business_nav_main] {
 	border-top: 1px solid var(--bog_agentalfa_alfa_web_business_line);
 	padding: 8px 0;
 }
 
-[bog_agentalfa_alfa_web_business_nav_settings] {
+[bog_agentalfa_alfa_web_business_nav_console] {
 	margin-top: auto;
 	color: var(--bog_agentalfa_alfa_web_business_text_secondary);
 }
