@@ -1,0 +1,27 @@
+$bog_agentalfa_alfa_web_business_profile $mol_view
+	client $bog_agentalfa_alfa_web_business_client
+	attr *
+		bog_agentalfa_alfa_web_business_profile_open <= opened false
+	sub <= parts /
+	Box $mol_view
+		sub /
+			<= Head $mol_view
+				sub /
+					<= Title $mol_view
+						sub / <= title \
+					<= Close $mol_button_minor
+						title \✕
+						click? <=> close? null
+			<= Tabs $mol_switch
+				value? <=> tab? \about
+				options *
+					about \Описание
+					tags \Теги
+					data \Данные
+					cp \Контрагенты
+					news \Новости
+					facts \Факты
+			<= Content $bog_agentalfa_alfa_web_doc
+				blocks <= blocks /
+	Narrative $mol_text
+		text <= narrative \

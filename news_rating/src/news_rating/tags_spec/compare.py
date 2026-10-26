@@ -7,7 +7,7 @@ from .dict import TagDict
 from .embed import cosine
 from .idf import Idf
 from .models import CompanyProfile, MatchBasis, NewsTags, RelevanceOutput, TagMatch
-from .nli import NliScorer
+from .entail import EntailScorer
 from .special_service import SpecialService
 
 
@@ -18,10 +18,10 @@ class CacheStats:
 
 
 class Comparator:
-    def __init__(self, tagdict: TagDict, specials_svc: SpecialService, nli: NliScorer, *, tau_ent: float = 0.7, tau_con: float = 0.7, k_premises: int = 3):
+    def __init__(self, tagdict: TagDict, specials_svc: SpecialService, entail: EntailScorer, *, tau_ent: float = 0.7, tau_con: float = 0.7, k_premises: int = 3):
         self.tagdict = tagdict
         self.specials_svc = specials_svc
-        self.nli = nli
+        self.entail = entail
         self.tau_ent = tau_ent
         self.tau_con = tau_con
         self.k_premises = k_premises
@@ -83,7 +83,7 @@ class Comparator:
             return TagMatch(news_tag=special_id, kind="special", m=0.0, basis=MatchBasis(kind="no_premise", detail="у компании нет посылок"))
 
         # шаг 4: проверка следования — P_ent(посылка компании, гипотеза новости), не наоборот
-        scores = self.nli.scores([(p_text, special.norm_text) for _, p_text in premises])
+        scores = self.entail.scores([(p_text, special.norm_text) for _, p_text in premises])
         max_con_i = max(range(len(scores)), key=lambda i: scores[i][1])
         if scores[max_con_i][1] >= self.tau_con:
             return TagMatch(news_tag=special_id, kind="special", m=0.0,

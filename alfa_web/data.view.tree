@@ -4,6 +4,8 @@ $bog_agentalfa_alfa_web_data $mol_book2
 		<= List $mol_page
 			title \Данные
 			body <= list_body /
+				<= About $bog_agentalfa_alfa_web_about
+					text \Исходные данные агента: настоящая лента новостей, макропоказатели и контрольные сценарии для проверки качества.
 				<= Tabs $mol_switch
 					value? <=> tab? \news
 					options *

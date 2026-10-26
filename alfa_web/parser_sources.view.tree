@@ -5,6 +5,8 @@ $bog_agentalfa_alfa_web_parser_sources $mol_page
 		<= Summary $mol_view
 			sub / <= summary \
 	body /
+		<= About $bog_agentalfa_alfa_web_about
+			text \Источники новостей: откуда парсер берёт статьи и какие из них сейчас работают.
 		<= Table $mol_list
 			rows <= rows /
 	Head $mol_view

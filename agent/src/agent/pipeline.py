@@ -639,8 +639,8 @@ class Pipeline:
         out = []
         for r in self.db.q("SELECT * FROM items WHERE company_id=? AND status IN ('quick','deep','deep_running') AND quick IS NOT NULL", (company_id,)):
             deep = _l(r["deep"]) if r["status"] == "deep" else None
-            out.append({"insight": deep or _l(r["quick"]), "story_id": r["story_id"], "S": r["S"], "updated": r["updated"],
-                        "run_id": r["deep_run_id"] if deep else r["quick_run_id"]})
+            out.append({"insight": deep or _l(r["quick"]), "story_id": r["story_id"], "S": r["S"], "updated": r["updated"], "deep": bool(deep),
+                        "run_id": r["deep_run_id"] if deep else r["quick_run_id"], "runs": [x for x in (r["quick_run_id"], r["deep_run_id"]) if x]})
         return out
 
     def items(self, company: str | None = None, status: str | None = None, min_s: float = 0.0, limit: int = 200) -> list[dict]:
@@ -714,9 +714,9 @@ class Pipeline:
                      "ленты и оцени их совокупное влияние; (3) проверь и дополни позицию банка (search_alfa_kb); (4) в поле overall дай совокупный анализ. Каждому сюжету из списка — отдельный пункт дайджеста.")
         mode_stub = (not self.hub.llm_configured()) if stub is None else stub
         n = len(rows)
-        lim = self.cfg.limits.model_copy(update={"max_tool_calls": max(self.cfg.limits.max_tool_calls, 18 + 8 * n),      # глубокому разбору нужно больше шагов, чем обычному
-                                                  "max_requests": max(self.cfg.limits.max_requests, 10 + 3 * n),
-                                                  "max_output_retries": max(self.cfg.limits.max_output_retries, 4)})
+        lim = self.cfg.limits.model_copy(update={"max_tool_calls": max(self.cfg.limits.max_tool_calls, 90 + 15 * n),     # глубокий анализ должен точно завершиться:
+                                                  "max_requests": max(self.cfg.limits.max_requests, 70 + 10 * n),        # лимиты шагов и повторов — с большим запасом
+                                                  "max_output_retries": max(self.cfg.limits.max_output_retries, 8)})
         cfg = self.cfg.model_copy(update={"limits": lim, "digest": self.cfg.digest.model_copy(update={"max_items": max(self.cfg.digest.max_items, len(rows))}),
                                           "rating": self.cfg.rating.model_copy(update={"tool_dataset": self.settings().dataset})})
         run_id = self.start_run(company_id=company_id, question="\n".join(lines), stub=mode_stub, cfg=cfg, role=role,

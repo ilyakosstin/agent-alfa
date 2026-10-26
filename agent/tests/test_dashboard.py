@@ -108,10 +108,14 @@ def test_client_endpoints(cfg, tmp_path, monkeypatch):
 
     class Ready:                                   # подборку берём из фоновой обработки: готовые сюжеты с быстрым анализом
         def ready_items(self, cid):
-            return [{"insight": it.model_dump(mode="json"), "story_id": f"ev_{i}", "S": 0.8, "updated": "2026-10-20T10:00:00", "run_id": res.run_id}
+            return [{"insight": it.model_dump(mode="json"), "story_id": f"ev_{i}", "S": 0.8, "updated": "2026-10-20T10:00:00", "run_id": res.run_id, "runs": ["20990101_000000_old", res.run_id]}
                     for i, it in enumerate(res.digest.items)] if cid == "U_5658" else []
     monkeypatch.setattr(S, "PIPELINE", Ready())
+    old = c.runs_dir / "20990101_000000_old"                   # переписка, начатая в прежнем (быстром) прогоне сюжета, не пропадает после глубокого
+    old.mkdir()
+    (old / "chat.jsonl").write_text('{"ts": "2099-01-01T00:00:00", "fragment": "client:ev_0", "question": "q", "answer": {"text": "a", "claims": []}}\n', encoding="utf-8")
     r = cl.get("/api/client/U_5658/latest").json()
+    assert [c["question"] for c in r["chat"]] == ["q"]
     assert r["run_id"] == res.run_id and r["digest"]["items"] and r["digest"]["items"][0]["story_id"] == "ev_0" and r["digest"]["items"][0]["card"]
     assert cl.get("/api/client/U_1941/latest").status_code == 404
     refs = r["digest"]["items"][0]["sources"]
@@ -138,3 +142,25 @@ def test_client_notifications_need_ready_analysis(monkeypatch):
                 return [{"id": 1, "story_id": "ev_1", "ts": "t", "reason": "x", "item_id": 1, "company_id": "U_5658"}]
     monkeypatch.setattr(S, "PIPELINE", P())
     assert TestClient(S.app).get("/api/client/U_5658/notifications").json() == []
+
+
+def test_client_stats_counts_stories(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    import agent.server as S
+
+    rows = [{"story_id": "a", "S": 0.9, "tier": "critical", "direction": "threat", "updated": "2026-10-26T10:00:00"},
+            {"story_id": "b", "S": 0.5, "tier": "show", "direction": "opportunity", "updated": "2026-10-26T11:00:00"}]
+
+    class P:
+        def ready_items(self, cid):
+            return [{"insight": {"title": "Рубль укрепился и закупки дешевеют сегодня заметно", "consequences": []}, "story_id": "a", "S": 0.9, "updated": "x", "deep": True, "run_id": "r"}]
+
+        class db:
+            @staticmethod
+            def q(sql, args=()):
+                return [{"n": 2}] if "COUNT" in sql else rows
+    monkeypatch.setattr(S, "PIPELINE", P())
+    got = TestClient(S.app).get("/api/client/U_5658/stats").json()
+    assert got["stories"] == 2 and got["analyzed"] == 1 and got["deep"] == 1 and got["notifications"] == 2
+    assert got["tiers"] == {"critical": 1, "show": 1} and got["top"][0]["story_id"] == "a"

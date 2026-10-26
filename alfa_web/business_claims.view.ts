@@ -53,7 +53,7 @@ namespace $.$$ {
 		}
 
 		override claim_text( index: number ) {
-			return $bog_agentalfa_alfa_web_business_clean( this.list()[ index ].text )
+			return $bog_agentalfa_alfa_web_business_md( this.list()[ index ].text )
 		}
 
 	}

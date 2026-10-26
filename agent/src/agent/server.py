@@ -225,14 +225,18 @@ def client_latest(cid: str, role: str | None = None):
     ready = PIPELINE.ready_items(cid)
     if not ready:
         raise HTTPException(404, "подборка для компании ещё готовится")
-    items, runs, chat = [], {}, []
+    items, runs, chat, seen = [], {}, [], set()
     for r in sorted(ready, key=lambda x: -(x["insight"].get("importance") or x["S"])):
         it = ensure_cards({"items": [dict(r["insight"], story_id=r["story_id"], run_id=r["run_id"])]})["items"][0]
         items.append(it)
-        d = cfg.runs_dir / (r["run_id"] or "_")
-        if r["run_id"] and r["run_id"] not in runs:
-            runs[r["run_id"]] = json.loads((d / "run.json").read_text(encoding="utf-8")) if (d / "run.json").exists() else {}
+        for rid in dict.fromkeys([r["run_id"], *r.get("runs", [])]):       # переписка хранится в каждом прогоне сюжета: быстром и глубоком — показываем всю
+            if not rid or rid in seen:
+                continue
+            seen.add(rid)
+            d = cfg.runs_dir / rid
+            runs[rid] = json.loads((d / "run.json").read_text(encoding="utf-8")) if (d / "run.json").exists() else {}
             chat += _jsonl(d / "chat.jsonl")
+    chat.sort(key=lambda c: c.get("ts") or "")
     first = runs[items[0]["run_id"]] if items and items[0]["run_id"] in runs else {}
     return {"run_id": items[0]["run_id"], "role": role, "stub": bool(first.get("stub")),
             "news_source": (first.get("settings") or {}).get("news_source") or cfg.news.source,
@@ -277,6 +281,7 @@ def _run_events(run_id: str) -> list[dict]:
 def _run_view(run_id: str, state: str) -> dict:
     """Ход agent run для пользователя: действия (без мелких технических) с пояснением, процент завершённости, этап и последнее рассуждение агента."""
     actions: list[dict] = []
+    findings: list[str] = []
     percent, stage, calls, thought = None, "", 0, ""
     for e in _run_events(run_id):
         d = e.get("data") or {}
@@ -291,8 +296,11 @@ def _run_view(run_id: str, state: str) -> dict:
         if d.get("tool") == "report_progress":
             args = d.get("args") or {}
             percent, stage = max(0, min(99, int(args.get("percent") or 0))), str(args.get("stage") or "")
+            finding = re.sub(r"\s*\(?\b(?:article|web|alfa|company):[^\s,;)\]]+\)?", "", str(args.get("finding") or "")).replace("**", "").strip()
+            if finding:
+                findings.append(finding)
             if stage:
-                actions.append({"emoji": "🧭", "text": stage, "detail": "Промежуточный итог: что уже сделано.", "count": 1, "ts": e.get("ts")})
+                actions.append({"emoji": "🧭", "text": stage, "detail": finding or "Промежуточный итог: что уже сделано.", "count": 1, "ts": e.get("ts")})
             continue
         known = ACTIONS.get(d.get("tool"))
         if not known:
@@ -306,7 +314,7 @@ def _run_view(run_id: str, state: str) -> dict:
         actions.append({"emoji": "✅", "text": "Анализ готов", "detail": "Выводы собраны, можно задавать вопросы.", "count": 1, "ts": None})
     elif percent is None:
         percent = min(90, 5 + calls * 5)                  # агент ещё не сообщал прогресс: оцениваем по числу шагов
-    return {"percent": percent, "stage": stage, "actions": actions[-40:], "thought": thought}
+    return {"percent": percent, "stage": stage, "actions": actions[-40:], "thought": thought, "findings": findings[-12:]}
 
 
 def _deep_runs() -> list[dict]:
@@ -376,6 +384,24 @@ def client_run(run_id: str):
                 "sources": sorted({r for c in digest.get("overall", []) for r in c.get("refs", []) if r.startswith(("article:", "web:"))}),
                 "chat": [c for c in _jsonl(d / "chat.jsonl") if c.get("fragment") == "client:deep"]}
     return out
+
+
+@app.get("/api/client/{cid}/stats")
+def client_stats(cid: str):
+    """Статистика новостей компании для окна «Моя компания»: сколько сюжетов отобрано и разобрано, сколько важных и уведомлений, главные сюжеты."""
+    rows = PIPELINE.db.q("SELECT * FROM items WHERE company_id=? ORDER BY S DESC", (cid,))
+    ready = {r["story_id"]: r for r in PIPELINE.ready_items(cid)}
+    count = lambda key: {k: sum(1 for r in rows if r[key] == k) for k in sorted({r[key] for r in rows if r[key]})}  # noqa: E731
+    top = []
+    for r in rows:
+        item = ready.get(r["story_id"])
+        if item and len(top) < 5:
+            card = ensure_cards({"items": [dict(item["insight"])]})["items"][0]["card"]
+            top.append({"story_id": r["story_id"], "title": card["headline"], "icon": card["icon"], "direction": r["direction"]})
+    notifications = PIPELINE.db.q("SELECT COUNT(*) n FROM notifications WHERE company_id=?", (cid,))[0]["n"]
+    return {"stories": len(rows), "analyzed": len(ready), "deep": sum(1 for r in ready.values() if r.get("deep")),
+            "tiers": count("tier"), "directions": count("direction"), "notifications": notifications, "top": top,
+            "updated": max((r["updated"] for r in rows), default=None)}
 
 
 @app.get("/api/client/{cid}/notifications")

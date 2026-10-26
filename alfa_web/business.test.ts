@@ -19,6 +19,10 @@ namespace $.$$ {
 			$mol_assert_equal( $bog_agentalfa_alfa_web_business_clean( 'Ставка 14% (article:151#chunk:2), ключевая.' ), 'Ставка 14%, ключевая.' )
 		},
 
+		'markdown of model answers is brought to the $mol_text syntax'() {
+			$mol_assert_equal( $bog_agentalfa_alfa_web_business_md( 'Ставка __14%__ и *важно* для **вас**' ), 'Ставка **14%** и //важно// для **вас**' )
+		},
+
 		'chips: one per news and per bank document'() {
 			const sources = [ { ref: 'article:1', url: 'https://x/1' }, { ref: 'article:2' } ]
 			$mol_assert_equal( $bog_agentalfa_alfa_web_business_ref_keys( sources, [ 'article:1#chunk:0', 'article:1#chunk:3', 'article:2', 'alfa:d#p1', 'alfa:d#p2', 'company:U:f1' ] ), [ 'n:article:1', 'a:alfa:d#p1' ] )

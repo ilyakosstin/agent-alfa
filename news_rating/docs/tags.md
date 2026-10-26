@@ -1,4 +1,4 @@
-# Теги: SPEC_tags.md (эмбеддинги + NLI, без LLM в рантайме)
+# Теги: SPEC_tags.md (лёгкие эмбеддинги лемм, без нейросетей и LLM в рантайме)
 
 Источник правды — [`SPEC_tags.md`](../../SPEC_tags.md) в корне репозитория. Этот файл — короткая карта
 реализации для news_rating; детали алгоритма, пороги и граничные случаи — в самой спецификации.
@@ -13,18 +13,17 @@
 | Что | Файл |
 |---|---|
 | Словарь фиксированных тегов (~110, 9 фасетов) | `resources/tags_spec.json` (генератор — `scripts/gen_tags_spec.py`) |
-| Эмбеддинги описаний тегов (считаются один раз) | `resources/tags_spec.embeddings.npz` (`scripts/build_tags_spec.py`) |
-| Версии моделей | `resources/tags_spec.model_versions.json` |
-| Ядро алгоритма (§3-§9 SPEC_tags.md) | `src/news_rating/tags_spec/` (dict, normalize, embed, nli, special_service, profile, news, compare, idf) |
+| Эмбеддинги описаний тегов | считаются при старте из `tags_spec.json` (доли секунды), готовые файлы не нужны |
+| Ядро алгоритма (§3-§9 SPEC_tags.md) | `src/news_rating/tags_spec/` (dict, normalize, embed, entail, special_service, profile, news, compare, idf) |
 | Интеграция с news_rating (мост старых тегов, кэш профилей/новостей) | `src/news_rating/tags_spec_runtime.py` |
 | Канал тегов в скоринге (`R_tag`) | `relevance.py: Rater.tag_channel`, `Rater.insight_candidates` |
 
 ## Модели
 
-- Эмбеддинги: `intfloat/multilingual-e5-base` (768, нормализованные векторы).
-- NLI: `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli` (мультиязычный кросс-энкодер, XNLI, 3 класса).
+- Эмбеддинги: хешированный мешок лемм (pymorphy3) + основы слов + биграммы, 768 измерений, нормализованные векторы (`tags_spec/embed.py`) — без нейросетей и torch.
+- Следование «A ⇒ B»: доля содержательных лемм гипотезы, найденных в посылке (`tags_spec/entail.py`); противоречие не определяется (отрицания отсекает нормализация SPECIAL). Раньше здесь была NLI-модель mDeBERTa — убрана, чтобы не тянуть torch.
 - Обе — CPU по умолчанию (как остальные локальные модели репозитория; см. корневой README «Модели и бюджет»).
-  Процесс-синглтон (`tags_spec/embed.py:get_shared_embedder`, `tags_spec/nli.py:get_shared_nli`) — одна копия
+  Процесс-синглтон (`tags_spec/embed.py:get_shared_embedder`, `tags_spec/entail.py:get_shared_entail`) — одна копия
   модели на процесс независимо от числа `Resources`/`TagsSpecEngine`; вызовы сериализованы локами
   (конкурентный inference из `ThreadPoolExecutor` иначе нестабилен, особенно на MPS).
 
@@ -40,7 +39,5 @@ SPEC_tags.md: часть — в фиксированные теги нового
 
 ## Проверки
 
-- `tests/test_tags_spec.py` — все проверки §11 SPEC_tags.md (детерминированные, NLI подменяется заглушкой).
+- `tests/test_tags_spec.py` — все проверки §11 SPEC_tags.md (детерминированные, оценка следования подменяется заглушкой).
 - `tests/test_impact_relevance.py` — интеграционные тесты канала тегов на реальных моделях.
-- `scripts/eval_tags_spec.py` — эмпирическое качество (implied/dedup/сквозной R) и бенчмарк на реальных моделях,
-  пишет `resources/tags_spec.eval_report.json`.

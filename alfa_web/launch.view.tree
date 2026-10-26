@@ -2,6 +2,8 @@ $bog_agentalfa_alfa_web_launch $mol_page
 	api $bog_agentalfa_alfa_web_api
 	title \Запустить агента
 	body /
+		<= About $bog_agentalfa_alfa_web_about
+			text \Ручной запуск агента для выбранной компании и роли — для отладки. Пользователям он не нужен: их подборку готовит фоновая обработка.
 		<= Form $mol_list
 			rows <= form_rows /
 				<= Company_field $mol_form_field

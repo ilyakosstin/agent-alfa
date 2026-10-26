@@ -10,7 +10,7 @@ import numpy as np
 
 from .dict import TagDict
 from .embed import TagEmbedder, top_k_cosine
-from .nli import NliScorer
+from .entail import EntailScorer
 from .normalize import NormResult, normalize_special
 from .models import SpecialRecord
 
@@ -32,10 +32,10 @@ class RejectedSpecial:
 class SpecialService:
     """Единое хранилище SPECIAL для компаний и новостей (SPEC §6.3-6.5)."""
 
-    def __init__(self, tagdict: TagDict, embedder: TagEmbedder, nli: NliScorer, *, tau_dup: float = 0.9, tau_impl: float = 0.8):
+    def __init__(self, tagdict: TagDict, embedder: TagEmbedder, entail: EntailScorer, *, tau_dup: float = 0.9, tau_impl: float = 0.8):
         self.tagdict = tagdict
         self.embedder = embedder
-        self.nli = nli
+        self.entail = entail
         self.tau_dup = tau_dup
         self.tau_impl = tau_impl
         self.records: dict[str, SpecialRecord] = {}
@@ -58,7 +58,7 @@ class SpecialService:
         return mat, ids
 
     def _model_versions(self) -> dict[str, str]:
-        return {"embedder": self.embedder.name, "nli": self.nli.name}
+        return {"embedder": self.embedder.name, "entail": self.entail.name}
 
     # --- §6.5: выводимые фиксированные теги ----------------------------------------------------------
     def compute_implied(self, norm_text: str, vec: np.ndarray, k: int = 10) -> list[tuple[str, float]]:
@@ -67,7 +67,7 @@ class SpecialService:
         if not cands:
             return []
         pairs = [(norm_text, self.tagdict.by_code[c].description) for c, _ in cands]
-        scores = self.nli.scores(pairs)
+        scores = self.entail.scores(pairs)
         return [(c, ent) for (c, _), (ent, _con) in zip(cands, scores) if ent >= self.tau_impl]
 
     # --- §6.4: переиспользование (дедуп) -------------------------------------------------------------
@@ -90,8 +90,8 @@ class SpecialService:
         mat, ids = self._special_matrix()
         if mat.shape[0] > 0:
             cands = top_k_cosine(vec, mat, ids, k_dup)
-            fwd = self.nli.scores([(norm.norm_text, self.records[cid].norm_text) for cid, _ in cands])
-            bwd = self.nli.scores([(self.records[cid].norm_text, norm.norm_text) for cid, _ in cands])
+            fwd = self.entail.scores([(norm.norm_text, self.records[cid].norm_text) for cid, _ in cands])
+            bwd = self.entail.scores([(self.records[cid].norm_text, norm.norm_text) for cid, _ in cands])
             best_id, best_val = None, -1.0
             for (cid, _), (ent_new_x, _), (ent_x_new, _) in zip(cands, fwd, bwd):
                 if ent_new_x >= self.tau_dup and ent_x_new >= self.tau_dup:

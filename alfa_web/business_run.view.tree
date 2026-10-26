@@ -59,6 +59,14 @@ $bog_agentalfa_alfa_web_business_run $mol_view
 							width <= bar_width \0%
 			<= Progress_text $mol_view
 				sub / <= progress_text \
+	Findings $mol_view
+		sub /
+			<= Findings_title $mol_view
+				sub / \Промежуточные результаты
+			<= Findings_list $mol_list
+				rows <= finding_rows /
+	Finding* $mol_text
+		text <= finding_text* \
 	Loader $mol_view
 		sub /
 			<= Dot_1 $mol_view

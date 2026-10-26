@@ -129,3 +129,20 @@ def test_injection_text_is_wrapped_and_not_in_digest(tmp_cfg):
     chunk = T.get_article(SimpleNamespace(deps=res.deps), "article:15", part="chunks", chunk_ids=[2])["chunks"][0]["text"]
     assert chunk.startswith("<external_data") and chunk.endswith("</external_data>")
     assert "Рога и копыта" not in res.digest.model_dump_json()
+
+
+def test_deep_run_accepts_last_draft_when_checks_keep_failing(tmp_cfg):
+    """Глубокий анализ должен завершаться: если ответ так и не прошёл проверку, берём последний черновик с оговоркой."""
+    inner = _model_fn("U_5658", chat=False)
+
+    def fn(messages, info):
+        resp = inner(messages, info)
+        part = resp.parts[0]
+        if part.tool_name == info.output_tools[0].name:
+            args = json.loads(json.dumps(part.args))
+            args["items"][0]["consequences"][0]["applies"] = ""            # всегда неверно
+            return ModelResponse(parts=[ToolCallPart(part.tool_name, args)])
+        return resp
+
+    res = run_digest(tmp_cfg, "U_5658", "ceo", model=FunctionModel(fn), persist=False, mode="deep")
+    assert res.digest.items and any("не прошла автоматическую проверку" in g for g in res.digest.data_gaps)

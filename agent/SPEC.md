@@ -49,7 +49,7 @@ trace: {dir: runs}
 Всё «сейчас» в коде берётся из `mock.now`, а не из системного времени.
 
 `daily_budget_rub` — доля агента в общем ключе LLM API (лимит 500 ₽/сутки на ключ): 250 агент + 200 `news_parser`
-(`llm.daily_budget_rub`) + ~50 запас на `rag`, `bank_parser3` и eval.
+(`llm.daily_budget_rub`) + ~50 запас на `rag`, `alfa_parser` и eval.
 
 ## 4. Вход, выход, диалог
 

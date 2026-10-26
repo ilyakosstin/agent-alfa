@@ -4,6 +4,8 @@ $bog_agentalfa_alfa_web_kb $mol_book2
 		<= List $mol_page
 			title \База знаний Альфа-Банка
 			body /
+				<= About $bog_agentalfa_alfa_web_about
+					text \Аналитические материалы Альфа-Банка, на которые ссылается агент. Можно прочитать документы и проверить, откуда взяты выводы.
 				<= Source_note $mol_view
 					sub / <= source_note \
 				<= Query $mol_search

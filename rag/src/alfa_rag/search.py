@@ -138,7 +138,11 @@ class Searcher:
         if dense and self.index.vectors is not None:
             # строка ключевых слов — для BM25; векторам хватает естественных формулировок
             dense_queries = queries[: 1 + len(trace.rewrites)]
-            for qv in self.index.embedder.encode(dense_queries, kind="query"):
+            try:
+                query_vectors = self.index.embedder.encode(dense_queries, kind="query")
+            except ImportError:                     # sentence-transformers не установлен (лёгкая сборка): работаем по BM25
+                query_vectors = []
+            for qv in query_vectors:
                 ranked = [i for i, _ in self.index.vectors.top(qv, len(self.index.chunks)) if i in allowed_set]
                 rankings.append(ranked[: n_cand * 2])
         fused = rrf(rankings, self.s.get("search.rrf_k", 60))[:n_cand]

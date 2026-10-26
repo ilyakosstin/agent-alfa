@@ -16,12 +16,12 @@ namespace $.$$ {
 		}
 
 		override risk_text( index: number ) {
-			return $bog_agentalfa_alfa_web_business_clean( this.list()[ index ].text )
+			return $bog_agentalfa_alfa_web_business_md( this.list()[ index ].text )
 		}
 
 		// почему это применимо именно к компании — коротко, у каждого риска и каждой возможности
 		override risk_applies( index: number ) {
-			const applies = $bog_agentalfa_alfa_web_business_clean( this.list()[ index ].applies ?? '' )
+			const applies = $bog_agentalfa_alfa_web_business_md( this.list()[ index ].applies ?? '' )
 			return applies ? `**Почему может быть важно:** ${ applies }` : ''
 		}
 
@@ -70,7 +70,7 @@ namespace $.$$ {
 		}
 
 		override step_text( key: [ number, number ] ) {
-			return $bog_agentalfa_alfa_web_business_clean( this.step( key ).text )
+			return $bog_agentalfa_alfa_web_business_md( this.step( key ).text )
 		}
 
 	}

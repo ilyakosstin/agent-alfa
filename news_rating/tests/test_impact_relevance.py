@@ -68,13 +68,13 @@ def test_tag_channel_audience_clauses(res, store):
 
 
 def test_special_channel_tags_spec(res, store):
-    """Канал SPECIAL теперь считает модуль tags_spec (SPEC_tags.md §6-7): эмбеддинги + NLI, без LLM и без
+    """Канал SPECIAL теперь считает модуль tags_spec (SPEC_tags.md §6-7): лёгкие эмбеддинги лемм и оценка следования по словам (без нейросетей), без LLM и без
     ручной подстановки эмбеддингов в модель — они пересчитываются модулем из текста. SPECIAL — короткая
     именная группа 2-7 слов без цифр (§6.1); старые многословные формулировки с цифрами и глаголами
     («Планируем открыть 20 точек...») модуль отклоняет (SPEC §6.2.4), поэтому здесь используется
     корректная по формату формулировка того же смысла."""
     story = make_story(res, special_audience=["открытие точек в казани"])
-    near = make_profile(res, "N_kazan", tags=[("INDUSTRY.56",)], special=[SpecialItem(text="расширение сети в казани")])
+    near = make_profile(res, "N_kazan", tags=[("INDUSTRY.56",)], special=[SpecialItem(text="открытие точек продаж в казани")])
     far = make_profile(res, "F_bricks", tags=[("INDUSTRY.23",)], special=[SpecialItem(text="обжиг кирпича даёт выбросы фтора")])
     rt = rater(res, store)
     assert rt.tag_channel(story, near, Idf())[0] > 0, "SPECIAL новости и компании об одном и том же — совпадение должно быть > 0"

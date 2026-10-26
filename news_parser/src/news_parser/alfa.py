@@ -119,7 +119,7 @@ def ingest(conn, settings: Settings, paths: list[Path] | None = None, replace: b
     """Загрузить Markdown-файлы аналитики. Идемпотентно: по url_canonical и content_hash.
 
     replace=True: если файл с тем же именем уже загружен, но текст изменился (например, после новой очистки
-    в bank_parser3), статья обновляется и заново проходит filter → header → body."""
+    в alfa_parser), статья обновляется и заново проходит filter → header → body."""
     cfg = settings.cfg.alfa_analytics
     if paths is None:
         paths = []

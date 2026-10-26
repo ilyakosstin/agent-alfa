@@ -4,6 +4,8 @@ $bog_agentalfa_alfa_web_pipeline $mol_book2
 		<= Main $mol_page
 			title \Фоновая обработка новостей
 			body /
+				<= About $bog_agentalfa_alfa_web_about
+					text \Здесь видно, как система готовит подборку новостей под каждую компанию: состояние, какие новости будут рекомендованы и вызовут уведомление, ход обработки, циклы и настройки.
 				<= Status $bog_agentalfa_alfa_web_pipeline_status
 					api <= api
 				<= Tabs $mol_switch

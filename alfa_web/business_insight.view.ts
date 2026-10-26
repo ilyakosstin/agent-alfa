@@ -67,7 +67,7 @@ namespace $.$$ {
 		}
 
 		override action( index: number ) {
-			return $bog_agentalfa_alfa_web_business_clean( this.item().actions[ index ] )
+			return $bog_agentalfa_alfa_web_business_md( this.item().actions[ index ] )
 		}
 
 		entries() {
@@ -92,7 +92,7 @@ namespace $.$$ {
 		}
 
 		override message_answer( index: number ) {
-			return this.entries()[ index ].answer.text
+			return $bog_agentalfa_alfa_web_business_md( this.entries()[ index ].answer.text )
 		}
 
 		override message_materials_title( index: number ) {

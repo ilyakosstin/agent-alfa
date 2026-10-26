@@ -8,7 +8,7 @@
 
 ```mermaid
 flowchart LR
-    B[bank_parser3/clean/*.blocks.jsonl<br/>kind, text, page, headings] --> C[Чанки по секциям<br/>таблица/график — отдельно<br/>с подписью]
+    B[alfa_parser/clean/*.blocks.jsonl<br/>kind, text, page, headings] --> C[Чанки по секциям<br/>таблица/график — отдельно<br/>с подписью]
     C --> M[Разметка Gemma<br/>summary, keywords-синонимы,<br/>коды таксономии, stance, period<br/>кэш по хэшу]
     M --> I[BM25 по полям<br/>text / keywords / headings<br/>лемматизация pymorphy3]
     C --> E[Эмбеддинги e5-base<br/>локально, кэш index/embeddings.npy]

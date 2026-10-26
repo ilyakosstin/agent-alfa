@@ -3,6 +3,8 @@ $bog_agentalfa_alfa_web_parser_overview $mol_page
 	title \Обзор
 	days 7
 	body /
+		<= About $bog_agentalfa_alfa_web_about
+			text \Работа парсера новостей за последние дни: сколько статей собрано и как они проходят фильтры.
 		<= Cards $mol_view
 			sub /
 				<= Last_day $bog_agentalfa_alfa_web_parser_card

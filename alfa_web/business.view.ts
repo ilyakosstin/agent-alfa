@@ -80,6 +80,11 @@ namespace $.$$ {
 			return this.Client().logged() ? super.sub() : [ this.$.$mol_state_arg.value( 'client_auth' ) === 'register' ? this.Register() : this.Login() ]
 		}
 
+		// окно «Моя компания» по клику на плашку компании в шапке
+		override profile_click() {
+			this.Client().profile_open( true )
+		}
+
 		override logout() {
 			this.Client().logged( false )
 		}

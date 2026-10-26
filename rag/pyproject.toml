@@ -10,9 +10,12 @@ dependencies = [
     "pyyaml>=6.0",
     "pymorphy3>=2.0",
     "python-dotenv>=1.0",
-    "sentence-transformers>=3.0",
-    "torch>=2.4",
+    "numpy>=1.26",
 ]
+
+[project.optional-dependencies]
+# Векторный поиск и сборка индекса (build): тянет torch. Без него поиск идёт по BM25 с лемматизацией.
+vectors = ["sentence-transformers>=3.0", "torch>=2.4"]
 
 [dependency-groups]
 dev = ["pytest>=8.3"]

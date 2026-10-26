@@ -15,3 +15,8 @@ news_rating/analysis
 news_rating/insights_searching
 *.pdf
 *.ipynb
+
+# артефакты сборки $mol: образ собирает их сам
+alfa_web/-
+alfa_web/-view.tree
+alfa_web/-css

@@ -17,10 +17,6 @@ dependencies = [
     { name = "pydantic" },
     { name = "pymorphy3" },
     { name = "pymorphy3-dicts-ru" },
-    { name = "sentence-transformers" },
-    { name = "torch", version = "2.14.1", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux'" },
-    { name = "torch", version = "2.14.1+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'linux'" },
-    { name = "transformers" },
 ]
 
 [package.metadata]
@@ -31,10 +27,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.8" },
     { name = "pymorphy3", specifier = ">=1.2" },
     { name = "pymorphy3-dicts-ru", specifier = ">=2.4" },
-    { name = "sentence-transformers", specifier = ">=3.0" },
     { name = "sentence-transformers", marker = "extra == 'local-embeddings'", specifier = ">=3.0" },
-    { name = "torch", specifier = ">=2.2" },
-    { name = "transformers", specifier = ">=4.44" },
 ]
 provides-extras = ["local-embeddings"]
 

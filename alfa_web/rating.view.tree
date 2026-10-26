@@ -10,6 +10,8 @@ $bog_agentalfa_alfa_web_rating $mol_book2
 					value? <=> ds? \
 					dictionary <= datasets *
 			body /
+				<= About $bog_agentalfa_alfa_web_about
+					text \Как новости оцениваются для каждой компании: теги, факторы риска, инсайты. Нужен, чтобы проверять качество отбора.
 				<= Intro $mol_view
 					sub / \Теги (фасеты + деревья + SPECIAL) · векторы факторов риска (сила влияния × зависимость, без знака) · инсайты · ИИ-проверка пары. Модуль news_rating.
 				<= Tab $mol_switch

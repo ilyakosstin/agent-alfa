@@ -1,6 +1,7 @@
 namespace $.$$ {
 
 	const titles: Record< string, string > = {
+		home: 'Обзор',
 		pipeline: 'Фоновая обработка',
 		update: 'Обновление новостей',
 		companies: 'Компании',
@@ -24,7 +25,7 @@ namespace $.$$ {
 		}
 
 		override Spread_default() {
-			return this.Pipeline()
+			return this.Home()
 		}
 
 		override section_title( id: string ) {

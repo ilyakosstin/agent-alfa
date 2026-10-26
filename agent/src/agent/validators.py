@@ -69,7 +69,7 @@ def check_insight(deps: AgentDeps, it: Insight, i: int) -> list[str]:
             errs += check_claim(deps, c, f"{w}.{name}[{j}]")
             if name == "consequences":
                 n = len(c.details)
-                if n < 2 and deps.mode != "quick":
+                if n < 2 and deps.mode == "full":
                     errs.append(f"{w}.consequences[{j}]: в details нужно от 2 до 5 шагов вывода, сейчас {n}")
                 if len(c.applies.strip()) < 15:
                     errs.append(f"{w}.consequences[{j}]: заполни applies — коротко, почему это применимо именно к этой компании")
@@ -125,6 +125,9 @@ def register_validators(agent: Agent, kind: str) -> None:
             for it in out.items:                      # лишние шаги вывода не повод отклонять ответ: оставляем первые пять
                 for c in it.consequences:
                     c.details = c.details[:5]
+                if ctx.deps.mode == "deep":           # глубокий режим прощает мелочи: битые ссылки в basis и лишние последствия отбрасываем сами
+                    it.basis = [r for r in it.basis if not ctx.deps.ref_error(r)] or it.basis[:1]
+                    it.consequences = it.consequences[:6]
             ctx.deps.counters.last_draft = out
             _raise(ctx.deps, check_digest(ctx.deps, out))
             log.info("валидатор: дайджест принят (%d пунктов)", len(out.items))
