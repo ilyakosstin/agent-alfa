@@ -19,6 +19,7 @@ import hashlib
 import json
 import sqlite3
 import threading
+from concurrent.futures import ThreadPoolExecutor
 import time
 import traceback
 from datetime import datetime, timedelta
@@ -106,6 +107,8 @@ class Pipeline:
         self.dir = cfg.runs_dir / "pipeline"
         self.db = PipelineDB(db_path or self.dir / "pipeline.db")
         self._lock = threading.Lock()
+        self._visits: dict[str, int] = {}                 # заходы пользователей на сайт по компаниям с момента запуска сервера
+        self._visits_lock = threading.Lock()
         self.state = "idle"                        # idle | running
         self.cycle: dict | None = None             # текущий цикл: id, trigger, stage, company, started, progress
         self.cancel_flag = threading.Event()
@@ -115,6 +118,22 @@ class Pipeline:
         self._cycle_thread: threading.Thread | None = None
         if self.db.q("SELECT 1 FROM cycles WHERE status='running'"):         # сервер перезапускали посреди цикла
             self.db.x("UPDATE cycles SET status='interrupted', finished=? WHERE status='running'", (now_s(),))
+
+    # ------------------------------------------------------------------------------------------ активность пользователей
+    def visit(self, company_id: str) -> int:
+        """Учёт захода пользователя компании на сайт: чем больше заходов с момента запуска, тем раньше компания обрабатывается."""
+        with self._visits_lock:
+            self._visits[company_id] = self._visits.get(company_id, 0) + 1
+            return self._visits[company_id]
+
+    def visits(self) -> dict[str, int]:
+        with self._visits_lock:
+            return dict(self._visits)
+
+    def by_activity(self, ids: list[str]) -> list[str]:
+        """Сначала компании с наибольшим числом заходов; при равенстве сохраняется исходный порядок."""
+        v = self.visits()
+        return sorted(ids, key=lambda c: -v.get(c, 0))
 
     # ------------------------------------------------------------------------------------------ настройки
     def settings(self) -> PipelineCfg:
@@ -197,7 +216,8 @@ class Pipeline:
                                                                                            if self.next_run and s.enabled and self.state != "running" else None),
                 "last_cycle": self._cycle_row(last[0]) if last else None, "items": counts, "unread_notifications": unread,
                 "llm_configured": self.hub.llm_configured(), "quick_agent": self.agent_mode(s), "triage_llm": self.hub.llm_mode(s.triage_llm),
-                "spent_today_rub": round(spent_today(self.cfg), 4), "dataset": s.dataset, "cancel_requested": self.cancel_flag.is_set()}
+                "spent_today_rub": round(spent_today(self.cfg), 4), "dataset": s.dataset, "cancel_requested": self.cancel_flag.is_set(),
+                "max_agents": s.max_agents, "visits": self.visits()}
 
     @staticmethod
     def _cycle_row(r: dict) -> dict:
@@ -300,6 +320,7 @@ class Pipeline:
             self.event("cycle", f"цикл #{cid} запущен ({'по расписанию' if trigger == 'schedule' else 'вручную'}); этапы: "
                                 f"{', '.join(k for k, v in on.items() if v) or 'нет'}; набор «{s.dataset}»", kind="cycle")
             ids, skipped = self.companies(s, companies)
+            ids = self.by_activity(ids)
             for c, why in skipped.items():
                 self.event("sync", f"компания {c} пропущена: {why}", level="warning", company=c)
             summary["companies"] = ids
@@ -466,55 +487,79 @@ class Pipeline:
             res["error"] = "llm_not_configured"
             return res
         from .agent import make_news, now_for, spent_today
-        from .store import company_repo
         news = make_news(self.cfg, now_for(self.cfg))
-        repo = company_repo(self.cfg)
-        for i, cid in enumerate(ids):
+        done_n = [0]
+        active: list[str] = []
+        lock = threading.Lock()
+
+        def work(cid: str) -> None:
             self._check()
-            self._set(company=cid, progress={"stage": "quick", "done": i, "total": len(ids)})
-            if mode == "llm" and spent_today(self.cfg) >= s.daily_budget_rub:
-                self.event("quick", f"дневной бюджет быстрого анализа исчерпан ({spent_today(self.cfg):.2f} ≥ {s.daily_budget_rub} ₽) — остановка", level="warning", company=cid)
-                res["stopped"] = "budget"
-                break
-            rows = self.db.q("SELECT * FROM items WHERE company_id=? AND status='triaged' AND S>=? AND attempts<2 ORDER BY S DESC LIMIT ?",
-                             (cid, s.analyze_threshold, s.max_quick_per_company))
-            if not rows:
-                self.event("quick", f"{cid}: нечего анализировать (нет новых сюжетов с S ≥ {s.analyze_threshold})", company=cid)
-                continue
-            cands, unavailable = [], []
-            for r in rows:
-                v = _l(r["view"])
-                refs = [x for x in v["article_refs"] if news.get(x.split(":", 1)[1]) is not None]
-                if refs:
-                    cands.append({"item": r, "view": v, "refs": refs})
-                else:
-                    unavailable.append(r)
-            for r in unavailable:
-                self.db.x("UPDATE items SET status='quick_failed', attempts=attempts+1, note=?, updated=? WHERE id=?",
-                          ("статьи сюжета недоступны ленте агента (проверьте news.source / набор данных)", now_s(), r["id"]))
-                self.event("quick", f"«{r['title'][:70]}»: статьи сюжета не найдены в ленте агента (news.source={self.cfg.news.source})", level="warning", company=cid)
-            if not cands:
-                continue
-            role = next((u.role for u in repo.users(cid)), "ceo")
-            question = self._quick_question(cands)
-            t = time.time()
-            self.event("quick", f"{cid}: быстрый анализ {len(cands)} сюжетов агентом ({'LLM' if mode == 'llm' else 'заглушка'})", company=cid, kind="quick_start",
-                       stories=[c["item"]["story_id"] for c in cands])
+            with lock:
+                active.append(cid)
+                self._set(company=", ".join(active), progress={"stage": "quick", "done": done_n[0], "total": len(ids)})
             try:
-                out = self.run_agent(company_id=cid, role=role, question=question, stub=(mode == "stub"), cfg=self._agent_cfg(s, len(cands)), mode="quick",
-                                     meta={"pipeline": "quick", "cycle": (self.cycle or {}).get("id"), "stories": [c["item"]["story_id"] for c in cands]},
-                                     candidates=[{"ref": c["refs"][0], "title": c["item"]["title"], "importance": c["item"]["S"]} for c in cands])
-            except Exception as e:  # noqa: BLE001
-                res["failed"] += len(cands)
-                for c in cands:
-                    self.db.x("UPDATE items SET status=?, attempts=attempts+1, note=?, updated=? WHERE id=?",
-                              ("triaged" if c["item"]["attempts"] + 1 < 2 else "quick_failed", f"{type(e).__name__}: {str(e)[:300]}", now_s(), c["item"]["id"]))
-                self.event("quick", f"{cid}: быстрый анализ не удался: {type(e).__name__}: {str(e)[:300]}", level="error", company=cid, run_id=getattr(e, "run_id", None))
-                continue
-            done = self._store_quick(svc, cid, cands, out)
-            res["analyzed"] += done
-            res["companies"][cid] = {"stories": len(cands), "analyzed": done, "run_id": out["run_id"], "sec": round(time.time() - t, 1), "usage": out.get("usage")}
-            self.event("quick", f"{cid}: готово {done} из {len(cands)} за {time.time() - t:.0f} с, прогон {out['run_id']}", company=cid, kind="company_done", run_id=out["run_id"])
+                if mode == "llm" and spent_today(self.cfg) >= s.daily_budget_rub:
+                    self.event("quick", f"дневной бюджет быстрого анализа исчерпан ({spent_today(self.cfg):.2f} ≥ {s.daily_budget_rub} ₽) — остановка", level="warning", company=cid)
+                    res["stopped"] = "budget"
+                    return
+                rows = self.db.q("SELECT * FROM items WHERE company_id=? AND status='triaged' AND S>=? AND attempts<2 ORDER BY S DESC LIMIT ?",
+                                 (cid, s.analyze_threshold, s.max_quick_per_company))
+                if not rows:
+                    self.event("quick", f"{cid}: нечего анализировать (нет новых сюжетов с S ≥ {s.analyze_threshold})", company=cid)
+                    return
+                cands, unavailable = [], []
+                for r in rows:
+                    v = _l(r["view"])
+                    refs = [x for x in v["article_refs"] if news.get(x.split(":", 1)[1]) is not None]
+                    if refs:
+                        cands.append({"item": r, "view": v, "refs": refs})
+                    else:
+                        unavailable.append(r)
+                for r in unavailable:
+                    self.db.x("UPDATE items SET status='quick_failed', attempts=attempts+1, note=?, updated=? WHERE id=?",
+                              ("статьи сюжета недоступны ленте агента (проверьте news.source / набор данных)", now_s(), r["id"]))
+                    self.event("quick", f"«{r['title'][:70]}»: статьи сюжета не найдены в ленте агента (news.source={self.cfg.news.source})", level="warning", company=cid)
+                if not cands:
+                    return
+                question = self._quick_question(cands)
+                t = time.time()
+                self.event("quick", f"{cid}: быстрый анализ {len(cands)} сюжетов агентом ({'LLM' if mode == 'llm' else 'заглушка'})", company=cid, kind="quick_start",
+                           stories=[c["item"]["story_id"] for c in cands])
+                try:
+                    out = self.run_agent(company_id=cid, role=None, question=question, stub=(mode == "stub"), cfg=self._agent_cfg(s, len(cands)), mode="quick",
+                                         meta={"pipeline": "quick", "cycle": (self.cycle or {}).get("id"), "stories": [c["item"]["story_id"] for c in cands]},
+                                         candidates=[{"ref": c["refs"][0], "title": c["item"]["title"], "importance": c["item"]["S"]} for c in cands])
+                except Exception as e:  # noqa: BLE001
+                    with lock:
+                        res["failed"] += len(cands)
+                    for c in cands:
+                        self.db.x("UPDATE items SET status=?, attempts=attempts+1, note=?, updated=? WHERE id=?",
+                                  ("triaged" if c["item"]["attempts"] + 1 < 2 else "quick_failed", f"{type(e).__name__}: {str(e)[:300]}", now_s(), c["item"]["id"]))
+                    self.event("quick", f"{cid}: быстрый анализ не удался: {type(e).__name__}: {str(e)[:300]}", level="error", company=cid, run_id=getattr(e, "run_id", None))
+                    return
+                with lock:                                     # хранилище сюжетов рейтинга общее для потоков
+                    done = self._store_quick(svc, cid, cands, out)
+                    res["analyzed"] += done
+                res["companies"][cid] = {"stories": len(cands), "analyzed": done, "run_id": out["run_id"], "sec": round(time.time() - t, 1), "usage": out.get("usage")}
+                self.event("quick", f"{cid}: готово {done} из {len(cands)} за {time.time() - t:.0f} с, прогон {out['run_id']}", company=cid, kind="company_done", run_id=out["run_id"])
+            finally:
+                with lock:
+                    active.remove(cid)
+                    done_n[0] += 1
+                    self._set(company=", ".join(active) or None, progress={"stage": "quick", "done": done_n[0], "total": len(ids)})
+
+        # первичную обработку делают не больше max_agents агентов одновременно; очередь — по активности пользователей (ids уже отсортированы)
+        cancelled = None
+        with ThreadPoolExecutor(max_workers=max(1, min(s.max_agents, len(ids) or 1)), thread_name_prefix="quick") as pool:
+            futures = [pool.submit(work, cid) for cid in ids]
+            for f in futures:
+                try:
+                    f.result()
+                except Cancelled as e:
+                    cancelled = e
+                    self.cancel_flag.set()
+        if cancelled:
+            raise cancelled
         return res
 
     @staticmethod
@@ -588,6 +633,16 @@ class Pipeline:
                 self.db.x("UPDATE items SET status='deep_failed', updated=? WHERE id=?", (now_s(), r["id"]))
                 self.event("deep", f"глубокий анализ не удался: «{r['title'][:70]}» (см. прогон)", level="error", company=r["company_id"], run_id=r["deep_run_id"])
 
+    def ready_items(self, company_id: str) -> list[dict]:
+        """Сюжеты компании, для которых анализ уже готов (быстрый или глубокий): их и видит пользователь; остальные ждут обработки."""
+        self.refresh_deep()
+        out = []
+        for r in self.db.q("SELECT * FROM items WHERE company_id=? AND status IN ('quick','deep','deep_running') AND quick IS NOT NULL", (company_id,)):
+            deep = _l(r["deep"]) if r["status"] == "deep" else None
+            out.append({"insight": deep or _l(r["quick"]), "story_id": r["story_id"], "S": r["S"], "updated": r["updated"],
+                        "run_id": r["deep_run_id"] if deep else r["quick_run_id"]})
+        return out
+
     def items(self, company: str | None = None, status: str | None = None, min_s: float = 0.0, limit: int = 200) -> list[dict]:
         self.refresh_deep()
         where, args = ["S >= ?"], [min_s]
@@ -634,13 +689,13 @@ class Pipeline:
         return self.db.x("UPDATE notifications SET read=1 WHERE read=0" + (" AND company_id=?" if company else ""), (company,) if company else ())
 
     # ------------------------------------------------------------------------------------------ глубокий анализ
-    def deep(self, company_id: str, item_ids: list[int] | None = None, stub: bool | None = None, limit: int = 5, role: str | None = None) -> dict:
+    def deep(self, company_id: str, item_ids: list[int] | None = None, stub: bool | None = None, limit: int = 5, role: str | None = None, again: bool = False) -> dict:
         """Глубокий анализ: берёт сохранённый быстрый анализ и дорабатывает полным агентом (возможности, связи, позиция банка)."""
         if item_ids:
             rows = [r for i in item_ids for r in self.db.q("SELECT * FROM items WHERE id=? AND company_id=?", (i, company_id))]
         else:
-            rows = self.db.q("SELECT * FROM items WHERE company_id=? AND status IN ('quick','triaged','deep_failed') ORDER BY (status='quick') DESC, S DESC LIMIT ?",
-                             (company_id, limit))
+            states = "'quick','triaged','deep_failed','deep'" if again else "'quick','triaged','deep_failed'"
+            rows = self.db.q(f"SELECT * FROM items WHERE company_id=? AND status IN ({states}) ORDER BY S DESC LIMIT ?", (company_id, limit))
         rows = [r for r in rows if r["status"] != "deep_running"]
         if not rows:
             raise ValueError("нет сюжетов для глубокого анализа")
@@ -656,12 +711,16 @@ class Pipeline:
                 lines.append("Быстрого анализа нет — разберите сюжет с нуля.")
             lines.append("Не выяснено: " + ", ".join(MISSING_TITLES.get(m, m) for m in (_l(r["missing"]) or MISSING_QUICK) if m in MISSING_TITLES))
         lines.append("\nЧто нужно сделать: (1) какие возможности и действия событие даёт именно этому бизнесу; (2) найди связи между этими сюжетами и другими новостями "
-                     "ленты и оцени их совокупное влияние; (3) проверь и дополни позицию банка (search_alfa_kb). Каждому сюжету из списка — отдельный пункт дайджеста.")
+                     "ленты и оцени их совокупное влияние; (3) проверь и дополни позицию банка (search_alfa_kb); (4) в поле overall дай совокупный анализ. Каждому сюжету из списка — отдельный пункт дайджеста.")
         mode_stub = (not self.hub.llm_configured()) if stub is None else stub
-        cfg = self.cfg.model_copy(update={"digest": self.cfg.digest.model_copy(update={"max_items": max(self.cfg.digest.max_items, len(rows))}),
+        n = len(rows)
+        lim = self.cfg.limits.model_copy(update={"max_tool_calls": max(self.cfg.limits.max_tool_calls, 18 + 8 * n),      # глубокому разбору нужно больше шагов, чем обычному
+                                                  "max_requests": max(self.cfg.limits.max_requests, 10 + 3 * n),
+                                                  "max_output_retries": max(self.cfg.limits.max_output_retries, 4)})
+        cfg = self.cfg.model_copy(update={"limits": lim, "digest": self.cfg.digest.model_copy(update={"max_items": max(self.cfg.digest.max_items, len(rows))}),
                                           "rating": self.cfg.rating.model_copy(update={"tool_dataset": self.settings().dataset})})
         run_id = self.start_run(company_id=company_id, question="\n".join(lines), stub=mode_stub, cfg=cfg, role=role,
-                                meta={"pipeline": "deep", "items": [r["id"] for r in rows], "role": role})
+                                meta={"pipeline": "deep", "items": [r["id"] for r in rows], "role": role}, mode="deep")
         for r in rows:
             self.db.x("UPDATE items SET status='deep_running', deep_run_id=?, updated=? WHERE id=?", (run_id, now_s(), r["id"]))
         self.event("deep", f"запущен глубокий анализ {len(rows)} сюжетов, прогон {run_id}", company=company_id, kind="deep_start", run_id=run_id, items=[r["id"] for r in rows])

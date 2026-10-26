@@ -3,42 +3,52 @@ namespace $.$$ {
 	export class $bog_agentalfa_alfa_web_pipeline_feed extends $.$bog_agentalfa_alfa_web_pipeline_feed {
 
 		override company( next?: string ) {
-			return this.$.$mol_state_arg.value( 'pcompany', next === undefined ? undefined : next || null ) ?? ''
+			const stored = this.$.$mol_state_arg.value( 'pcompany', next === undefined ? undefined : next || null )
+			const companies = this.api().pipeline_companies()
+			return companies.some( c => c.id === stored ) ? stored! : ( companies.find( c => c.in_scope ) ?? companies[ 0 ] )?.id ?? ''
 		}
 
-		override state( next?: string ) {
-			return this.$.$mol_state_arg.value( 'pstate', next === undefined ? undefined : next || null ) ?? ''
+		override mode( next?: string ) {
+			return this.$.$mol_state_arg.value( 'pmode', next === undefined ? undefined : next === 'recommended' ? null : next ) || 'recommended'
 		}
 
 		override company_dict() {
-			return {
-				'': 'Все компании',
-				... Object.fromEntries( this.api().pipeline_companies().map( c => [ c.id, c.name + ( c.in_scope ? '' : ' (вне обработки)' ) ] ) ),
-			}
+			return Object.fromEntries( this.api().pipeline_companies().map( c => [ c.id, c.name + ( c.in_scope ? '' : ' (вне обработки)' ) ] ) )
 		}
 
-		override state_dict() {
-			return { '': 'Любое состояние', ... $bog_agentalfa_alfa_web_item_states }
+		keep() {
+			return Number( this.api().pipeline_settings().settings.keep_threshold )
+		}
+
+		notify() {
+			return Number( this.api().pipeline_settings().settings.notify_threshold )
 		}
 
 		@ $mol_mem
+		all() {
+			return this.api().live< $bog_agentalfa_alfa_web_dto_pipeline_item_row[] >( '/pipeline/items?limit=500' )
+		}
+
+		// рекомендуемые компании новости: оценка важности S не ниже порога показа, по убыванию S
+		recommended( company: string ) {
+			return this.all().filter( i => i.company_id === company && i.S >= this.keep() ).sort( ( a, b ) => b.S - a.S )
+		}
+
+		// новости, которые вызовут уведомление: S не ниже порога уведомления
+		notifying( company: string ) {
+			return this.recommended( company ).filter( i => i.S >= this.notify() )
+		}
+
 		list() {
-			const q = new URLSearchParams( { limit: '200' } )
-			if( this.company() ) q.set( 'company', this.company() )
-			if( this.state() ) q.set( 'status', this.state() )
-			return this.api().live< $bog_agentalfa_alfa_web_dto_pipeline_item_row[] >( '/pipeline/items?' + q )
+			return this.mode() === 'notify' ? this.notifying( this.company() ) : this.recommended( this.company() )
 		}
 
 		override rows() {
-			const hide = new Set< $mol_view >( [
-				... this.company() ? [] : [ this.Deep_box() ],
-				... this.deep_error() ? [] : [ this.Deep_error() ],
-			] )
-			return super.rows().filter( view => !hide.has( view ) )
+			return super.rows().filter( view => this.deep_error() || view !== this.Deep_error() )
 		}
 
 		deep_candidates() {
-			return this.list().filter( i => i.company_id === this.company() && ( i.status === 'quick' || i.status === 'triaged' ) )
+			return this.recommended( this.company() ).filter( i => i.status === 'quick' || i.status === 'triaged' )
 		}
 
 		override deep_all_title() {
@@ -69,17 +79,20 @@ namespace $.$$ {
 		}
 
 		override summary() {
-			const companies = this.api().pipeline_companies().filter( c => !this.company() || c.id === this.company() )
+			const companies = this.api().pipeline_companies().filter( c => c.in_scope )
 			if( !companies.length ) return 'Компаний для обработки нет: добавьте анкеты рейтинга (rating_answers.json) или включите набор данных.'
-			return companies.map( c => {
-				const n = ( k: string ) => c.items[ k ] ?? 0
-				const total = Object.values( c.items ).reduce( ( a, b ) => a + b, 0 )
-				return `- **${ c.name }**: сюжетов ${ total }, быстрый анализ — ${ n( 'quick' ) }, глубокий — ${ n( 'deep' ) + n( 'deep_running' ) }${ c.unread ? `, новых уведомлений ${ c.unread }` : '' }`
-			} ).join( '\n' )
+			return [ '| Компания | Рекомендуется новостей | Вызовет уведомление |', '|---|---|---|',
+				... companies.map( c => `| ${ c.name } | ${ this.recommended( c.id ).length } | ${ this.notifying( c.id ).length } |` ) ].join( '\n' )
+		}
+
+		override intro() {
+			return this.mode() === 'notify'
+				? `Новости компании с оценкой важности S ≥ ${ this.notify() } (порог уведомления): по каждой пользователю придёт уведомление; обновлённая новость уведомляет повторно.`
+				: `Новости, которые будут рекомендованы компании: оценка важности S ≥ ${ this.keep() } (порог показа), по убыванию важности.`
 		}
 
 		override empty_text() {
-			return 'Сюжетов пока нет. Запустите цикл (кнопка выше) или дождитесь планового: сюжеты появятся после оценки.'
+			return this.mode() === 'notify' ? 'Новостей, которые вызовут уведомление, пока нет.' : 'Рекомендуемых новостей пока нет: запустите цикл или дождитесь планового.'
 		}
 
 		@ $mol_mem
@@ -102,29 +115,10 @@ namespace $.$$ {
 		override row_meta( id: number ) {
 			const i = this.item( id )
 			return [
-				this.api().company_name( i.company_id ),
 				`S ${ i.S.toFixed( 2 ) }`,
 				i.direction ? $bog_agentalfa_alfa_web_directions[ i.direction ] ?? i.direction : '',
-				$bog_agentalfa_alfa_web_date( i.story_updated ),
+				i.notified ? '🔔 уведомление отправлено' : '',
 			].filter( Boolean ).join( ' · ' )
-		}
-
-		override row_tags( id: number ) {
-			const i = this.item( id )
-			const tone = i.status.endsWith( 'failed' ) ? 'warn' : i.status === 'quick_skipped' ? '' : i.status === 'deep' ? 'co' : i.status === 'quick' ? 'ai' : ''
-			return [
-				this.Tag( [ id, $bog_agentalfa_alfa_web_item_states[ i.status ] ?? i.status, tone ] ),
-				... i.notified ? [ this.Tag( [ id, '🔔 уведомление', 'warn' ] ) ] : [],
-				... i.status === 'quick' ? [ this.Tag( [ id, 'без: ' + i.missing_titles.join(', '), '' ] ) ] : [],
-			]
-		}
-
-		override tag_text( key: [ number, string, string ] ) {
-			return key[ 1 ]
-		}
-
-		override tag_tone( key: [ number, string, string ] ) {
-			return key[ 2 ]
 		}
 
 	}

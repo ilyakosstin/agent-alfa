@@ -1,0 +1,130 @@
+$bog_agentalfa_alfa_web_business_run $mol_view
+	client $bog_agentalfa_alfa_web_business_client
+	attr *
+		bog_agentalfa_alfa_web_business_run_state <= state_name \
+	sub <= parts /
+	Back $mol_link
+		arg *
+			client_run null
+			client_news null
+			client_item null
+			client_kbdoc null
+		title \← На главную
+	Title $mol_view
+		sub / \Глубокий анализ новостей
+	Status $mol_text
+		text <= status_text \
+	Intro $mol_view
+		sub /
+			<= Intro_text $mol_text
+				text <= intro_text \
+			<= Intro_buttons $mol_view
+				sub /
+					<= Go $mol_button_major
+						title \Продолжить
+						enabled <= go_enabled true
+						click? <=> go? null
+					<= Cancel $mol_link
+						arg *
+							client_run null
+							client_news null
+							client_item null
+							client_kbdoc null
+						sub / \Назад
+					<= Current $mol_link
+						arg * client_run <= current_id \
+						sub / \Открыть текущий анализ →
+			<= Intro_error $mol_view
+				sub / <= intro_error \
+	Timeline $mol_view
+		sub <= actions /
+	Action* $mol_view
+		attr *
+			bog_agentalfa_alfa_web_business_run_action_last <= action_last* false
+		sub /
+			<= Action_emoji* $mol_view
+				sub / <= action_emoji* \
+			<= Action_body* $mol_view
+				sub /
+					<= Action_text* $mol_view
+						sub / <= action_text* \
+					<= Action_detail* $mol_view
+						sub / <= action_detail* \
+	Progress $mol_view
+		sub /
+			<= Bar $mol_view
+				sub /
+					<= Bar_fill $mol_view
+						style *
+							width <= bar_width \0%
+			<= Progress_text $mol_view
+				sub / <= progress_text \
+	Loader $mol_view
+		sub /
+			<= Dot_1 $mol_view
+			<= Dot_2 $mol_view
+			<= Dot_3 $mol_view
+			<= Loader_text $mol_view
+				sub /
+					<= Loader_label $mol_view
+						sub / \Рассуждения агента — почему это занимает время
+					<= Loader_thought $mol_text
+						text <= thought_text \
+	Layout $mol_view
+		sub /
+			<= Content $mol_view
+				sub /
+					<= Overall_title $mol_view
+						sub / \Совокупное влияние сюжетов
+					<= Overall $bog_agentalfa_alfa_web_business_claims
+						client <= client
+						index -1
+						claims <= overall /
+					<= Cards_title $mol_view
+						sub / \Разобранные сюжеты
+					<= Cards $mol_list
+						rows <= cards /
+			<= Chat $mol_view
+				sub /
+					<= Chat_title $mol_view
+						sub / \Уточнить
+					<= Chat_hint $mol_view
+						sub / \Задайте вопрос по итогам анализа — агент ответит с учётом всей подборки.
+					<= Thread $mol_list
+						rows <= thread /
+					<= Ask_form $mol_view
+						sub /
+							<= Question $mol_string
+								hint \Ваш вопрос…
+								value? <=> question? \
+								submit? <=> ask_submit? null
+							<= Ask_button $mol_button_minor
+								title <= ask_title \Спросить
+								enabled <= ask_enabled true
+								click? <=> ask_submit? null
+					<= Ask_error $mol_view
+						sub / <= ask_error \
+	Card* $bog_agentalfa_alfa_web_business_card
+		client <= client
+		index <= card_index* 0
+		target \_blank
+	Pending $mol_view
+		sub /
+			<= Pending_question $mol_view
+				sub / <= pending_question \
+			<= Pending_answer $mol_view
+				sub / \Агент готовит ответ — это занимает до минуты…
+	Message* $mol_view
+		sub /
+			<= Message_question* $mol_view
+				sub / <= message_question* \
+			<= Message_answer* $mol_text
+				text <= message_answer* \
+			<= Message_materials* $mol_expander
+				title <= message_materials_title* \Использованные материалы
+				expanded? <=> message_open*? false
+				content /
+					<= Message_claims* $bog_agentalfa_alfa_web_business_claims
+						client <= client
+						index -1
+						claims <= message_claims* /

@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Protocol
 
-from ..schemas import AlfaDoc, Article, CompanyBundle, UserEntry, WebIndexItem
+from ..schemas import AlfaDoc, Article, CompanyBundle, WebIndexItem
 
 
 class NewsRepo(Protocol):  # мок: MockNewsRepo | боевой: ApiNewsRepo (news_parser /api/articles)
@@ -22,7 +22,6 @@ class WebSearch(Protocol):  # мок: MockWebSearch | боевой: SearxngSearc
 class CompanyRepo(Protocol):  # мок: MockCompanyRepo | боевой: CsvCompanyRepo + LLM-профайлер
     def ids(self) -> list[str]: ...
     def get(self, company_id: str) -> CompanyBundle | None: ...
-    def users(self, company_id: str) -> list[UserEntry]: ...
     def shown(self, company_id: str, since: datetime) -> list[dict]: ...
 
 

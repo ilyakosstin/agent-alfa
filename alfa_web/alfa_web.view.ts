@@ -7,6 +7,8 @@ namespace $.$$ {
 		}
 
 		override screens() {
+			const title = this.console_opened() ? this.Console_screen().page_title() : this.Client_screen().page_title()
+			if( this.$.$mol_dom_context.document.title !== title ) this.$.$mol_dom_context.document.title = title
 			return [ this.console_opened() ? this.Console_screen() : this.Client_screen() ]
 		}
 

@@ -48,7 +48,7 @@ namespace $.$$ {
 				case 0: return [ ... head, this.Query(), this.Candidates(), ... tail ]
 				case 1: return [ ... head, this.Tiles(), this.Facts(), ... tail ]
 				case 2: return [ ... head, this.Name_label(), this.Name(), this.Description_label(), this.Description(), this.Questions(), this.More(), ... tail ]
-				default: return [ ... head, this.Presets(), this.Customs(), this.Custom_add(), this.Login_label(), this.Login(), ... tail ]
+				default: return [ ... head, this.Login_label(), this.Login(), ... tail ]
 			}
 		}
 
@@ -201,62 +201,7 @@ namespace $.$$ {
 			return this.questionnaire().questions.filter( q => q.required && q.type !== 'text' && a[ q.id ] === undefined )
 		}
 
-		// ---------------------------------------------------------------- шаг 4: роли и логин
-
-		preset_list() {
-			return this.client().json< { preset: string, title: string, description: string }[] >( '/roles/presets' )
-		}
-
-		override presets() {
-			return this.preset_list().map( ( _, index ) => this.Preset( index ) )
-		}
-
-		@ $mol_mem_key
-		override preset_on( index: number, next?: boolean ) {
-			return next ?? [ 'ceo', 'cfo' ].includes( this.preset_list()[ index ].preset )
-		}
-
-		override preset_title( index: number ) {
-			return this.preset_list()[ index ].title
-		}
-
-		override preset_text( index: number ) {
-			return this.preset_list()[ index ].description
-		}
-
-		@ $mol_mem
-		custom_list( next?: { title: string, description: string }[] ) {
-			return next ?? []
-		}
-
-		override customs() {
-			return this.custom_list().map( ( _, index ) => this.Custom( index ) )
-		}
-
-		override custom_title( index: number, next?: string ) {
-			if( next !== undefined ) this.custom_list( this.custom_list().map( ( c, i ) => i === index ? { ... c, title: next } : c ) )
-			return this.custom_list()[ index ]?.title ?? ''
-		}
-
-		override custom_text( index: number, next?: string ) {
-			if( next !== undefined ) this.custom_list( this.custom_list().map( ( c, i ) => i === index ? { ... c, description: next } : c ) )
-			return this.custom_list()[ index ]?.description ?? ''
-		}
-
-		override custom_drop( index: number ) {
-			this.custom_list( this.custom_list().filter( ( _, i ) => i !== index ) )
-		}
-
-		override custom_add() {
-			this.custom_list( [ ... this.custom_list(), { title: '', description: '' } ] )
-		}
-
-		roles() {
-			return [
-				... this.preset_list().filter( ( _, index ) => this.preset_on( index ) ).map( p => ( { preset: p.preset } ) ),
-				... this.custom_list().filter( c => c.title.trim() ).map( c => ( { preset: 'other', title: c.title.trim(), description: c.description.trim() } ) ),
-			]
-		}
+		// ---------------------------------------------------------------- шаг 4: логин (набор ролей фиксирован и одинаков для всех компаний)
 
 		@ $mol_mem
 		override login( next?: string ) {
@@ -280,7 +225,7 @@ namespace $.$$ {
 
 		override next_enabled() {
 			if( this.step() === 2 ) return this.name().trim().length > 1
-			if( this.step() === 3 ) return this.roles().length > 0 && this.login().trim().length > 1
+			if( this.step() === 3 ) return this.login().trim().length > 1
 			return true
 		}
 
@@ -296,11 +241,11 @@ namespace $.$$ {
 
 		submit() {
 			try {
-				const res = this.client().post< { id: string, login: string, roles: { key: string }[] } >( '/register', {
+				const res = this.client().post< { id: string, login: string } >( '/register', {
 					synthetic_id: this.sid(), login: this.login().trim().toLowerCase(), name: this.name().trim(),
-					description: this.description().trim(), answers: $bog_agentalfa_alfa_web_questionnaire_clean( this.answers() ), roles: this.roles(),
+					description: this.description().trim(), answers: $bog_agentalfa_alfa_web_questionnaire_clean( this.answers() ),
 				} )
-				this.client().enter( res.login, res.id, res.roles[ 0 ].key )
+				this.client().enter( res.id )
 			} catch( error: any ) {
 				$mol_fail_catch( error )
 				this.error( error.message )

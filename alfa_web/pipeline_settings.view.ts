@@ -21,6 +21,8 @@ namespace $.$$ {
 		analyze_threshold: { kind: 'num', step: 0.05, label: 'Порог быстрого анализа (S)', hint: 'Сюжеты с S не ниже порога идут на быстрый анализ агентом. Стандартные границы news_rating: 0,65 — «показывать», 0,85 — «критично».' },
 		notify_threshold: { kind: 'num', step: 0.05, label: 'Порог уведомления (S)', hint: 'Сюжет с S не ниже порога создаёт уведомление.' },
 		quick_agent: { kind: 'pick', label: 'Кто делает быстрый анализ', hint: 'auto — LLM, если настроен ключ, иначе заглушка (шаблонные тексты, проверка конвейера без токенов).', options: { auto: 'auto', llm: 'LLM', stub: 'заглушка', off: 'выкл' } },
+		max_agents: { kind: 'num', label: 'Фоновых агентов одновременно (1–3)', hint: 'Сколько агентов параллельно делают первичную обработку новостей для компаний, без просьбы пользователя. По умолчанию 1. Очередь — по числу заходов пользователей на сайт с момента запуска.' },
+		max_total_agents: { kind: 'num', label: 'Всего агентов одновременно', hint: 'Потолок вместе с глубокими agent run пользователей (кнопка «Провести глубокий анализ»; у каждого пользователя не больше одного). По умолчанию 5.' },
 		max_quick_per_company: { kind: 'num', label: 'Сюжетов на компанию за цикл', hint: 'Столько лучших сюжетов агент разбирает за один прогон.' },
 		quick_tool_calls_per_story: { kind: 'num', label: 'Вызовов инструментов на сюжет', hint: 'Лимит вызовов за быстрый прогон = 8 + это число × число сюжетов. Не хватило — прогон останавливается, сюжеты повторяются.' },
 		quick_max_requests: { kind: 'num', label: 'Макс. запросов к модели за прогон', hint: '' },
@@ -35,7 +37,7 @@ namespace $.$$ {
 		[ 'Что обрабатывать', [ 'dataset', 'companies', 'max_companies_per_cycle', 'story_window_days' ] ],
 		[ 'Этапы цикла', [ 'stage_sync', 'stage_triage', 'stage_notify', 'stage_quick' ] ],
 		[ 'Оценка и пороги', [ 'triage_llm', 'keep_threshold', 'analyze_threshold', 'notify_threshold' ] ],
-		[ 'Быстрый анализ агентом', [ 'quick_agent', 'max_quick_per_company', 'quick_tool_calls_per_story', 'quick_max_requests', 'quick_alfa_source', 'quick_web_search', 'daily_budget_rub', 'reanalyze_on_update' ] ],
+		[ 'Быстрый анализ агентом', [ 'quick_agent', 'max_agents', 'max_total_agents', 'max_quick_per_company', 'quick_tool_calls_per_story', 'quick_max_requests', 'quick_alfa_source', 'quick_web_search', 'daily_budget_rub', 'reanalyze_on_update' ] ],
 	]
 
 	export class $bog_agentalfa_alfa_web_pipeline_settings extends $.$bog_agentalfa_alfa_web_pipeline_settings {

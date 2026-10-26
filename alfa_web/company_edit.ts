@@ -103,22 +103,7 @@ namespace $ {
 		}
 
 		role_blocks(): Block[] {
-			const d = this.draft()
-			const presets = this.presets()
-			const set = ( i: number, part: Partial< Role > ) => this.patch( { roles: d.roles.map( ( r, j ) => j === i ? { ... r, ... part } : r ) } )
-			return [
-				{ kind: 'table', head: [ 'Ключ', 'Название', 'Чем занимается, что важно', 'Пресет скоринга', '' ], rows: d.roles.map( ( r, i ) => ( { cells: [
-					[ { kind: 'string', value: r.key, set: next => set( i, { key: next } ), hint: 'авто' } ],
-					[ { kind: 'string', value: r.title, set: next => set( i, { title: next } ) } ],
-					[ { kind: 'textarea', value: r.description, set: next => set( i, { description: next } ) } ],
-					[ { kind: 'select', value: r.preset, options: Object.fromEntries( presets.map( p => [ p.preset, p.title ] ) ), set: next => set( i, { preset: next } ) } ],
-					[ { kind: 'button', text: '×', click: () => this.patch( { roles: d.roles.filter( ( _, j ) => j !== i ) } ) } ],
-				] as Inline[][] } ) ) },
-				{ kind: 'p', items: [
-					{ kind: 'select', value: '', options: { '': '+ роль из пресета…', ... Object.fromEntries( presets.map( p => [ p.preset, p.title ] ) ) },
-						set: next => next && this.patch( { roles: [ ... d.roles, { key: '', preset: next, title: presets.find( p => p.preset === next )!.title, description: presets.find( p => p.preset === next )!.description } ] } ) },
-				] },
-			]
+			return [ { kind: 'p', style: 'muted', items: [ 'Набор ролей фиксирован и одинаков для всех компаний: собственник, генеральный директор, финансовый директор, главный бухгалтер, руководитель казначейства, другой C-level, «Другая роль». Свои роли добавить нельзя.' ] } ]
 		}
 
 		override blocks(): Block[] {
@@ -135,7 +120,7 @@ namespace $ {
 					{ kind: 'p', items: [ 'Логин', { kind: 'string', value: d.login, set: next => this.patch( { login: next } ) } ] },
 					{ kind: 'p', items: [ 'Описание со слов компании', { kind: 'textarea', value: d.description, set: next => this.patch( { description: next } ) } ] },
 				] },
-				{ kind: 'section', title: `Роли (${ d.roles.length })`, blocks: this.role_blocks() },
+				{ kind: 'section', title: 'Роли', blocks: this.role_blocks() },
 				{ kind: 'section', title: 'Анкета свойств бизнеса', tools: [ { kind: 'check', text: 'уточняющие вопросы', checked: this.more(), set: next => this.more( next ) } ], blocks:
 					shown.map( x => $bog_agentalfa_alfa_web_questionnaire_block( x, d.answers[ x.id ], next => this.patch( { answers: { ... d.answers, [ x.id ]: next } } ), q.tags, { ids: true } ) ) },
 				{ kind: 'expander', title: 'Профиль для агента: описание, факты, теги, контрагенты', blocks: [

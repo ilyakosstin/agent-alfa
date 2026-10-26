@@ -1,0 +1,22 @@
+$bog_agentalfa_alfa_web_business_kb $mol_view
+	client $bog_agentalfa_alfa_web_business_client
+	attr *
+		bog_agentalfa_alfa_web_business_kb_open <= opened false
+	sub <= parts /
+	Box $mol_view
+		sub /
+			<= Head $mol_view
+				sub /
+					<= Title $mol_view
+						sub / <= title \
+					<= Close $mol_button_minor
+						title \✕
+						click? <=> close? null
+			<= Label $mol_view
+				sub / \Материал Альфа-Банка · выдержка
+			<= Excerpt $mol_text
+				text <= excerpt \
+			<= Full $mol_link
+				uri <= full_uri \
+				target \_blank
+				sub / \Открыть документ целиком в новом окне ↗

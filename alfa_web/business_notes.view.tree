@@ -1,0 +1,34 @@
+$bog_agentalfa_alfa_web_business_notes $mol_view
+	client $bog_agentalfa_alfa_web_business_client
+	attr *
+		bog_agentalfa_alfa_web_business_notes_open <= opened false
+	sub <= parts /
+	Bell $mol_button_minor
+		hint \Уведомления
+		click? <=> bell_click? null
+		sub /
+			<= Bell_icon $mol_icon_bell_outline
+			<= Bell_badge $mol_view
+				sub / <= bell_count \
+	Panel $mol_view
+		sub /
+			<= Panel_head $mol_view
+				sub /
+					<= Panel_title $mol_view
+						sub / \Уведомления
+					<= Panel_close $mol_button_minor
+						title \✕
+						click? <=> close? null
+			<= Panel_text $mol_view
+				sub / \Самые важные события для вашей компании. Нажмите, чтобы открыть разбор.
+			<= Rows $mol_list
+				rows <= note_rows /
+				Empty <= Empty $mol_view
+					sub / \Пока важных уведомлений нет.
+	Row* $mol_view
+		sub /
+			<= Row_card* $bog_agentalfa_alfa_web_business_card
+				client <= client
+				index <= card_index* 0
+			<= Row_text* $mol_text
+				text <= row_text* \

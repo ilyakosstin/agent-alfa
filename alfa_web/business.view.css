@@ -20,8 +20,6 @@
 	--bog_agentalfa_alfa_web_business_shadow: 0 4px 8px rgba(0, 0, 0, 0.04), 0 0 1px rgba(0, 0, 0, 0.06);
 
 	display: flex;
-	flex: 1 1 auto;
-	width: 100%;
 	height: 100%;
 	font-family: var(--bog_agentalfa_alfa_web_business_font);
 	font-size: 14px;
@@ -100,7 +98,8 @@
 	color: var(--bog_agentalfa_alfa_web_business_text_secondary);
 }
 
-[bog_agentalfa_alfa_web_business_nav] {
+[bog_agentalfa_alfa_web_business_nav],
+[bog_agentalfa_alfa_web_business_nav_stub] {
 	display: flex;
 	align-items: center;
 	gap: 12px;
@@ -115,11 +114,27 @@
 	background: var(--bog_agentalfa_alfa_web_business_control_minor);
 }
 
-[bog_agentalfa_alfa_web_business_nav_title] {
+[bog_agentalfa_alfa_web_business_nav] {
+	font-weight: 700;
+}
+
+[bog_agentalfa_alfa_web_business_nav_stub] {
+	font-weight: 400;
+	cursor: default;
+}
+
+[bog_agentalfa_alfa_web_business_nav_all] {
+	font-size: 15px;
+	font-weight: 500;
+}
+
+[bog_agentalfa_alfa_web_business_nav_title],
+[bog_agentalfa_alfa_web_business_nav_stub_title] {
 	flex: 1 1 auto;
 }
 
-[bog_agentalfa_alfa_web_business_nav_badge] {
+[bog_agentalfa_alfa_web_business_nav_badge],
+[bog_agentalfa_alfa_web_business_nav_stub_badge] {
 	padding: 0 8px;
 	border-radius: 99px;
 	background: var(--bog_agentalfa_alfa_web_business_info);
@@ -163,6 +178,8 @@
 }
 
 [bog_agentalfa_alfa_web_business_company] {
+	display: flex;
+	align-items: center;
 	gap: 10px;
 	text-align: left;
 }
@@ -200,6 +217,8 @@
 }
 
 [bog_agentalfa_alfa_web_business_user] {
+	display: flex;
+	align-items: center;
 	gap: 8px;
 	padding: 6px 16px 6px 6px;
 	border-radius: 99px;
@@ -218,31 +237,6 @@
 	background: linear-gradient(135deg, #8b8b93, #3b3b40);
 	font-size: 10px;
 	font-weight: 700;
-}
-
-/* быстрые действия */
-
-[bog_agentalfa_alfa_web_business_actions] {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 10px;
-}
-
-[bog_agentalfa_alfa_web_business_actions] > [mol_button_minor] {
-	gap: 8px;
-	align-items: center;
-	padding: 10px 20px;
-	border-radius: 10px;
-	background: var(--bog_agentalfa_alfa_web_business_control);
-	color: var(--bog_agentalfa_alfa_web_business_text);
-	box-shadow: var(--bog_agentalfa_alfa_web_business_shadow);
-	font-size: 14px;
-	font-weight: 500;
-}
-
-[bog_agentalfa_alfa_web_business_actions] > [bog_agentalfa_alfa_web_business_more] {
-	background: var(--bog_agentalfa_alfa_web_business_control_minor);
-	box-shadow: none;
 }
 
 /* тёмный блок */
@@ -362,16 +356,6 @@
 	font-size: 12px;
 }
 
-[bog_agentalfa_alfa_web_business_balance_links] {
-	display: flex;
-	gap: 8px;
-	padding: 4px 8px 0;
-}
-
-[bog_agentalfa_alfa_web_business_balance_links] > [mol_button_minor] {
-	color: var(--bog_agentalfa_alfa_web_business_dark_text);
-}
-
 [bog_agentalfa_alfa_web_business_tasks] {
 	align-self: start;
 	padding: 16px 20px;
@@ -485,22 +469,6 @@
 	color: var(--bog_agentalfa_alfa_web_business_text);
 }
 
-[bog_agentalfa_alfa_web_business_tabs_tools] > [mol_button_minor] {
-	color: var(--bog_agentalfa_alfa_web_business_text_secondary);
-}
-
-[bog_agentalfa_alfa_web_business_tabs_tools] {
-	display: flex;
-	align-items: center;
-	gap: 4px;
-}
-
-[bog_agentalfa_alfa_web_business_eye] {
-	border-radius: 10px;
-	background: var(--bog_agentalfa_alfa_web_business_control);
-	box-shadow: var(--bog_agentalfa_alfa_web_business_shadow);
-}
-
 /* виджеты */
 
 [bog_agentalfa_alfa_web_business_widgets] {
@@ -528,11 +496,6 @@
 	gap: 8px;
 	font-weight: 600;
 	font-size: 15px;
-}
-
-[bog_agentalfa_alfa_web_business_requests_more],
-[bog_agentalfa_alfa_web_business_convert_more] {
-	margin-left: auto;
 }
 
 [bog_agentalfa_alfa_web_business_requests_count] {
@@ -646,6 +609,30 @@
 	line-height: 16px;
 }
 
+[bog_agentalfa_alfa_web_business_story_agent_status] {
+	margin-top: auto;
+	padding-right: 56px;
+	font-size: 12px;
+	line-height: 16px;
+	font-weight: 600;
+	color: rgba(255, 255, 255, 0.9);
+}
+
+[bog_agentalfa_alfa_web_business_story_agent_bar] {
+	height: 6px;
+	margin-right: 56px;
+	border-radius: 99px;
+	background: rgba(255, 255, 255, 0.2);
+	overflow: hidden;
+}
+
+[bog_agentalfa_alfa_web_business_story_agent_fill] {
+	height: 100%;
+	border-radius: 99px;
+	background: #fff;
+	transition: width 0.6s ease;
+}
+
 [bog_agentalfa_alfa_web_business_story_agent_icon] {
 	position: absolute;
 	right: 12px;
@@ -662,38 +649,6 @@
 }
 
 /* чат */
-
-[bog_agentalfa_alfa_web_business] > [bog_agentalfa_alfa_web_business_chat] {
-	position: fixed;
-	right: 24px;
-	bottom: 24px;
-	width: 52px;
-	height: 52px;
-	align-items: center;
-	justify-content: center;
-	border-radius: 50%;
-	background: var(--bog_agentalfa_alfa_web_business_card);
-	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
-	color: var(--bog_agentalfa_alfa_web_business_text);
-}
-
-[bog_agentalfa_alfa_web_business_chat_icon] {
-	width: 24px;
-	height: 24px;
-}
-
-[bog_agentalfa_alfa_web_business_chat_badge] {
-	position: absolute;
-	top: -2px;
-	right: -2px;
-	min-width: 18px;
-	border-radius: 99px;
-	background: var(--bog_agentalfa_alfa_web_business_accent);
-	color: #fff;
-	font-size: 11px;
-	line-height: 18px;
-	text-align: center;
-}
 
 /* узкие экраны */
 
@@ -752,13 +707,7 @@
 }
 
 [bog_agentalfa_alfa_web_business_news] {
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
-	padding: 24px;
-	border-radius: 24px;
-	background: var(--bog_agentalfa_alfa_web_business_card);
-	box-shadow: var(--bog_agentalfa_alfa_web_business_shadow);
+	gap: 12px;
 }
 
 [bog_agentalfa_alfa_web_business_news_head],
@@ -777,14 +726,6 @@
 	flex: 1 1 320px;
 }
 
-[bog_agentalfa_alfa_web_business_news_kicker] {
-	color: var(--bog_agentalfa_alfa_web_business_accent);
-	font-size: 12px;
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.04em;
-}
-
 [bog_agentalfa_alfa_web_business_news_title],
 [bog_agentalfa_alfa_web_business_feed_title],
 [bog_agentalfa_alfa_web_business_insight_title] {
@@ -793,7 +734,7 @@
 	font-weight: 700;
 }
 
-[bog_agentalfa_alfa_web_business_news_text],
+[bog_agentalfa_alfa_web_business_news_subtitle],
 [bog_agentalfa_alfa_web_business_feed_generated],
 [bog_agentalfa_alfa_web_business_disclaimer],
 [bog_agentalfa_alfa_web_business_insight_importance] {
@@ -816,18 +757,19 @@
 }
 
 [bog_agentalfa_alfa_web_business_news_all] {
-	align-self: center;
-	padding: 10px 18px;
-	border-radius: 10px;
-	background: var(--bog_agentalfa_alfa_web_business_accent);
-	color: #fff;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	align-self: flex-end;
+	color: var(--bog_agentalfa_alfa_web_business_accent);
+	font-size: 13px;
 	font-weight: 600;
 	text-decoration: none;
 }
 
 [bog_agentalfa_alfa_web_business_news_cards] {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 	gap: 12px;
 }
 
@@ -843,117 +785,108 @@
 }
 
 [bog_agentalfa_alfa_web_business_card] {
+	position: relative;
 	display: flex;
-	flex-direction: column;
-	gap: 6px;
+	align-items: center;
+	gap: 14px;
 	padding: 16px;
+	border: 2px solid transparent;
 	border-radius: 16px;
-	background: var(--bog_agentalfa_alfa_web_business_page);
+	background: var(--bog_agentalfa_alfa_web_business_card);
+	box-shadow: var(--bog_agentalfa_alfa_web_business_shadow);
 	color: var(--bog_agentalfa_alfa_web_business_text);
 	text-decoration: none;
 }
 
-[bog_agentalfa_alfa_web_business_feed] [bog_agentalfa_alfa_web_business_card] {
-	background: var(--bog_agentalfa_alfa_web_business_card);
-	box-shadow: var(--bog_agentalfa_alfa_web_business_shadow);
-}
-
 [bog_agentalfa_alfa_web_business_card]:hover {
-	outline: 2px solid var(--bog_agentalfa_alfa_web_business_line);
+	border-color: var(--bog_agentalfa_alfa_web_business_line);
 }
 
-[bog_agentalfa_alfa_web_business_card_badges],
+[bog_agentalfa_alfa_web_business_card_tone="hi"] {
+	border-color: var(--bog_agentalfa_alfa_web_business_accent);
+	background: rgba(239, 49, 36, 0.05);
+}
+
+[bog_agentalfa_alfa_web_business_card_tile] {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 52px;
+	height: 52px;
+	border-radius: 14px;
+	background: var(--bog_agentalfa_alfa_web_business_control_minor);
+	color: var(--bog_agentalfa_alfa_web_business_text);
+	font-size: 24px;
+}
+
+[bog_agentalfa_alfa_web_business_card_tone="hi"] [bog_agentalfa_alfa_web_business_card_tile] {
+	background: rgba(239, 49, 36, 0.12);
+	color: var(--bog_agentalfa_alfa_web_business_accent);
+}
+
+[bog_agentalfa_alfa_web_business_card_text] {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+[bog_agentalfa_alfa_web_business_card_title] {
+	font-size: 15px;
+	line-height: 20px;
+	font-weight: 700;
+}
+
+[bog_agentalfa_alfa_web_business_card_lead] {
+	color: var(--bog_agentalfa_alfa_web_business_text_secondary);
+	font-size: 12px;
+	line-height: 16px;
+}
+
+[bog_agentalfa_alfa_web_business_card_marks] {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 6px;
+}
+
+[bog_agentalfa_alfa_web_business_card_level],
+[bog_agentalfa_alfa_web_business_insight_level] {
+	padding: 0 8px;
+	border-radius: 6px;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 20px;
+	white-space: nowrap;
+}
+
+[bog_agentalfa_alfa_web_business_card_level] {
+	background: rgba(239, 49, 36, 0.12);
+	color: var(--bog_agentalfa_alfa_web_business_accent);
+}
+
+[bog_agentalfa_alfa_web_business_card_dot] {
+	position: absolute;
+	top: 12px;
+	right: 12px;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--bog_agentalfa_alfa_web_business_accent);
+}
+
+[bog_agentalfa_alfa_web_business_card_arrow] {
+	flex: 0 0 auto;
+	color: var(--bog_agentalfa_alfa_web_business_text_secondary);
+}
+
 [bog_agentalfa_alfa_web_business_insight_badges],
 [bog_agentalfa_alfa_web_business_insight_legend] {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 6px;
 	align-items: center;
-}
-
-[bog_agentalfa_alfa_web_business_card_tone],
-[bog_agentalfa_alfa_web_business_card_bank],
-[bog_agentalfa_alfa_web_business_claims_origin] {
-	padding: 0 8px;
-	border-radius: 6px;
-	font-size: 11px;
-	font-weight: 600;
-	line-height: 20px;
-}
-
-[bog_agentalfa_alfa_web_business_card_tone="hi"] { background: rgba(239, 49, 36, 0.12); color: var(--bog_agentalfa_alfa_web_business_accent); }
-[bog_agentalfa_alfa_web_business_card_tone="mid"] { background: rgba(250, 147, 19, 0.15); color: #c46a00; }
-[bog_agentalfa_alfa_web_business_card_tone="lo"] { background: var(--bog_agentalfa_alfa_web_business_control_minor); color: var(--bog_agentalfa_alfa_web_business_text_secondary); }
-
-[bog_agentalfa_alfa_web_business_card_bank] {
-	background: rgba(239, 49, 36, 0.08);
-	color: var(--bog_agentalfa_alfa_web_business_origin_bank);
-}
-
-[bog_agentalfa_alfa_web_business_card_title] {
-	font-size: 15px;
-	line-height: 20px;
-	font-weight: 600;
-}
-
-[bog_agentalfa_alfa_web_business_card_lead] {
-	display: -webkit-box;
-	-webkit-line-clamp: 3;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-	color: var(--bog_agentalfa_alfa_web_business_text_secondary);
-	font-size: 13px;
-}
-
-[bog_agentalfa_alfa_web_business_card_direction],
-[bog_agentalfa_alfa_web_business_card_depth] {
-	padding: 0 8px;
-	border-radius: 6px;
-	font-size: 11px;
-	font-weight: 600;
-	line-height: 20px;
-	background: var(--bog_agentalfa_alfa_web_business_control_minor);
-	color: var(--bog_agentalfa_alfa_web_business_text_secondary);
-}
-
-[bog_agentalfa_alfa_web_business_card_direction="threat"] { color: var(--bog_agentalfa_alfa_web_business_accent); }
-[bog_agentalfa_alfa_web_business_card_direction="opportunity"] { background: rgba(12, 196, 77, 0.12); color: #0a8f39; }
-[bog_agentalfa_alfa_web_business_card_depth="deep"] { background: var(--bog_agentalfa_alfa_web_business_info_back); color: var(--bog_agentalfa_alfa_web_business_info); }
-[bog_agentalfa_alfa_web_business_card_depth="running"] { background: var(--bog_agentalfa_alfa_web_business_info_back); color: var(--bog_agentalfa_alfa_web_business_info); animation: bog_agentalfa_alfa_web_business_pulse 1.4s ease-in-out infinite; }
-
-@keyframes bog_agentalfa_alfa_web_business_pulse {
-	50% { opacity: 0.45; }
-}
-
-[bog_agentalfa_alfa_web_business_refresh] {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px 16px;
-}
-
-[bog_agentalfa_alfa_web_business_refresh_deep] {
-	border-radius: 10px;
-	background: var(--bog_agentalfa_alfa_web_business_dark);
-	color: #fff;
-	font-weight: 600;
-}
-
-[bog_agentalfa_alfa_web_business_refresh_check] {
-	border-radius: 10px;
-	background: var(--bog_agentalfa_alfa_web_business_control_minor);
-	color: var(--bog_agentalfa_alfa_web_business_text);
-	font-weight: 500;
-}
-
-[bog_agentalfa_alfa_web_business_refresh_status] {
-	color: var(--bog_agentalfa_alfa_web_business_text_tertiary);
-	font-size: 13px;
-}
-
-[bog_agentalfa_alfa_web_business_refresh_error],
-[bog_agentalfa_alfa_web_business_insight_ask_error] {
-	color: var(--bog_agentalfa_alfa_web_business_accent);
 }
 
 [bog_agentalfa_alfa_web_business_feed_back],
@@ -1000,10 +933,6 @@
 	gap: 8px;
 }
 
-[bog_agentalfa_alfa_web_business_insight_bank] {
-	border: 1px solid rgba(239, 49, 36, 0.35);
-}
-
 [bog_agentalfa_alfa_web_business_claims_claim] {
 	display: flex;
 	flex-wrap: wrap;
@@ -1016,10 +945,6 @@
 	flex: 1 1 300px;
 }
 
-[bog_agentalfa_alfa_web_business_claims_origin="news"] { background: rgba(34, 136, 250, 0.12); color: var(--bog_agentalfa_alfa_web_business_origin_news); }
-[bog_agentalfa_alfa_web_business_claims_origin="bank"] { background: rgba(239, 49, 36, 0.12); color: var(--bog_agentalfa_alfa_web_business_origin_bank); }
-[bog_agentalfa_alfa_web_business_claims_origin="co"] { background: rgba(11, 158, 67, 0.12); color: var(--bog_agentalfa_alfa_web_business_origin_co); }
-[bog_agentalfa_alfa_web_business_claims_origin="ai"] { background: rgba(122, 75, 224, 0.12); color: var(--bog_agentalfa_alfa_web_business_origin_ai); }
 
 [bog_agentalfa_alfa_web_business_claims_claim] [mol_expander] {
 	flex: 1 0 100%;
@@ -1165,338 +1090,808 @@
 	text-decoration: none;
 }
 
-/* быстрый / дорабатываемый анализ в карточке события */
-
-[bog_agentalfa_alfa_web_business_insight_depth] {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px 16px;
-	padding: 16px 20px;
-	border-radius: 16px;
-	background: var(--bog_agentalfa_alfa_web_business_info_back);
-}
-
-[bog_agentalfa_alfa_web_business_insight_depth_text] {
-	flex: 1 1 280px;
-	color: var(--bog_agentalfa_alfa_web_business_text);
-}
-
-[bog_agentalfa_alfa_web_business_insight_deep_button] {
-	border-radius: 10px;
-	background: var(--bog_agentalfa_alfa_web_business_info);
-	color: #fff;
+[bog_agentalfa_alfa_web_business_insight_level] {
+	padding: 0 8px;
+	border-radius: 6px;
+	font-size: 11px;
 	font-weight: 600;
+	line-height: 20px;
 }
 
-[bog_agentalfa_alfa_web_business_insight_depth="running"] [bog_agentalfa_alfa_web_business_insight_depth_text] {
-	animation: bog_agentalfa_alfa_web_business_pulse 1.4s ease-in-out infinite;
-}
+[bog_agentalfa_alfa_web_business_insight_level][bog_agentalfa_alfa_web_business_card_tone="hi"] { background: rgba(239, 49, 36, 0.12); color: var(--bog_agentalfa_alfa_web_business_accent); }
 
-/* верхняя панель: компания и роль */
+/* вход */
 
-[bog_agentalfa_alfa_web_business_role_select] {
-	padding: 0;
-	min-height: 0;
-	color: var(--bog_agentalfa_alfa_web_business_text_secondary);
-	font-size: 12px;
-	line-height: 16px;
-}
-
-[bog_agentalfa_alfa_web_business_role_select] [mol_select_trigger] {
-	padding: 0;
-	min-height: 0;
-}
-
-/* вход и регистрация */
-
-[bog_agentalfa_alfa_web_business_login],
-[bog_agentalfa_alfa_web_business_register] {
+[bog_agentalfa_alfa_web_business_login] {
 	flex: 1 1 auto;
-	width: 100%;
-	box-sizing: border-box;
 	display: flex;
+	align-items: center;
 	justify-content: center;
-	align-items: flex-start;
-	overflow: auto;
-	padding: 64px 16px;
+	padding: 24px 16px;
+	background: var(--bog_agentalfa_alfa_web_business_page);
 }
 
-[bog_agentalfa_alfa_web_business_login_card],
-[bog_agentalfa_alfa_web_business_register_card] {
+[bog_agentalfa_alfa_web_business_login_box] {
 	display: flex;
 	flex-direction: column;
-	gap: 16px;
+	gap: 10px;
 	width: 100%;
-	max-width: 440px;
+	max-width: 420px;
 	padding: 32px;
 	border-radius: 24px;
 	background: var(--bog_agentalfa_alfa_web_business_card);
 	box-shadow: var(--bog_agentalfa_alfa_web_business_shadow);
 }
 
-[bog_agentalfa_alfa_web_business_register_card] {
-	max-width: 760px;
-}
-
-[bog_agentalfa_alfa_web_business_login_brand],
-[bog_agentalfa_alfa_web_business_register_brand] {
+[bog_agentalfa_alfa_web_business_login_brand] {
 	display: flex;
 	align-items: center;
 	gap: 10px;
+	font-size: 15px;
 	font-weight: 700;
-	font-size: 16px;
 }
 
-[bog_agentalfa_alfa_web_business_login_logo],
-[bog_agentalfa_alfa_web_business_register_logo] {
+[bog_agentalfa_alfa_web_business_login_logo] {
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	width: 32px;
 	height: 32px;
-	border-radius: 9px;
+	border-radius: 8px;
 	background: var(--bog_agentalfa_alfa_web_business_accent);
 	color: #fff;
-	font-weight: 800;
 	font-size: 20px;
 }
 
-[bog_agentalfa_alfa_web_business_login_title],
-[bog_agentalfa_alfa_web_business_register_title] {
+[bog_agentalfa_alfa_web_business_login_title] {
+	margin-top: 12px;
 	font-size: 24px;
 	line-height: 30px;
 	font-weight: 700;
 }
 
-[bog_agentalfa_alfa_web_business_login_hint],
-[bog_agentalfa_alfa_web_business_register_hint],
-[bog_agentalfa_alfa_web_business_login_demo_title] {
+[bog_agentalfa_alfa_web_business_login_text],
+[bog_agentalfa_alfa_web_business_login_role_hint] {
 	color: var(--bog_agentalfa_alfa_web_business_text_secondary);
 	font-size: 13px;
 }
 
-[bog_agentalfa_alfa_web_business_login_form] {
-	display: flex;
-	gap: 8px;
+[bog_agentalfa_alfa_web_business_login_company_label],
+[bog_agentalfa_alfa_web_business_login_role_label] {
+	margin-top: 8px;
+	font-size: 12px;
+	font-weight: 600;
 }
 
-[bog_agentalfa_alfa_web_business_login_login] {
-	flex: 1 1 auto;
-}
-
-[bog_agentalfa_alfa_web_business_login] [mol_string],
-[bog_agentalfa_alfa_web_business_register] [mol_string],
-[bog_agentalfa_alfa_web_business_register] [mol_textarea] {
+[bog_agentalfa_alfa_web_business_login_company_select],
+[bog_agentalfa_alfa_web_business_login_role_select] {
 	border-radius: 10px;
-	background: var(--bog_agentalfa_alfa_web_business_page);
+	background: var(--bog_agentalfa_alfa_web_business_control_minor);
 }
 
-[bog_agentalfa_alfa_web_business_login_next],
-[bog_agentalfa_alfa_web_business_register_next] {
-	border-radius: 10px;
+[bog_agentalfa_alfa_web_business_login_enter] {
+	margin-top: 16px;
+	justify-content: center;
+	border-radius: 12px;
 	background: var(--bog_agentalfa_alfa_web_business_accent);
 	color: #fff;
 	font-weight: 600;
 }
 
-[bog_agentalfa_alfa_web_business_login_error],
-[bog_agentalfa_alfa_web_business_register_error] {
-	color: var(--bog_agentalfa_alfa_web_business_accent);
-	font-size: 13px;
+/* значки происхождения: одна иконка, цвет по источнику */
+
+[bog_agentalfa_alfa_web_business_chip] {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	width: 24px;
+	height: 24px;
+	border-radius: 8px;
+	font-size: 16px;
 }
 
-[bog_agentalfa_alfa_web_business_login_roles] {
-	gap: 8px;
+[bog_agentalfa_alfa_web_business_chip_kind="news"] { background: rgba(34, 136, 250, 0.14); color: var(--bog_agentalfa_alfa_web_business_origin_news); }
+[bog_agentalfa_alfa_web_business_chip_kind="bank"] { background: rgba(239, 49, 36, 0.14); color: var(--bog_agentalfa_alfa_web_business_origin_bank); }
+[bog_agentalfa_alfa_web_business_chip_kind="company"] { background: rgba(11, 158, 67, 0.14); color: var(--bog_agentalfa_alfa_web_business_origin_co); }
+[bog_agentalfa_alfa_web_business_chip_kind="ai"] { background: rgba(122, 75, 224, 0.14); color: var(--bog_agentalfa_alfa_web_business_origin_ai); }
+[bog_agentalfa_alfa_web_business_chip_kind="source"] { background: var(--bog_agentalfa_alfa_web_business_control_minor); color: var(--bog_agentalfa_alfa_web_business_text); }
+
+[bog_agentalfa_alfa_web_business_chips] {
+	display: inline-flex;
+	gap: 4px;
+	flex: 0 0 auto;
 }
 
-[bog_agentalfa_alfa_web_business_login_role],
-[bog_agentalfa_alfa_web_business_register_candidate],
-[bog_agentalfa_alfa_web_business_register_preset] {
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: 2px;
-	padding: 12px 16px;
-	border-radius: 14px;
-	background: var(--bog_agentalfa_alfa_web_business_page);
-	color: var(--bog_agentalfa_alfa_web_business_text);
-	text-align: left;
-}
+/* чип «Источник» после текста: ссылка на страницу новости */
 
-[bog_agentalfa_alfa_web_business_login_role]:hover,
-[bog_agentalfa_alfa_web_business_register_candidate]:hover {
-	outline: 2px solid var(--bog_agentalfa_alfa_web_business_line);
-}
-
-[bog_agentalfa_alfa_web_business_login_role_title],
-[bog_agentalfa_alfa_web_business_register_candidate_name],
-[bog_agentalfa_alfa_web_business_register_preset_title] {
-	font-weight: 600;
-}
-
-[bog_agentalfa_alfa_web_business_login_role_text],
-[bog_agentalfa_alfa_web_business_register_candidate_meta],
-[bog_agentalfa_alfa_web_business_register_preset_text] {
-	color: var(--bog_agentalfa_alfa_web_business_text_secondary);
-	font-size: 13px;
-	white-space: normal;
-}
-
-[bog_agentalfa_alfa_web_business_login_back] {
-	align-self: flex-start;
-}
-
-[bog_agentalfa_alfa_web_business_login_demo] {
-	display: flex;
-	flex-direction: column;
-}
-
-[bog_agentalfa_alfa_web_business_login_demo_list] {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-	margin-top: 6px;
-}
-
-[bog_agentalfa_alfa_web_business_login_demo_login] {
+[bog_agentalfa_alfa_web_business_claims_source],
+[bog_agentalfa_alfa_web_business_risks_step_source] {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 8px;
 	border-radius: 8px;
 	background: var(--bog_agentalfa_alfa_web_business_control_minor);
-	font-size: 13px;
-}
-
-[bog_agentalfa_alfa_web_business_login_register],
-[bog_agentalfa_alfa_web_business_register_to_login] {
-	align-self: flex-start;
-	padding-left: 0;
-	color: var(--bog_agentalfa_alfa_web_business_accent);
-	font-weight: 600;
-}
-
-[bog_agentalfa_alfa_web_business_register_steps] {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-}
-
-[bog_agentalfa_alfa_web_business_register_step] {
-	padding: 4px 10px;
-	border-radius: 8px;
-	background: var(--bog_agentalfa_alfa_web_business_page);
-	color: var(--bog_agentalfa_alfa_web_business_text_tertiary);
+	color: var(--bog_agentalfa_alfa_web_business_text);
 	font-size: 12px;
 	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
 }
 
-[bog_agentalfa_alfa_web_business_register_step="current"] {
-	background: var(--bog_agentalfa_alfa_web_business_dark);
-	color: #fff;
-}
+/* легенда над статьёй */
 
-[bog_agentalfa_alfa_web_business_register_step="done"] {
+[bog_agentalfa_alfa_web_business_insight_legend] {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	padding: 10px 14px;
+	border-radius: 12px;
+	background: var(--bog_agentalfa_alfa_web_business_card);
+	font-size: 12px;
 	color: var(--bog_agentalfa_alfa_web_business_text_secondary);
 }
 
-[bog_agentalfa_alfa_web_business_register_candidates] {
+[bog_agentalfa_alfa_web_business_insight_legend_title] { font-weight: 700; }
+
+[bog_agentalfa_alfa_web_business_insight_legend_items] {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 16px;
+}
+
+[bog_agentalfa_alfa_web_business_insight_legend_item] {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+/* заголовок статьи: значок важности — в конце */
+
+[bog_agentalfa_alfa_web_business_insight_head] {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+}
+
+/* риски и возможности */
+
+[bog_agentalfa_alfa_web_business_risks] {
+	display: flex;
+	flex-direction: column;
 	gap: 8px;
-	max-height: 420px;
-	overflow: auto;
 }
 
-[bog_agentalfa_alfa_web_business_register_candidate][disabled] {
-	opacity: 0.5;
+[bog_agentalfa_alfa_web_business_risks_risk] {
+	padding: 10px 14px;
+	border-radius: 14px;
+	background: var(--bog_agentalfa_alfa_web_business_card);
+	box-shadow: var(--bog_agentalfa_alfa_web_business_shadow);
 }
 
-[bog_agentalfa_alfa_web_business_register_tiles] {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-	gap: 8px;
+[bog_agentalfa_alfa_web_business_risks_risk_label] {
+	align-items: flex-start;
 }
 
-[bog_agentalfa_alfa_web_business_register_tile] {
+[bog_agentalfa_alfa_web_business_risks_risk_chips],
+[bog_agentalfa_alfa_web_business_risks_step_chips] {
+	display: inline-flex;
+	padding-top: 2px;
+}
+
+[bog_agentalfa_alfa_web_business_risks_risk_body] {
 	display: flex;
 	flex-direction: column;
 	gap: 4px;
-	padding: 12px 14px;
-	border-radius: 14px;
-	background: var(--bog_agentalfa_alfa_web_business_page);
+	flex: 1 1 0;
+	min-width: 0;
+	text-align: left;
 }
 
-[bog_agentalfa_alfa_web_business_register_tile_title],
-[bog_agentalfa_alfa_web_business_register_name_label],
-[bog_agentalfa_alfa_web_business_register_description_label],
-[bog_agentalfa_alfa_web_business_register_login_label] {
+[bog_agentalfa_alfa_web_business_risks_risk_text],
+[bog_agentalfa_alfa_web_business_risks_risk_applies],
+[bog_agentalfa_alfa_web_business_risks_step_text],
+[bog_agentalfa_alfa_web_business_claims_text] {
+	margin: 0;
+	padding: 0;
+	min-width: 0;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	word-break: normal;
+}
+
+[bog_agentalfa_alfa_web_business_risks_risk_text] {
+	font-size: 15px;
+	line-height: 21px;
+}
+
+[bog_agentalfa_alfa_web_business_risks_risk_applies] {
 	color: var(--bog_agentalfa_alfa_web_business_text_secondary);
+	font-size: 13px;
+	line-height: 18px;
+}
+
+/* раскрытый пункт: шаги вывода с переносом строк */
+
+[bog_agentalfa_alfa_web_business_risks_risk_content] {
+	margin-top: 8px;
+	padding-left: 8px;
+	border-left: 2px solid var(--bog_agentalfa_alfa_web_business_line);
+}
+
+[bog_agentalfa_alfa_web_business_risks_step] {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: start;
+	gap: 4px 10px;
+	padding: 6px 0;
+	font-size: 14px;
+	line-height: 20px;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
+[bog_agentalfa_alfa_web_business_risks_step_text] {
+	grid-column: 2;
+}
+
+[bog_agentalfa_alfa_web_business_risks_step_refs] {
+	grid-column: 2;
+}
+
+[bog_agentalfa_alfa_web_business_claims_claim] {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: start;
+	gap: 4px 10px;
+	padding: 6px 0;
+}
+
+[bog_agentalfa_alfa_web_business_claims_refs] {
+	grid-column: 2;
+}
+
+/* источники под утверждением: новость — ссылка, материал Альфа-Банка — всплывающее окно */
+
+[bog_agentalfa_alfa_web_business_refs] {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+[bog_agentalfa_alfa_web_business_refs_news],
+[bog_agentalfa_alfa_web_business_refs_alfa] {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 8px;
+	border-radius: 8px;
+	background: var(--bog_agentalfa_alfa_web_business_control_minor);
+	color: var(--bog_agentalfa_alfa_web_business_text);
+	font-size: 12px;
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+[bog_agentalfa_alfa_web_business_refs_alfa] {
+	background: rgba(239, 49, 36, 0.12);
+	color: var(--bog_agentalfa_alfa_web_business_origin_bank);
+}
+
+/* всплывающее окно: выдержка из материала Альфа-Банка */
+
+[bog_agentalfa_alfa_web_business_kb][bog_agentalfa_alfa_web_business_kb_open="true"] {
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	background: rgba(0, 0, 0, 0.45);
+}
+
+[bog_agentalfa_alfa_web_business_kb_box] {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	width: 100%;
+	max-width: 640px;
+	max-height: 85vh;
+	overflow-y: auto;
+	padding: 20px 24px;
+	border-radius: 20px;
+	background: var(--bog_agentalfa_alfa_web_business_card);
+	color: var(--bog_agentalfa_alfa_web_business_text);
+}
+
+[bog_agentalfa_alfa_web_business_kb_head] {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 12px;
+	font-size: 17px;
+	font-weight: 700;
+}
+
+[bog_agentalfa_alfa_web_business_kb_label] {
+	color: var(--bog_agentalfa_alfa_web_business_origin_bank);
 	font-size: 12px;
 	font-weight: 600;
 }
 
-[bog_agentalfa_alfa_web_business_register_fact] {
-	padding: 4px 0;
-	font-size: 13px;
+[bog_agentalfa_alfa_web_business_kb_excerpt] {
+	padding: 10px 14px;
+	border-left: 3px solid var(--bog_agentalfa_alfa_web_business_origin_bank);
+	background: var(--bog_agentalfa_alfa_web_business_control_minor);
+	border-radius: 8px;
+}
+
+[bog_agentalfa_alfa_web_business_kb_toggle] {
+	align-self: flex-start;
+	border-radius: 10px;
+	background: var(--bog_agentalfa_alfa_web_business_control_minor);
+}
+
+[bog_agentalfa_alfa_web_business_kb_full] {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	font-size: 14px;
+}
+
+[bog_agentalfa_alfa_web_business_kb_para_cited="true"] {
+	padding: 4px 8px;
+	border-radius: 8px;
+	background: rgba(239, 49, 36, 0.1);
+}
+
+/* глубокий анализ: блок в «Новостях для бизнеса» и страница agent run */
+
+[bog_agentalfa_alfa_web_business_agent],
+[bog_agentalfa_alfa_web_business_runs] {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 16px 20px;
+	border: 2px solid var(--bog_agentalfa_alfa_web_business_accent);
+	border-radius: 20px;
+	background: var(--bog_agentalfa_alfa_web_business_card);
+}
+
+[bog_agentalfa_alfa_web_business_agent_title] { font-size: 20px; font-weight: 700; }
+[bog_agentalfa_alfa_web_business_agent_text] { margin: 0; color: var(--bog_agentalfa_alfa_web_business_text_secondary); font-size: 14px; }
+
+[bog_agentalfa_alfa_web_business_agent_go],
+[bog_agentalfa_alfa_web_business_run_current],
+[bog_agentalfa_alfa_web_business_run_back],
+[bog_agentalfa_alfa_web_business_run_cancel] {
+	align-self: flex-start;
+	color: var(--bog_agentalfa_alfa_web_business_accent);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+[bog_agentalfa_alfa_web_business_run] { display: flex; flex-direction: column; gap: 14px; }
+[bog_agentalfa_alfa_web_business_run_title] { font-size: 26px; line-height: 32px; font-weight: 700; }
+[bog_agentalfa_alfa_web_business_run_status] { margin: 0; color: var(--bog_agentalfa_alfa_web_business_text_secondary); font-size: 14px; }
+
+[bog_agentalfa_alfa_web_business_run_intro] {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	max-width: 640px;
+	padding: 20px 24px;
+	border-radius: 20px;
+	background: var(--bog_agentalfa_alfa_web_business_card);
+	box-shadow: var(--bog_agentalfa_alfa_web_business_shadow);
+}
+
+[bog_agentalfa_alfa_web_business_run_intro_buttons] { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+
+[bog_agentalfa_alfa_web_business_run_go] {
+	border-radius: 12px;
+	background: var(--bog_agentalfa_alfa_web_business_accent);
+	color: #fff;
+	font-weight: 600;
+}
+
+[bog_agentalfa_alfa_web_business_run_intro_error] { color: var(--bog_agentalfa_alfa_web_business_accent); font-size: 13px; }
+
+/* лента действий агента: горизонтально, последнее действие слева */
+
+[bog_agentalfa_alfa_web_business_run_timeline] {
+	display: flex;
+	gap: 8px;
+	padding: 4px 2px 10px;
+	overflow-x: auto;
+	scrollbar-width: thin;
+}
+
+[bog_agentalfa_alfa_web_business_run_action] {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	flex: 0 0 auto;
+	box-sizing: border-box;
+	width: 220px;
+	height: 132px;
+	padding: 12px 14px;
+	border-radius: 16px;
+	background: var(--bog_agentalfa_alfa_web_business_card);
+	box-shadow: var(--bog_agentalfa_alfa_web_business_shadow);
+	overflow: hidden;
+	animation: bog_action_in 0.5s ease both;
+}
+
+[bog_agentalfa_alfa_web_business_run_action_body] {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+	overflow: hidden;
+}
+
+[bog_agentalfa_alfa_web_business_run_action_text] {
+	font-size: 14px;
+	line-height: 17px;
+	font-weight: 700;
+	overflow-wrap: anywhere;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+[bog_agentalfa_alfa_web_business_run_action_detail] {
+	color: var(--bog_agentalfa_alfa_web_business_text_secondary);
+	font-size: 12px;
+	line-height: 15px;
+	overflow-wrap: anywhere;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+[bog_agentalfa_alfa_web_business_run_action_last="true"] { outline: 2px solid var(--bog_agentalfa_alfa_web_business_accent); }
+[bog_agentalfa_alfa_web_business_run_action_emoji] { font-size: 20px; line-height: 20px; }
+
+@keyframes bog_action_in {
+	from { opacity: 0; transform: translateX(-16px) scale(0.96); }
+	to { opacity: 1; transform: none; }
+}
+
+/* шкала прогресса */
+
+[bog_agentalfa_alfa_web_business_run_bar] {
+	height: 10px;
+	border-radius: 99px;
+	background: var(--bog_agentalfa_alfa_web_business_control_minor);
+	overflow: hidden;
+}
+
+[bog_agentalfa_alfa_web_business_run_bar_fill] {
+	height: 100%;
+	border-radius: 99px;
+	background: linear-gradient(90deg, var(--bog_agentalfa_alfa_web_business_accent), #ff8a5c, var(--bog_agentalfa_alfa_web_business_accent));
+	background-size: 200% 100%;
+	transition: width 0.8s ease;
+}
+
+[bog_agentalfa_alfa_web_business_run_state="running"] [bog_agentalfa_alfa_web_business_run_bar_fill] { animation: bog_bar_flow 1.6s linear infinite; }
+[bog_agentalfa_alfa_web_business_run_state="done"] [bog_agentalfa_alfa_web_business_run_bar_fill] { animation: none; background: #0b9e43; }
+[bog_agentalfa_alfa_web_business_run_progress_text] { margin-top: 6px; color: var(--bog_agentalfa_alfa_web_business_text_secondary); font-size: 13px; font-weight: 600; }
+
+@keyframes bog_bar_flow {
+	from { background-position: 0 0; }
+	to { background-position: -200% 0; }
+}
+
+/* анимация ожидания: три пульсирующие точки и мерцающая подпись */
+
+[bog_agentalfa_alfa_web_business_run_loader] {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 28px 8px;
+}
+
+[bog_agentalfa_alfa_web_business_run_dot_1],
+[bog_agentalfa_alfa_web_business_run_dot_2],
+[bog_agentalfa_alfa_web_business_run_dot_3] {
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: var(--bog_agentalfa_alfa_web_business_accent);
+	animation: bog_dot 1.2s ease-in-out infinite;
+}
+
+[bog_agentalfa_alfa_web_business_run_dot_2] { animation-delay: 0.2s; }
+[bog_agentalfa_alfa_web_business_run_dot_3] { animation-delay: 0.4s; }
+
+[bog_agentalfa_alfa_web_business_run_loader] { align-items: flex-start; }
+
+[bog_agentalfa_alfa_web_business_run_loader_text] {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin-left: 8px;
+	min-width: 0;
+	max-width: 640px;
 	color: var(--bog_agentalfa_alfa_web_business_text_secondary);
 }
 
-[bog_agentalfa_alfa_web_business_register_presets] {
+[bog_agentalfa_alfa_web_business_run_loader_label] { font-size: 12px; font-weight: 700; animation: bog_shimmer 1.8s ease-in-out infinite; }
+[bog_agentalfa_alfa_web_business_run_loader_thought] { margin: 0; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+
+@keyframes bog_dot {
+	0%, 80%, 100% { transform: scale(0.5); opacity: 0.4; }
+	40% { transform: scale(1.1); opacity: 1; }
+}
+
+@keyframes bog_shimmer {
+	0%, 100% { opacity: 0.45; }
+	50% { opacity: 1; }
+}
+
+/* готовый анализ: содержимое и чат справа; появление с анимацией */
+
+[bog_agentalfa_alfa_web_business_run_layout] {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-	gap: 8px;
+	grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+	gap: 20px;
+	align-items: start;
 }
 
-[bog_agentalfa_alfa_web_business_register_preset][mol_check_checked="true"] {
-	outline: 2px solid var(--bog_agentalfa_alfa_web_business_dark);
-	background: var(--bog_agentalfa_alfa_web_business_card);
-}
-
-[bog_agentalfa_alfa_web_business_register_custom] {
+[bog_agentalfa_alfa_web_business_run_content],
+[bog_agentalfa_alfa_web_business_run_chat] {
 	display: flex;
-	gap: 8px;
+	flex-direction: column;
+	gap: 12px;
+	animation: bog_reveal 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-[bog_agentalfa_alfa_web_business_register_custom_text] {
-	flex: 1 1 auto;
+[bog_agentalfa_alfa_web_business_run_chat] {
+	position: sticky;
+	top: 12px;
+	padding: 16px;
+	border-radius: 18px;
+	background: var(--bog_agentalfa_alfa_web_business_card);
+	box-shadow: var(--bog_agentalfa_alfa_web_business_shadow);
+	animation-delay: 0.25s;
 }
 
-[bog_agentalfa_alfa_web_business_register_nav] {
+[bog_agentalfa_alfa_web_business_run_overall],
+[bog_agentalfa_alfa_web_business_run_cards] > * { animation: bog_reveal 0.7s ease both; }
+[bog_agentalfa_alfa_web_business_run_cards] > :nth-child(2) { animation-delay: 0.1s; }
+[bog_agentalfa_alfa_web_business_run_cards] > :nth-child(3) { animation-delay: 0.2s; }
+[bog_agentalfa_alfa_web_business_run_cards] > :nth-child(4) { animation-delay: 0.3s; }
+[bog_agentalfa_alfa_web_business_run_cards] > :nth-child(n+5) { animation-delay: 0.4s; }
+
+@keyframes bog_reveal {
+	from { opacity: 0; transform: translateY(18px); }
+	to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 900px) {
+	[bog_agentalfa_alfa_web_business_run_layout] { grid-template-columns: minmax(0, 1fr); }
+	[bog_agentalfa_alfa_web_business_run_chat] { position: static; }
+}
+
+[bog_agentalfa_alfa_web_business_run_overall_title],
+[bog_agentalfa_alfa_web_business_run_cards_title],
+[bog_agentalfa_alfa_web_business_run_chat_title] { font-size: 17px; font-weight: 700; }
+[bog_agentalfa_alfa_web_business_run_chat_hint] { color: var(--bog_agentalfa_alfa_web_business_text_secondary); font-size: 13px; }
+[bog_agentalfa_alfa_web_business_run_cards] { display: flex; flex-direction: column; gap: 10px; }
+[bog_agentalfa_alfa_web_business_run_message] { display: flex; flex-direction: column; gap: 4px; padding: 6px 0; }
+[bog_agentalfa_alfa_web_business_run_message_question] { font-weight: 600; }
+[bog_agentalfa_alfa_web_business_run_ask_form] { display: flex; flex-wrap: wrap; gap: 8px; }
+[bog_agentalfa_alfa_web_business_run_question] { flex: 1 1 160px; border-radius: 10px; background: var(--bog_agentalfa_alfa_web_business_control_minor); }
+[bog_agentalfa_alfa_web_business_run_ask_error] { color: var(--bog_agentalfa_alfa_web_business_accent); font-size: 13px; }
+
+/* шаг вывода: пересказ источника — ссылка */
+
+[bog_agentalfa_alfa_web_business_risks_step_link],
+[bog_agentalfa_alfa_web_business_risks_step_alfa] {
+	display: block;
+	min-width: 0;
+	padding: 0;
+	background: none;
+	color: var(--bog_agentalfa_alfa_web_business_text);
+	text-align: left;
+	text-decoration: underline;
+	text-decoration-color: var(--bog_agentalfa_alfa_web_business_line);
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+[bog_agentalfa_alfa_web_business_risks_step_link]:hover,
+[bog_agentalfa_alfa_web_business_risks_step_alfa]:hover { text-decoration-color: var(--bog_agentalfa_alfa_web_business_accent); }
+
+[bog_agentalfa_alfa_web_business_risks_step_link_text],
+[bog_agentalfa_alfa_web_business_risks_step_alfa_text] { margin: 0; padding: 0; white-space: normal; overflow-wrap: anywhere; }
+
+[bog_agentalfa_alfa_web_business_risks_step_link],
+[bog_agentalfa_alfa_web_business_risks_step_alfa],
+[bog_agentalfa_alfa_web_business_risks_step_text] { grid-column: 2; }
+
+/* всплывающее окно: ссылка на полный материал */
+
+[bog_agentalfa_alfa_web_business_kb_full] {
+	align-self: flex-start;
+	color: var(--bog_agentalfa_alfa_web_business_accent);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+/* полная страница материала Альфа-Банка */
+
+[bog_agentalfa_alfa_web_business_kbdoc] { display: flex; flex-direction: column; gap: 12px; max-width: 760px; }
+[bog_agentalfa_alfa_web_business_kbdoc_label] { color: var(--bog_agentalfa_alfa_web_business_origin_bank); font-size: 12px; font-weight: 600; }
+[bog_agentalfa_alfa_web_business_kbdoc_title] { font-size: 24px; line-height: 30px; font-weight: 700; }
+[bog_agentalfa_alfa_web_business_kbdoc_paras] { display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
+[bog_agentalfa_alfa_web_business_kbdoc_cited="true"] { padding: 6px 10px; border-radius: 8px; background: rgba(239, 49, 36, 0.1); }
+
+/* «На чём основан вывод» */
+
+[bog_agentalfa_alfa_web_business_basis] { display: flex; flex-direction: column; gap: 8px; }
+[bog_agentalfa_alfa_web_business_basis_summary] { color: var(--bog_agentalfa_alfa_web_business_text_secondary); font-size: 13px; }
+[bog_agentalfa_alfa_web_business_basis_news_title],
+[bog_agentalfa_alfa_web_business_basis_alfa_title],
+[bog_agentalfa_alfa_web_business_basis_company_title],
+[bog_agentalfa_alfa_web_business_basis_ai_title] { margin-top: 6px; font-size: 14px; font-weight: 700; }
+[bog_agentalfa_alfa_web_business_basis_news],
+[bog_agentalfa_alfa_web_business_basis_alfa],
+[bog_agentalfa_alfa_web_business_basis_company] { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+[bog_agentalfa_alfa_web_business_basis_news_row],
+[bog_agentalfa_alfa_web_business_basis_alfa_row] { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0; background: none; color: var(--bog_agentalfa_alfa_web_business_text); text-align: left; text-decoration: none; }
+[bog_agentalfa_alfa_web_business_basis_news_title_text],
+[bog_agentalfa_alfa_web_business_basis_alfa_title_text] { text-decoration: underline; text-decoration-color: var(--bog_agentalfa_alfa_web_business_line); text-underline-offset: 3px; }
+[bog_agentalfa_alfa_web_business_basis_news_meta] { color: var(--bog_agentalfa_alfa_web_business_text_secondary); font-size: 12px; }
+[bog_agentalfa_alfa_web_business_basis_company_row],
+[bog_agentalfa_alfa_web_business_basis_ai] { margin: 0; font-size: 14px; }
+
+[bog_agentalfa_alfa_web_business_insight_pending] { display: flex; flex-direction: column; gap: 4px; padding: 6px 0; }
+[bog_agentalfa_alfa_web_business_insight_pending_question] { font-weight: 600; }
+[bog_agentalfa_alfa_web_business_insight_pending_answer] { color: var(--bog_agentalfa_alfa_web_business_text_secondary); animation: bog_shimmer 1.8s ease-in-out infinite; }
+
+[bog_agentalfa_alfa_web_business_run_pending] { display: flex; flex-direction: column; gap: 4px; padding: 6px 0; }
+[bog_agentalfa_alfa_web_business_run_pending_question] { font-weight: 600; }
+[bog_agentalfa_alfa_web_business_run_pending_answer] { color: var(--bog_agentalfa_alfa_web_business_text_secondary); animation: bog_shimmer 1.8s ease-in-out infinite; }
+
+[bog_agentalfa_alfa_web_business_insight_consequences_note] { color: var(--bog_agentalfa_alfa_web_business_text_secondary); font-size: 13px; }
+
+/* клик по тексту утверждения: новость — ссылка, материал банка — выдержка */
+
+[bog_agentalfa_alfa_web_business_claims_link],
+[bog_agentalfa_alfa_web_business_claims_alfa],
+[bog_agentalfa_alfa_web_business_claims_extra] {
+	display: block;
+	min-width: 0;
+	padding: 0;
+	background: none;
+	color: var(--bog_agentalfa_alfa_web_business_text);
+	text-align: left;
+	text-decoration: underline;
+	text-decoration-color: var(--bog_agentalfa_alfa_web_business_line);
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+[bog_agentalfa_alfa_web_business_claims_link]:hover,
+[bog_agentalfa_alfa_web_business_claims_alfa]:hover,
+[bog_agentalfa_alfa_web_business_claims_extra]:hover { text-decoration-color: var(--bog_agentalfa_alfa_web_business_accent); }
+
+[bog_agentalfa_alfa_web_business_claims_extra] { grid-column: 2; color: var(--bog_agentalfa_alfa_web_business_origin_bank); font-size: 13px; }
+
+[bog_agentalfa_alfa_web_business_claims_link],
+[bog_agentalfa_alfa_web_business_claims_alfa],
+[bog_agentalfa_alfa_web_business_claims_text] { grid-column: 2; }
+
+[bog_agentalfa_alfa_web_business_claims_link_text],
+[bog_agentalfa_alfa_web_business_claims_alfa_text],
+[bog_agentalfa_alfa_web_business_claims_extra_text] { margin: 0; padding: 0; white-space: normal; overflow-wrap: anywhere; }
+
+/* колокольчик уведомлений: внизу справа */
+
+[bog_agentalfa_alfa_web_business_notes] {
+	position: fixed;
+	right: 20px;
+	bottom: 20px;
+	z-index: 90;
 	display: flex;
-	justify-content: space-between;
-	align-items: center;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 10px;
+}
+
+[bog_agentalfa_alfa_web_business_notes_bell] {
+	position: relative;
+	width: 52px;
+	height: 52px;
+	justify-content: center;
+	border-radius: 50%;
+	background: var(--bog_agentalfa_alfa_web_business_dark);
+	color: #fff;
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+	font-size: 24px;
+}
+
+[bog_agentalfa_alfa_web_business_notes_bell_badge]:not(:empty) {
+	position: absolute;
+	top: -4px;
+	right: -4px;
+	min-width: 20px;
+	height: 20px;
+	padding: 0 5px;
+	border-radius: 99px;
+	background: var(--bog_agentalfa_alfa_web_business_accent);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 20px;
+	text-align: center;
+	box-sizing: border-box;
+}
+
+[bog_agentalfa_alfa_web_business_notes_panel] {
+	display: flex;
+	flex-direction: column;
 	gap: 8px;
-	padding-top: 8px;
-}
-
-[bog_agentalfa_alfa_web_business_register_questions] [bog_agentalfa_alfa_web_doc_section] {
-	border-radius: 14px;
-	background: var(--bog_agentalfa_alfa_web_business_page);
-	border: none;
-}
-
-[bog_agentalfa_alfa_web_business_register] [mol_textarea],
-[bog_agentalfa_alfa_web_business_register] [mol_textarea_edit],
-[bog_agentalfa_alfa_web_business_register] [mol_textarea_view] {
-	font-family: var(--bog_agentalfa_alfa_web_business_font);
-	letter-spacing: normal;
-}
-
-[bog_agentalfa_alfa_web_business_register_questions] [mol_number] {
-	flex: 0 0 auto;
-	width: 80px;
-}
-
-[bog_agentalfa_alfa_web_business_register_questions] [mol_number_string] {
-	flex: 1 1 auto;
-	min-width: 48px;
-	text-align: right;
+	box-sizing: border-box;
+	width: min(380px, calc(100vw - 40px));
+	max-height: min(70vh, 560px);
+	overflow-y: auto;
+	padding: 14px;
+	border-radius: 20px;
 	background: var(--bog_agentalfa_alfa_web_business_card);
+	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+	animation: bog_reveal 0.3s ease both;
 }
 
-[bog_agentalfa_alfa_web_business_register_questions] [mol_button_minor] {
-	border-radius: 10px;
-	background: var(--bog_agentalfa_alfa_web_business_card);
+[bog_agentalfa_alfa_web_business_notes_panel_head] { display: flex; justify-content: space-between; align-items: center; font-size: 17px; font-weight: 700; }
+[bog_agentalfa_alfa_web_business_notes_panel_text],
+[bog_agentalfa_alfa_web_business_notes_rows_empty] { color: var(--bog_agentalfa_alfa_web_business_text_secondary); font-size: 13px; }
+[bog_agentalfa_alfa_web_business_notes_rows] { display: flex; flex-direction: column; gap: 10px; }
+[bog_agentalfa_alfa_web_business_notes_row] { display: flex; flex-direction: column; gap: 4px; }
+[bog_agentalfa_alfa_web_business_notes_row_text] { margin: 0; padding: 0 4px; color: var(--bog_agentalfa_alfa_web_business_text_secondary); font-size: 13px; overflow-wrap: anywhere; }
+
+/* подсказки-туториал */
+
+[bog_agentalfa_alfa_web_business_hint]:not(:empty) {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 12px 16px;
+	border-radius: 16px;
+	background: rgba(34, 136, 250, 0.1);
+	border: 1px solid rgba(34, 136, 250, 0.3);
 }
 
-[bog_agentalfa_alfa_web_business_register_questions] [mol_number_dec],
-[bog_agentalfa_alfa_web_business_register_questions] [mol_number_inc] {
-	display: none;
+[bog_agentalfa_alfa_web_business_hint_title] { font-weight: 700; }
+[bog_agentalfa_alfa_web_business_hint_text] { margin: 0; font-size: 14px; }
+[bog_agentalfa_alfa_web_business_hint_off] { align-self: flex-start; font-size: 12px; color: var(--bog_agentalfa_alfa_web_business_text_secondary); }
+
+/* ответ агента: абзацы, материалы свёрнуты */
+
+[bog_agentalfa_alfa_web_business_insight_message_answer],
+[bog_agentalfa_alfa_web_business_run_message_answer] { margin: 0; padding: 0; font-size: 14px; line-height: 21px; overflow-wrap: anywhere; }
+[bog_agentalfa_alfa_web_business_insight_message_answer] p,
+[bog_agentalfa_alfa_web_business_run_message_answer] p { margin: 0 0 10px; }
+[bog_agentalfa_alfa_web_business_insight_message_materials],
+[bog_agentalfa_alfa_web_business_run_message_materials] { color: var(--bog_agentalfa_alfa_web_business_text_secondary); font-size: 13px; }
+
+/* кнопка глубокого анализа на странице «Новости для бизнеса» */
+
+[bog_agentalfa_alfa_web_business_agent_go] {
+	padding: 10px 20px;
+	border-radius: 12px;
+	background: var(--bog_agentalfa_alfa_web_business_accent);
+	color: #fff !important;
+	font-weight: 600;
 }

@@ -1363,3 +1363,27 @@
 	white-space: normal;
 	overflow-wrap: anywhere;
 }
+
+[bog_agentalfa_alfa_web_pipeline_status_steps] { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 var(--mol_gap_block); }
+[bog_agentalfa_alfa_web_pipeline_status_step] { padding: 4px 12px; border-radius: 99px; font-size: 13px; background: var(--bog_agentalfa_alfa_web_bg_secondary, rgba(128, 128, 128, 0.12)); color: var(--bog_agentalfa_alfa_web_text_secondary); }
+[bog_agentalfa_alfa_web_pipeline_status_step_state="done"] { color: #0b9e43; }
+[bog_agentalfa_alfa_web_pipeline_status_step_state="active"] { background: #ef3124; color: #fff; font-weight: 600; }
+[bog_agentalfa_alfa_web_pipeline_status_updated] { padding: 0 var(--mol_gap_block); font-weight: 600; }
+
+[bog_agentalfa_alfa_web_data_explain] { padding: 0 var(--mol_gap_block); }
+
+[bog_agentalfa_alfa_web_update_body] { display: flex; flex-direction: column; gap: 12px; padding: var(--mol_gap_block); max-width: 56rem; }
+[bog_agentalfa_alfa_web_update_intro] { color: var(--bog_agentalfa_alfa_web_text_secondary); }
+[bog_agentalfa_alfa_web_update_controls] { display: flex; flex-wrap: wrap; gap: 8px; }
+[bog_agentalfa_alfa_web_update_run] { font-size: 1.1rem; padding: 0.6rem 1.4rem; }
+[bog_agentalfa_alfa_web_update_updated] { font-weight: 600; }
+[bog_agentalfa_alfa_web_update_steps] { display: flex; flex-wrap: wrap; gap: 8px; }
+[bog_agentalfa_alfa_web_update_step] { padding: 4px 12px; border-radius: 99px; font-size: 13px; background: rgba(128, 128, 128, 0.12); color: var(--bog_agentalfa_alfa_web_text_secondary); }
+[bog_agentalfa_alfa_web_update_step_state="done"] { color: #0b9e43; }
+[bog_agentalfa_alfa_web_update_step_state="active"] { background: #ef3124; color: #fff; font-weight: 600; }
+[bog_agentalfa_alfa_web_update_log_title] { font-weight: 700; margin-top: 8px; }
+[bog_agentalfa_alfa_web_update_line] { display: flex; gap: 10px; padding: 3px 0; font-size: 13px; }
+[bog_agentalfa_alfa_web_update_line_time] { flex: 0 0 auto; color: var(--bog_agentalfa_alfa_web_text_secondary); font-variant-numeric: tabular-nums; }
+[bog_agentalfa_alfa_web_update_line_level="warning"],
+[bog_agentalfa_alfa_web_update_line_level="error"] { color: #c46a00; }
+[bog_agentalfa_alfa_web_update_line_level="notify"] { color: #0b9e43; font-weight: 600; }

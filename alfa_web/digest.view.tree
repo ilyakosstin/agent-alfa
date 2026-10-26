@@ -17,8 +17,6 @@ $bog_agentalfa_alfa_web_digest $mol_list
 			rows <= items /
 		<= Skipped $mol_list
 			rows <= skipped /
-		<= Gaps $mol_text
-			text <= gaps \
 		<= Disclaimer $mol_view
 			sub / <= disclaimer \
 	Insight* $bog_agentalfa_alfa_web_insight

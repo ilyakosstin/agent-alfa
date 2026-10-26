@@ -46,6 +46,8 @@ $bog_agentalfa_alfa_web_data $mol_book2
 				sub / <= macro_value* \
 			<= Macro_source* $mol_view
 				sub / <= macro_source* \
+	Explain $mol_text
+		text <= explain_text \
 	Macro_note $mol_view
 		sub / <= macro_note \
 	Elastic $mol_text

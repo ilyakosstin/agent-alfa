@@ -8,7 +8,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from .schemas import UserRole
+from .store import default_roles
+
 
 DIV = [(1, 3, "A"), (5, 9, "B"), (10, 33, "C"), (35, 35, "D"), (36, 39, "E"), (41, 43, "F"), (45, 47, "G"),
        (49, 53, "H"), (55, 56, "I"), (58, 63, "J"), (64, 66, "K"), (68, 68, "L"), (69, 75, "M"), (77, 82, "N"),
@@ -20,11 +21,6 @@ PRODUCT_NAMES = {"LOA": "кредиты", "LEA": "лизинг", "DEP": "деп�
                  "FACTORING": "факторинг", "RKO": "РКО", "ZPP": "зарплатный проект"}
 OWNERSHIP_OKFS = {"private": "ЧАСТНАЯ СОБСТВЕННОСТЬ", "state": "ГОСУДАРСТВЕННАЯ СОБСТВЕННОСТЬ",
                   "foreign_capital": "ИНОСТРАННАЯ СОБСТВЕННОСТЬ"}
-
-
-class UserIn(BaseModel):
-    name: str
-    role: UserRole
 
 
 class NewCompany(BaseModel):
@@ -47,7 +43,6 @@ class NewCompany(BaseModel):
     weak: str = ""
     suppliers_by_okved: dict[str, float] = {}
     buyers_by_okved: dict[str, float] = {}
-    users: list[UserIn] = []
 
 
 def section(code: str) -> str | None:
@@ -135,6 +130,6 @@ def create_company(store, c: NewCompany) -> str:
     bundle = {"meta": {"name": c.name, "fictional_name": True, "created_in_dashboard": True},
               "raw": {"row": row, "dictionary": {}, "derived": derived}, "tags": tags, "counterparties": cp,
               "facts": _facts(cid, c, sec, tier, cp), "narrative": _narrative(c, cp)}
-    roles = [{"title": u.name, "preset": u.role} for u in c.users] or [{"preset": "ceo"}, {"preset": "cfo"}]
+    roles = default_roles()                                   # набор ролей фиксирован для всех компаний
     store.save(cid, name=c.name, bundle=bundle, description=c.does, origin="manual", answers=None, roles=roles)
     return cid

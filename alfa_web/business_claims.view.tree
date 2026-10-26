@@ -1,19 +1,25 @@
 $bog_agentalfa_alfa_web_business_claims $mol_list
+	client $bog_agentalfa_alfa_web_business_client
+	index 0
 	claims /
 	Claim* $mol_view
 		sub <= claim_sub* /
-	Origin* $mol_view
-		attr * bog_agentalfa_alfa_web_business_claims_origin <= origin_tone* \
-		sub / <= origin_title* \
-	Text* $mol_view
-		sub / <= claim_text* \
-	Quote* $mol_expander
-		title \цитата
-		content /
-			<= Quote_text* $mol_view
-				sub / <= quote* \
-	Reasoning* $mol_expander
-		title \как получен вывод
-		content /
-			<= Reasoning_text* $mol_view
-				sub / <= reasoning* \
+	Chips* $bog_agentalfa_alfa_web_business_chips
+		kinds <= claim_kinds* /string
+	Text* $mol_text
+		text <= claim_text* \
+	Link* $mol_link
+		uri <= claim_url* \
+		target \_blank
+		hint \Открыть новость в новом окне
+		sub / <= Link_text* $mol_text
+			text <= claim_text* \
+	Alfa* $mol_button_minor
+		hint \Показать выдержку из материала Альфа-Банка
+		click? <=> alfa_open*? null
+		sub / <= Alfa_text* $mol_text
+			text <= claim_text* \
+	Extra* $mol_button_minor
+		click? <=> extra_open*? null
+		sub / <= Extra_text* $mol_text
+			text <= extra_text* \

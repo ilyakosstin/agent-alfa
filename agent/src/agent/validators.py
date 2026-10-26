@@ -5,13 +5,13 @@ from pydantic_ai import Agent, ModelRetry, RunContext
 
 from .deps import AgentDeps
 from .log import log
-from .schemas import ChatAnswer, Claim, Digest, Insight
+from .schemas import ChatAnswer, Claim, Digest, Insight, Step
 from .textnorm import normalize
 
 _PREFIX = {"news_fact": ("article:", "web:"), "alfa_view": ("alfa:",), "company_data": ("company:",)}
 
 
-def check_claim(deps: AgentDeps, c: Claim, where: str) -> list[str]:
+def check_claim(deps: AgentDeps, c: Claim | Step, where: str) -> list[str]:
     errs: list[str] = []
     for r in c.refs:
         if e := deps.ref_error(r):
@@ -22,11 +22,12 @@ def check_claim(deps: AgentDeps, c: Claim, where: str) -> list[str]:
         bad = [r for r in c.refs if not r.startswith(_PREFIX[c.origin])]
         if bad:
             errs.append(f"{where}: origin={c.origin} допускает только ссылки {'/'.join(_PREFIX[c.origin])}, а не {bad}")
-    elif not c.refs and not c.bank_facts:
+    elif not c.refs and not getattr(c, "bank_facts", []):
         errs.append(f"{where}: для model_inference укажи в refs данные, из которых следует вывод")
-    if c.bank_facts and c.origin != "model_inference":
+    bank_facts = getattr(c, "bank_facts", [])
+    if bank_facts and c.origin != "model_inference":
         errs.append(f"{where}: bank_facts допустимы только у model_inference")
-    for k, f in enumerate(c.bank_facts):
+    for k, f in enumerate(bank_facts):
         w = f"{where}.bank_facts[{k}]"
         if not f.ref.startswith("alfa:"):
             errs.append(f"{w}: ref должен быть alfa:<doc>#pNN, а не {f.ref}")
@@ -58,16 +59,24 @@ def check_insight(deps: AgentDeps, it: Insight, i: int) -> list[str]:
     for r in it.basis:
         if e := deps.ref_error(r):
             errs.append(f"{w}.basis: {e}")
+    if len(it.consequences) > 6:
+        errs.append(f"{w}.consequences: не больше 6 последствий, сейчас {len(it.consequences)}: объедини близкие или оставь главные")
     for name, claims in (("what_happened", it.what_happened), ("why_it_matters", it.why_it_matters),
                          ("consequences", it.consequences), ("bank_view", it.bank_view)):
         if name != "bank_view" and not claims:
             errs.append(f"{w}: пустое поле {name} (ответь на все шесть вопросов)")
         for j, c in enumerate(claims):
             errs += check_claim(deps, c, f"{w}.{name}[{j}]")
+            if name == "consequences":
+                n = len(c.details)
+                if n < 2 and deps.mode != "quick":
+                    errs.append(f"{w}.consequences[{j}]: в details нужно от 2 до 5 шагов вывода, сейчас {n}")
+                if len(c.applies.strip()) < 15:
+                    errs.append(f"{w}.consequences[{j}]: заполни applies — коротко, почему это применимо именно к этой компании")
+                for k, s in enumerate(c.details):
+                    errs += check_claim(deps, s, f"{w}.consequences[{j}].details[{k}]")
     if not any(c.origin == "company_data" for c in it.why_it_matters):
         errs.append(f"{w}.why_it_matters: нужен хотя бы один claim с origin=company_data (факт о компании)")
-    if not it.actions and deps.mode != "quick":
-        errs.append(f"{w}: пустое поле actions")
     if not it.basis:
         errs.append(f"{w}: пустое поле basis")
     return errs
@@ -75,6 +84,11 @@ def check_insight(deps: AgentDeps, it: Insight, i: int) -> list[str]:
 
 def check_digest(deps: AgentDeps, d: Digest) -> list[str]:
     errs: list[str] = []
+    if deps.mode == "deep":
+        if not 1 <= len(d.overall) <= 6:
+            errs.append(f"overall: в глубоком дайджесте нужно от 1 до 6 утверждений о совокупном влиянии сюжетов, сейчас {len(d.overall)}")
+        for j, c in enumerate(d.overall):
+            errs += check_claim(deps, c, f"overall[{j}]")
     if len(d.items) > deps.cfg.digest.max_items:
         errs.append(f"пунктов {len(d.items)}, максимум {deps.cfg.digest.max_items}: оставь самые важные")
     events: dict[str, int] = {}
@@ -108,6 +122,9 @@ def register_validators(agent: Agent, kind: str) -> None:
     if kind == "digest":
         @agent.output_validator
         def _v(ctx: RunContext[AgentDeps], out: Digest) -> Digest:
+            for it in out.items:                      # лишние шаги вывода не повод отклонять ответ: оставляем первые пять
+                for c in it.consequences:
+                    c.details = c.details[:5]
             ctx.deps.counters.last_draft = out
             _raise(ctx.deps, check_digest(ctx.deps, out))
             log.info("валидатор: дайджест принят (%d пунктов)", len(out.items))

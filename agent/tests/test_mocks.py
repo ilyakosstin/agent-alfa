@@ -47,7 +47,6 @@ def test_company_bundle(cfg, cid):
     assert b.facts and b.narrative and b.tags.okved_sections and b.raw.row["SYNTHETIC_U"] == cid
     assert len({f.id for f in b.facts}) == len(b.facts)
     assert all(f.id.startswith(cid + ":") for f in b.facts)
-    assert d.companies.users(cid)
     assert b.raw.derived["revenue_mln_rub"] >= 15000, "целевой сегмент — выручка от 15 млрд ₽"
 
 

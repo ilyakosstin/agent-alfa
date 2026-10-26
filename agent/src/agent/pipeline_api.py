@@ -13,6 +13,8 @@ from .config import Config
 from .pipeline import STAGES, Pipeline
 from .rating_hub import get_hub
 
+from .roles import role_ids
+
 router = APIRouter(prefix="/api/pipeline", tags=["pipeline"])
 _pl: Pipeline | None = None
 
@@ -40,12 +42,22 @@ class DeepIn(BaseModel):
     company_id: str
     item_ids: list[int] | None = None
     stub: bool | None = None
-    role: str | None = None             # роль пользователя (экран клиента): интерпретация под её задачи
+    role: str | None = None               # роль пользователя для промпта глубокого анализа; пусто — «Другая роль» (общий анализ)
+
+
+class VisitIn(BaseModel):
+    company_id: str
 
 
 class ReadIn(BaseModel):
     ids: list[int] | None = None
     company_id: str | None = None
+
+
+@router.post("/visit", status_code=202)
+def visit(body: VisitIn):
+    """Пользователь компании зашёл на сайт: чем больше заходов с момента запуска, тем раньше компания в очереди обработки."""
+    return {"visits": pl().visit(body.company_id)}
 
 
 @router.get("/status")
@@ -165,6 +177,8 @@ def deep(body: DeepIn):
     p = pl()
     if not (body.stub if body.stub is not None else not p.hub.llm_configured()) and not p.hub.llm_configured():
         raise HTTPException(409, "LLM не настроена (agent/.env) — включите режим заглушки")
+    if body.role and body.role not in role_ids():
+        raise HTTPException(422, "неизвестная роль")
     try:
         return p.deep(body.company_id, body.item_ids, body.stub, role=body.role)
     except ValueError as e:
