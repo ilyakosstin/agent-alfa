@@ -1,7 +1,7 @@
 # business_feature_analysis
 
 Извлечение максимума информации о бизнесе из табличных данных кейса + формы клиента, выражение в виде тегов
-словаря [SPEC_tags.md](../SPEC_tags.md) (`news_rating/resources/tags_spec.json`), включая SPECIAL. Агент
+словаря SPEC_tags.md (`news_rating/resources/tags_spec.json`), включая SPECIAL. Агент
 решает, опираясь на экономические знания (RAG) и приоры по ОКВЭД.
 
 ## Файлы по задачам

@@ -178,7 +178,7 @@ class Config(BaseModel):
 
 
 class Env(BaseSettings):
-    model_config = SettingsConfigDict(env_file=ROOT / ".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=(ROOT / ".env", ROOT.parent / ".env"), extra="ignore")   # единый .env в корне репозитория главный (старые локальные .env модулей — запасной вариант)
     llm_api_base_url: str = ""
     llm_api_key: str = ""
     llm_fast_model: str = ""

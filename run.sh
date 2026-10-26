@@ -15,12 +15,13 @@ export DOCKER_BUILDKIT=1 COMPOSE_DOCKER_CLI_BUILD=1
 URL=http://localhost:8080
 
 need_env() {
-    for d in news_parser agent; do
-        if [ ! -f "$d/.env" ] && [ -f "$d/.env.example" ]; then
-            cp "$d/.env.example" "$d/.env"
-            echo "Создан $d/.env из шаблона — впишите LLM_API_KEY и id моделей (без ключа работает режим заглушки)."
-        fi
-    done
+    # единственный файл настроек на весь проект: ключ LLM читают агент, парсер новостей и rag
+    if [ ! -f .env ]; then
+        cp .env.example .env
+        echo "Создан .env из шаблона — впишите в него LLM_API_KEY (без ключа сайт работает в режиме заглушки на готовой аналитике)."
+    elif grep -q '^LLM_API_KEY=changeme' .env; then
+        echo "В .env не задан LLM_API_KEY — работает режим заглушки на готовой аналитике."
+    fi
 }
 
 wait_ready() {

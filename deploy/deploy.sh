@@ -1,7 +1,7 @@
 #!/bin/sh
 # Выкладка на сервер: код по ssh (tar) → docker compose up --build (фронтенд на $mol собирается в образе агента).
 #   DEPLOY_HOST=user@91.188.212.151 deploy/deploy.sh          # код + перезапуск
-#   DEPLOY_HOST=user@91.188.212.151 deploy/deploy.sh --env    # ещё и скопировать news_parser/.env и agent/.env (первый раз)
+#   DEPLOY_HOST=user@91.188.212.151 deploy/deploy.sh --env    # ещё и скопировать единый .env из корня (первый раз)
 # Переменные: DEPLOY_HOST (обязательна), DEPLOY_DIR (по умолчанию ~/agent-alfa), SITE (имя для HTTPS).
 set -eu
 cd "$(dirname "$0")/.."
@@ -19,9 +19,7 @@ EXCLUDES="--exclude=.git --exclude=.venv --exclude=node_modules --exclude=__pyca
 COPYFILE_DISABLE=1 tar --no-xattrs -czf - $EXCLUDES . | $SSH "$DEPLOY_HOST" "mkdir -p $DIR && tar -xzf - -C $DIR"
 
 if [ "${1:-}" = "--env" ]; then
-	for m in news_parser agent; do
-		scp $SSH_OPTS "$m/.env" "$DEPLOY_HOST:$DIR/$m/.env"
-	done
+	scp $SSH_OPTS .env "$DEPLOY_HOST:$DIR/.env"
 fi
 
 $SSH "$DEPLOY_HOST" "cd $DIR && ${SITE:+SITE=$SITE} docker compose -f docker-compose.yml -f deploy/docker-compose.server.yml up -d --build --remove-orphans && docker image prune -f >/dev/null && docker compose -f docker-compose.yml -f deploy/docker-compose.server.yml ps"

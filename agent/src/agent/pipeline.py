@@ -483,7 +483,7 @@ class Pipeline:
             self.event("quick", "быстрый анализ выключен (quick_agent=off)", level="warning")
             return res
         if mode == "llm" and not self.hub.llm_configured():
-            self.event("quick", "LLM не настроена (agent/.env) — быстрый анализ пропущен; выберите «заглушку» в настройках", level="error")
+            self.event("quick", "LLM не настроена (.env в корне) — быстрый анализ пропущен; выберите «заглушку» в настройках", level="error")
             res["error"] = "llm_not_configured"
             return res
         from .agent import make_news, now_for, spent_today

@@ -27,7 +27,7 @@ ROOT = find_root()
 
 
 class Env(BaseSettings):
-    model_config = SettingsConfigDict(env_file=ROOT / ".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=(ROOT / ".env", ROOT.parent / ".env"), extra="ignore")   # единый .env в корне репозитория главный (старые локальные .env модулей — запасной вариант)
 
     llm_api_base_url: str = "https://changellenge.up.railway.app/v1"
     llm_api_key: str = ""

@@ -42,5 +42,5 @@ python -m news_rating --llm live rate --company B1
 python -m news_rating --llm off eval                          # метрики на эталонной разметке
 python -m pytest tests -q                                     # 49 тестов без сети
 ```
-`--llm`: `live` — настоящая модель (ключ из `../agent/.env`), `replay` — только записанные ответы (`mock/llm_stub`), `off` — без LLM (запасные карточки и анализ по подсказкам).
+`--llm`: `live` — настоящая модель (ключ из единого `../.env` в корне), `replay` — только записанные ответы (`mock/llm_stub`), `off` — без LLM (запасные карточки и анализ по подсказкам).
 Артефакты (профили, сюжеты, оценки, кэш LLM) — в `var/`.

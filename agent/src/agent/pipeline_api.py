@@ -176,7 +176,7 @@ def read(body: ReadIn):
 def deep(body: DeepIn):
     p = pl()
     if not (body.stub if body.stub is not None else not p.hub.llm_configured()) and not p.hub.llm_configured():
-        raise HTTPException(409, "LLM не настроена (agent/.env) — включите режим заглушки")
+        raise HTTPException(409, "LLM не настроена (.env в корне) — включите режим заглушки")
     if body.role and body.role not in role_ids():
         raise HTTPException(422, "неизвестная роль")
     try:

@@ -20,10 +20,8 @@ services:
       context: ..
       dockerfile: news_parser/Dockerfile
     env_file:
-      - path: .env
+      - path: ../.env                    # единый .env в корне репозитория: ключ LLM, модели, база (там же берётся ${POSTGRES_*})
         required: false                  # без файла работают значения по умолчанию (без LLM-стадий)
-      - path: ../agent/.env              # общий ключ LLM кейса (LLM_API_BASE_URL, LLM_API_KEY, модели)
-        required: false
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-news}:${POSTGRES_PASSWORD:-news}@db:5432/${POSTGRES_DB:-news}
     command: >
@@ -47,10 +45,8 @@ services:
       context: ..
       dockerfile: news_parser/Dockerfile
     env_file:
-      - path: .env
+      - path: ../.env                    # единый .env в корне репозитория: ключ LLM, модели, база (там же берётся ${POSTGRES_*})
         required: false                  # без файла работают значения по умолчанию (без LLM-стадий)
-      - path: ../agent/.env              # общий ключ LLM кейса (LLM_API_BASE_URL, LLM_API_KEY, модели)
-        required: false
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-news}:${POSTGRES_PASSWORD:-news}@db:5432/${POSTGRES_DB:-news}
     command: >

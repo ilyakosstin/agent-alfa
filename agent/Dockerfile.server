@@ -4,11 +4,17 @@
 # Фронтенд: сборка в монорепозитории MAM (https://github.com/hyoo-ru/mam). Сам MAM (клон, node_modules, клоны модулей $mol и инкрементальная сборка)
 # живёт в кэш-монтировании BuildKit: пересборка после правки alfa_web не перекачивает их и не компилирует всё заново. Результат копируется в /out.
 FROM node:24 AS mol
+# Версия MAM зафиксирована коммитом (воспроизводимая сборка фронтенда); сменить — `--build-arg MAM_COMMIT=<sha>`
+ARG MAM_COMMIT=f98fabf85a40e3af6df8b6f947497983a1b3138f
 COPY alfa_web /src/alfa_web
 # Первый запуск mam доустанавливает jsdom для встроенных тестов и завершается ошибкой, второй проходит
 RUN --mount=type=cache,target=/mam,id=alfa-mam,sharing=locked \
     set -e; cd /mam; \
-    [ -f package.json ] || { git clone --depth 1 https://github.com/hyoo-ru/mam.git /tmp/mam && cp -a /tmp/mam/. /mam/ && npm install --no-audit --no-fund; }; \
+    if [ "$(cat .mam_commit 2>/dev/null)" != "$MAM_COMMIT" ]; then \
+        rm -rf /mam/* /mam/.[!.]* 2>/dev/null || true; \
+        git init -q /tmp/mam && git -C /tmp/mam fetch -q --depth 1 https://github.com/hyoo-ru/mam.git "$MAM_COMMIT" && git -C /tmp/mam checkout -q FETCH_HEAD \
+        && cp -a /tmp/mam/. /mam/ && npm install --no-audit --no-fund && echo "$MAM_COMMIT" > .mam_commit; \
+    fi; \
     mkdir -p bog/agent-alfa/alfa_web; \
     find bog/agent-alfa/alfa_web -mindepth 1 -maxdepth 1 ! -name '-' -exec rm -rf {} +; \
     cp -a /src/alfa_web/. bog/agent-alfa/alfa_web/; \

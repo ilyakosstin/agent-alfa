@@ -17,7 +17,7 @@ git clone git@github.com:ilyakosstin/agent-alfa.git && cd agent-alfa
 ./run.sh
 ```
 
-1. При первом запуске `run.sh` создаёт `agent/.env` и `news_parser/.env` из шаблонов. Впишите в оба файла `LLM_API_KEY` (ключ API кейса) и перезапустите `./run.sh`.
+1. При первом запуске `run.sh` создаёт единственный файл настроек `.env` в корне репозитория из шаблона `.env.example`. Впишите в него `LLM_API_KEY` (ключ API кейса) и перезапустите `./run.sh`. Больше ключ нигде прописывать не нужно: его читают и агент, и парсер новостей, и rag.
 2. Без ключа сайт работает на заранее посчитанной аналитике (`agent/seed/seed.tar.gz`), новые новости LLM не разбирает.
 3. Когда сервис поднимется, `run.sh` выведет адреса:
 
@@ -60,6 +60,18 @@ git clone git@github.com:ilyakosstin/agent-alfa.git && cd agent-alfa
    - новости парсера, источники, расход LLM;
    - база знаний Альфы.
 9. **Трассируемость.** В консоли откройте прогон агента: вызовы инструментов, источники, стоимость. Файлы прогона лежат в `agent/runs/<run_id>/`.
+
+## Соответствие требованиям к сдаче
+
+| Требование условия | Где в репозитории |
+|---|---|
+| Код в GitHub с историей коммитов; версия на момент дедлайна | история ветки `full_web`; идентификатор версии — хеш коммита (`git rev-parse HEAD`) или тег; перед сдачей фиксируем: `git tag submission-<дата> && git push --tags` |
+| README: назначение, архитектура, запуск, переменные, сценарий проверки | этот файл: «Запуск», «Сценарий проверки», «Архитектура», «Конфигурация» |
+| Docker и единый способ запуска | [`docker-compose.yml`](docker-compose.yml), [`agent/Dockerfile.server`](agent/Dockerfile.server), [`news_parser/Dockerfile`](news_parser/Dockerfile), команда `./run.sh` ([`run.sh`](run.sh)) |
+| Lock-файлы / фиксация версий языка и зависимостей | Python-зависимости: [`agent/uv.lock`](agent/uv.lock), [`news_parser/uv.lock`](news_parser/uv.lock), [`news_rating/uv.lock`](news_rating/uv.lock), [`rag/uv.lock`](rag/uv.lock); язык — `requires-python = ">=3.12,<3.13"` и образ `python:3.12-slim`; `uv` зафиксирован в Dockerfile (0.5.11); фронтенд — фреймворк $mol зафиксирован коммитом `MAM_COMMIT` в [`agent/Dockerfile.server`](agent/Dockerfile.server) (его подмодули $mol подтягиваются с GitHub при сборке) |
+| THIRD_PARTY_NOTICES | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) (сводный) и по модулям: [`agent`](agent/THIRD_PARTY_NOTICES.md), [`news_parser`](news_parser/THIRD_PARTY_NOTICES.md), [`alfa_web`](alfa_web/THIRD_PARTY_NOTICES.md) |
+| Синтетические тестовые данные и тестовые учётные записи | [`agent/mock_data/`](agent/mock_data) и готовая аналитика [`agent/seed/seed.tar.gz`](agent/seed/seed.tar.gz); вход без пароля: на экране входа выберите любую из пяти компаний («СтройАльянс Групп», «ТрейдИмпорт Восток», «ИнфоСервис Технологии», «ПроектБюро Столица», «Вкусный Двор Холдинг») и любую роль, в том числе «Другая роль» |
+| Архитектурная схема, описание API, OpenAPI/Swagger, модель данных, тесты | схемы — раздел «Архитектура» и [`PIPELINE.md`](PIPELINE.md); Swagger — `http://localhost:8080/docs` (агент) и `http://localhost:8000/docs` (парсер); тесты — раздел «Тесты» |
 
 ## Архитектура
 
@@ -127,7 +139,7 @@ S              = 1 − (1 − R_факторы)(1 − 0.7·R_инсайты)(1 �
 
 ### Переменные окружения
 
-`agent/.env` и `news_parser/.env` (шаблоны — `.env.example`):
+Единый файл `.env` в корне (шаблон — `.env.example`):
 
 | Переменная | Назначение |
 |---|---|
