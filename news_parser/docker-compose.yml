@@ -7,10 +7,13 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-news}
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # заранее спаршенные новости: при первом старте (пустой том) база разворачивается из дампа; на существующем томе ничего не происходит
+      - ./seed/news.sql.gz:/docker-entrypoint-initdb.d/10-news.sql.gz:ro
     ports:
       - "127.0.0.1:5433:5432"   # 5432 на хосте уже занят локальным PostgreSQL; внутри docker-сети сервисы ходят на db:5432
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      # по TCP: во время разворачивания дампа сервер слушает только сокет, и worker не должен стартовать раньше конца загрузки
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
       retries: 20

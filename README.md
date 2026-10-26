@@ -40,6 +40,8 @@ git clone git@github.com:ilyakosstin/agent-alfa.git && cd agent-alfa
 
 Без `run.sh`: `docker compose up -d --build` из корня.
 
+**Заранее спаршенные данные.** При первом старте (пустой том PostgreSQL) база новостей разворачивается из дампа `news_parser/seed/news.sql.gz` (≈3,5 тыс. статей 40 источников без HTML-копий страниц); готовый анализ и теги мок-компаний — в `agent/seed/seed.tar.gz`. Обновить дамп: `docker exec <db-контейнер> pg_dump -U news -d news --no-owner --no-privileges --exclude-table-data=raw_pages --exclude-table-data=llm_calls | gzip > news_parser/seed/news.sql.gz` (см. комментарий в `news_parser/docker-compose.yml`).
+
 ## Сценарий проверки (≈5 минут)
 
 1. **Вход.** Откройте http://localhost:8080. Выберите мок-компанию и роль (например, «Финансовый директор»), нажмите «Войти».
