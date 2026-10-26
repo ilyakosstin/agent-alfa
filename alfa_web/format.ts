@@ -1,12 +1,13 @@
 namespace $ {
 
 	export const $bog_agentalfa_alfa_web_roles: Record< string, string > = {
-		owner: 'Владелец',
+		owner: 'Собственник бизнеса',
 		ceo: 'Генеральный директор',
 		cfo: 'Финансовый директор',
-		treasurer: 'Казначей',
 		accountant: 'Главный бухгалтер',
-		other: 'Другая',
+		treasurer: 'Руководитель казначейства',
+		clevel: 'Другой C-level',
+		other: 'Другая роль',
 	}
 
 	export const $bog_agentalfa_alfa_web_views: Record< string, string > = {

@@ -1,6 +1,5 @@
 $bog_agentalfa_alfa_web_business_feed $mol_list
 	client $bog_agentalfa_alfa_web_business_client
-	tools /
 	rows /
 		<= Back $mol_link
 			arg * client_news null
@@ -9,32 +8,19 @@ $bog_agentalfa_alfa_web_business_feed $mol_list
 			sub /
 				<= Title $mol_view
 					sub / \Новости для бизнеса
-				<= Tools $mol_view
-					sub <= tools
-				<= Refresh $bog_agentalfa_alfa_web_business_refresh
-					client <= client
-		<= Generated $mol_view
-			sub / <= generated \
+		<= Agent $bog_agentalfa_alfa_web_business_agent
+			client <= client
 		<= Cut $mol_switch
 			value? <=> cut? \importance
 			options *
 				importance \Все по важности
 				high \Только важное
-				bank \С позицией банка
 		<= Cards $mol_list
 			rows <= cards /
 			Empty <= Empty $mol_view
 				sub / <= empty \
-		<= Gaps $mol_view
-			sub /
-				<= Gaps_title $mol_view
-					sub / \Чего не хватило для анализа
-				<= Gaps_list $mol_list
-					rows <= gaps /
 		<= Disclaimer $bog_agentalfa_alfa_web_business_disclaimer
 			client <= client
 	Card* $bog_agentalfa_alfa_web_business_card
 		client <= client
 		index <= card_index* 0
-	Gap* $mol_view
-		sub / <= gap* \

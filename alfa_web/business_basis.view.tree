@@ -1,0 +1,37 @@
+$bog_agentalfa_alfa_web_business_basis $mol_view
+	client $bog_agentalfa_alfa_web_business_client
+	index 0
+	sub <= parts /
+	Summary $mol_view
+		sub / <= summary \
+	News_title $mol_view
+		sub / \Новости и публикации
+	News $mol_list
+		rows <= news /
+	Alfa_title $mol_view
+		sub / \Материалы Альфа-Банка
+	Alfa $mol_list
+		rows <= alfa /
+	Company_title $mol_view
+		sub / \Данные вашей компании
+	Company $mol_list
+		rows <= company /
+	Ai_title $mol_view
+		sub / \Выводы ИИ
+	Ai $mol_text
+		text <= ai_text \
+	News_row* $mol_link
+		uri <= news_uri* \
+		target \_blank
+		sub /
+			<= News_title_text* $mol_view
+				sub / <= news_title* \
+			<= News_meta* $mol_view
+				sub / <= news_meta* \
+	Alfa_row* $mol_button_minor
+		click? <=> alfa_open*? null
+		sub /
+			<= Alfa_title_text* $mol_view
+				sub / <= alfa_title* \
+	Company_row* $mol_text
+		text <= company_text* \

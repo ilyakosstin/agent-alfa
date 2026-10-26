@@ -1,0 +1,30 @@
+$bog_agentalfa_alfa_web_business_login $mol_view
+	client $bog_agentalfa_alfa_web_business_client
+	sub /
+		<= Box $mol_view
+			sub /
+				<= Brand $mol_view
+					sub /
+						<= Logo $mol_view
+							sub / \А
+						<= Brand_title $mol_view
+							sub / \Альфа-Бизнес
+				<= Title $mol_view
+					sub / \Вход в интернет-банк
+				<= Text $mol_view
+					sub / \Демо-версия: выберите компанию и свою роль — новости и рекомендации подберутся под них.
+				<= Company_label $mol_view
+					sub / \Компания
+				<= Company_select $mol_select
+					value? <=> company_id? \
+					dictionary <= company_options *
+				<= Role_label $mol_view
+					sub / \Ваша роль
+				<= Role_select $mol_select
+					value? <=> role? \
+					dictionary <= role_options *
+				<= Role_hint $mol_view
+					sub / <= role_hint \
+				<= Enter $mol_button_major
+					title \Войти
+					click? <=> enter? null

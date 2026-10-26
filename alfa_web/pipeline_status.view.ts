@@ -8,6 +8,7 @@ namespace $.$$ {
 
 		override rows() {
 			const hide = new Set< $mol_view >( [
+				... this.status().state === 'running' ? [] : [ this.Steps() ],
 				... this.error() ? [] : [ this.Error() ],
 				... this.progress_text() ? [] : [ this.Progress() ],
 			] )
@@ -44,6 +45,42 @@ namespace $.$$ {
 			return last
 				? `Последний цикл #${ last.id }: ${ last.status } (${ $bog_agentalfa_alfa_web_date( last.started ) }, ${ last.summary.duration_sec ?? '—' } с).${ next }`
 				: `Циклов ещё не было.${ next }`
+		}
+
+		// время последнего обновления новостей (завершения цикла обработки) показывается только здесь, в консоли разработчика
+		override updated_text() {
+			const last = this.status().last_cycle
+			if( this.status().state === 'running' ) return 'Идёт обновление новостей…'
+			return last?.finished ? `Новости обновлены: ${ $bog_agentalfa_alfa_web_date( last.finished ) } (${ last.status })` : 'Новости ещё не обновлялись.'
+		}
+
+		stages() {
+			return this.api().pipeline_settings().stages
+		}
+
+		// шаги цикла наглядно: выполнено, идёт сейчас (с прогрессом по компаниям), ожидает
+		override steps() {
+			return this.stages().map( stage => this.Step( stage ) )
+		}
+
+		step_index( stage: string ) {
+			const current = this.status().cycle?.stage
+			const at = this.stages().indexOf( current ?? '' )
+			const index = this.stages().indexOf( stage )
+			return at < 0 ? 'wait' : index < at ? 'done' : index === at ? 'active' : 'wait'
+		}
+
+		override step_state( stage: string ) {
+			return this.step_index( stage )
+		}
+
+		override step_text( stage: string ) {
+			const state = this.step_index( stage )
+			const p = this.status().cycle?.progress
+			const mark = { done: '✓', active: '⏳', wait: '○' }[ state ]
+			const name = $bog_agentalfa_alfa_web_pipeline_stages[ stage ] ?? stage
+			const progress = state === 'active' && p?.total ? ` ${ p.done ?? 0 } из ${ p.total }` : ''
+			return `${ mark } ${ name }${ progress }`
 		}
 
 		override progress_text() {

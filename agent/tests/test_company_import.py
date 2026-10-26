@@ -51,7 +51,6 @@ def test_import_builds_valid_profile(dataset, tmp_path):
     text = " ".join(f.statement for f in b.facts)
     assert "группу компаний (1 других" in text and "общих физлиц связана ещё с 1" in text
     assert "депозиты" in text and "Чего не знаем" in b.narrative
-    assert MockCompanyRepo(out).users("U_1")
 
 
 def test_import_refuses_unknown_and_existing(dataset, tmp_path):

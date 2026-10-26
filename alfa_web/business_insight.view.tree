@@ -7,62 +7,38 @@ $bog_agentalfa_alfa_web_business_insight $mol_list
 				client_news \feed
 				client_item null
 			title \← Все события
-		<= Badges $mol_view
-			sub /
-				<= Level $mol_view
-					attr * bog_agentalfa_alfa_web_business_card_tone <= tone \
-					sub / <= level \
-				<= Importance $mol_view
-					sub / <= importance \
-		<= Title $mol_view
-			sub / <= title \
+		<= Head $mol_view
+			sub <= head_sub /
 		<= Legend $mol_view
-			sub <= legend /
+			sub /
+				<= Legend_title $mol_view
+					sub / \Обозначения
+				<= Legend_items $mol_view
+					sub <= legend /
 		<= What $bog_agentalfa_alfa_web_business_section
 			title \Что произошло
 			content / <= What_claims $bog_agentalfa_alfa_web_business_claims
+				client <= client
+				index <= index
 				claims <= what /
-		<= Why $bog_agentalfa_alfa_web_business_section
-			title \Почему это важно для вашей компании
-			content / <= Why_claims $bog_agentalfa_alfa_web_business_claims
-				claims <= why /
 		<= Consequences $bog_agentalfa_alfa_web_business_section
-			title \Возможные последствия: риски и возможности
-			content / <= Consequences_claims $bog_agentalfa_alfa_web_business_claims
+			title \Риски и возможности
+			content / <= Consequences_claims $bog_agentalfa_alfa_web_business_risks
+				client <= client
+				index <= index
 				claims <= consequences /
-		<= Bank $bog_agentalfa_alfa_web_business_section
-			title \Как это оценивает Альфа-Банк
-			content <= bank_content /
 		<= Actions $bog_agentalfa_alfa_web_business_section
 			title \Что можно сделать
 			content /
 				<= Actions_list $mol_list
 					rows <= actions /
-				<= Offer $mol_view
-					sub /
-						<= Offer_text $mol_view
-							sub /
-								<= Offer_ad $mol_view
-									sub / \Предложение банка · реклама
-								<= Offer_title $mol_view
-									sub / <= offer_title \
-								<= Offer_body $mol_view
-									sub / <= offer_text \
-						<= Offer_button $mol_button_major
-							title \Оставить заявку
-							click? <=> offer_click? null
 		<= Sources $bog_agentalfa_alfa_web_business_section
 			title \На чём основан вывод
-			content /
-				<= Sources_list $mol_list
-					rows <= sources /
-				<= Basis $mol_expander
-					title <= basis_title \
-					content /
-						<= Basis_text $mol_view
-							sub / <= basis \
+			content / <= Basis $bog_agentalfa_alfa_web_business_basis
+				client <= client
+				index <= index
 		<= Ask $bog_agentalfa_alfa_web_business_section
-			title \Уточнить у аналитика
+			title \Уточнить
 			content /
 				<= Thread $mol_list
 					rows <= thread /
@@ -101,23 +77,19 @@ $bog_agentalfa_alfa_web_business_insight $mol_list
 					sub / <= feedback_done? \
 		<= Disclaimer $bog_agentalfa_alfa_web_business_disclaimer
 			client <= client
-	Origin* $mol_view
-		attr * bog_agentalfa_alfa_web_business_claims_origin <= origin_tone* \
-		sub / <= origin_title* \
-	No_bank $mol_view
-		sub / \По этому событию в аналитике банка позиции нет.
-	Bank_claims $bog_agentalfa_alfa_web_business_claims
-		claims <= bank /
+	Title $mol_view
+		sub / <= title \
+	Level $mol_view
+		attr * bog_agentalfa_alfa_web_business_card_tone <= tone \
+		sub / <= level \
+	Legend_item* $mol_view
+		sub /
+			<= Legend_chip* $bog_agentalfa_alfa_web_business_chip
+				kind <= legend_kind* \
+			<= Legend_label* $mol_view
+				sub / <= legend_label* \
 	Action* $mol_view
 		sub / <= action* \
-	Source* $mol_view
-		sub /
-			<= Source_link* $mol_link
-				uri <= source_uri* \
-				target \_blank
-				title <= source_title* \
-			<= Source_meta* $mol_view
-				sub / <= source_meta* \
 	Message* $mol_view
 		sub /
 			<= Message_question* $mol_view
@@ -125,6 +97,8 @@ $bog_agentalfa_alfa_web_business_insight $mol_list
 			<= Message_answer* $mol_view
 				sub / <= message_answer* \
 			<= Message_claims* $bog_agentalfa_alfa_web_business_claims
+				client <= client
+				index <= index
 				claims <= message_claims* /
 	Quick_ask* $mol_button_minor
 		title <= quick_title* \

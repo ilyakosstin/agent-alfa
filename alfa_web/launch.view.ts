@@ -18,12 +18,9 @@ namespace $.$$ {
 		}
 
 		override role_dict() {
-			const users = this.api().companies().find( c => c.id === this.company() )?.users ?? []
 			return {
 				'': 'Не указана',
-				... Object.fromEntries( this.meta().roles.map( role => [
-					role, `${ $bog_agentalfa_alfa_web_roles[ role ] ?? role }${ users.some( u => u.role === role ) ? ' — есть в компании' : '' }`,
-				] ) ),
+				... Object.fromEntries( this.meta().roles.map( role => [ role, $bog_agentalfa_alfa_web_roles[ role ] ?? role ] ) ),
 			}
 		}
 

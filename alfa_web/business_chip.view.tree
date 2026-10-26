@@ -1,0 +1,12 @@
+$bog_agentalfa_alfa_web_business_chip $mol_view
+	kind \news
+	label \
+	attr *
+		bog_agentalfa_alfa_web_business_chip_kind <= kind
+		title <= label
+	sub / <= Icon null
+	Icon_news $mol_icon_newspaper_variant_outline
+	Icon_bank $mol_icon_bank
+	Icon_company $mol_icon_domain
+	Icon_ai $mol_icon_robot_outline
+	Icon_source $mol_icon_open_in_new

@@ -1,19 +1,14 @@
 $bog_agentalfa_alfa_web_business_claims $mol_list
+	client $bog_agentalfa_alfa_web_business_client
+	index 0
 	claims /
 	Claim* $mol_view
 		sub <= claim_sub* /
-	Origin* $mol_view
-		attr * bog_agentalfa_alfa_web_business_claims_origin <= origin_tone* \
-		sub / <= origin_title* \
-	Text* $mol_view
-		sub / <= claim_text* \
-	Quote* $mol_expander
-		title \цитата
-		content /
-			<= Quote_text* $mol_view
-				sub / <= quote* \
-	Reasoning* $mol_expander
-		title \как получен вывод
-		content /
-			<= Reasoning_text* $mol_view
-				sub / <= reasoning* \
+	Chips* $bog_agentalfa_alfa_web_business_chips
+		kinds <= claim_kinds* /string
+	Text* $mol_text
+		text <= claim_text* \
+	Refs* $bog_agentalfa_alfa_web_business_refs
+		client <= client
+		index <= index
+		refs <= claim_refs* /string

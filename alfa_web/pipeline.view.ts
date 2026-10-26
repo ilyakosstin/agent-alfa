@@ -7,10 +7,8 @@ namespace $.$$ {
 		}
 
 		override tab_options() {
-			const unread = this.api().pipeline_status().unread_notifications
 			return {
-				feed: 'Лента сюжетов',
-				notes: unread ? `Уведомления (${ unread })` : 'Уведомления',
+				feed: 'Компании',
 				progress: 'Ход обработки',
 				cycles: 'Циклы',
 				settings: 'Настройки',
@@ -19,7 +17,6 @@ namespace $.$$ {
 
 		override content() {
 			switch( this.tab() ) {
-				case 'notes': return [ this.Notes() ]
 				case 'progress': return [ this.Progress() ]
 				case 'cycles': return [ this.Cycles() ]
 				case 'settings': return [ this.Settings() ]

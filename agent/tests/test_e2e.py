@@ -50,8 +50,8 @@ def test_prompt_contains_run_parameters(tmp_cfg):
     deps = make_deps(tmp_cfg, "U_5658", "cfo", question="Что с лизингом?", view="tags")
     from agent.agent import render_prompt
     p = render_prompt(deps)
-    assert "U_5658" in p and "cfo" in p and "«tags»" in p and "Вопрос пользователя: Что с лизингом?" in p
-    assert "{now}" not in p and "{company_id}" not in p and "{question_block}" not in p
+    assert "U_5658" in p and "Финансовый директор" in p and "финансовый директор" in p and "«tags»" in p and "Вопрос пользователя: Что с лизингом?" in p
+    assert "{now}" not in p and "{company_id}" not in p and "{question_block}" not in p and "{role_block}" not in p
     assert "2026-10-20T09:00" in p and "поисков: 5" in p
 
 
@@ -84,7 +84,7 @@ def test_retries_are_capped(tmp_cfg):
         part = resp.parts[0]
         if part.tool_name == info.output_tools[0].name:
             args = json.loads(json.dumps(part.args))
-            args["items"][0]["actions"] = []
+            args["items"][0]["consequences"][0]["applies"] = ""
             return ModelResponse(parts=[ToolCallPart(part.tool_name, args)])
         return resp
 

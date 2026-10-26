@@ -10,13 +10,14 @@ os.environ.setdefault("PYDANTIC_AI_NO_BANNER", "1")
 from .agent import ask_followup, run_digest  # noqa: E402
 from .config import load_config  # noqa: E402
 from .log import setup_console  # noqa: E402
+from .roles import role_ids  # noqa: E402
 from .formatting import format_answer, format_digest  # noqa: E402
 from .stub import stub_model  # noqa: E402
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="agent.run")
     ap.add_argument("--company", required=True)
-    ap.add_argument("--role", choices=["owner", "ceo", "cfo", "treasurer", "accountant", "other"])
+    ap.add_argument("--role", choices=role_ids())
     ap.add_argument("--question")
     ap.add_argument("--view", choices=["facts", "narrative", "tags", "raw"])
     ap.add_argument("--config")

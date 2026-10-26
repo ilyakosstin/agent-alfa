@@ -5,7 +5,7 @@ import pytest
 from pydantic_ai import ModelRetry
 
 from agent import tools as T
-from agent.schemas import BankFact, ChatAnswer, Claim, Digest, Insight
+from agent.schemas import BankFact, ChatAnswer, Claim, Digest, Insight, Step
 from agent.validators import check_chat, check_digest
 
 
@@ -27,7 +27,9 @@ def good_insight(**kw) -> Insight:
         what_happened=[Claim(text="Взнос растёт", origin="news_fact", refs=["article:8#chunk:0"],
                              quote="первоначальный взнос по льготной ипотеке повышается с 20% до 30%")],
         why_it_matters=[Claim(text="Компания строит жильё", origin="company_data", refs=["company:U_5658:f01"])],
-        consequences=[Claim(text="Спрос может упасть", origin="model_inference", refs=["article:8#chunk:1"])],
+        consequences=[Claim(text="Спрос может упасть", origin="model_inference", refs=["article:8#chunk:1"], applies="Компания строит жильё с ипотечными продажами", details=[
+            Step(text="Взнос растёт", origin="news_fact", refs=["article:8#chunk:0"], quote="первоначальный взнос по льготной ипотеке повышается с 20% до 30%"),
+            Step(text="Компания строит жильё", origin="company_data", refs=["company:U_5658:f01"])])],
         actions=["Пересмотреть график продаж"],
         bank_view=[Claim(text="Банк ждёт паузы", origin="alfa_view", refs=["alfa:alfa_rate_2026q4#p01"],
                          quote="Мы ожидаем, что Банк России сохранит ключевую ставку на уровне 14,0% до конца 2026 года")],
@@ -83,7 +85,6 @@ def test_six_questions_required(ready):
     assert "why_it_matters" in errs(ready, why_it_matters=[])
     assert "company_data" in errs(ready, why_it_matters=[Claim(text="x", origin="model_inference", refs=["article:8#chunk:0"])])
     assert "consequences" in errs(ready, consequences=[])
-    assert "actions" in errs(ready, actions=[])
     assert "basis" in errs(ready, basis=[])
 
 
@@ -92,7 +93,9 @@ QUOTE = "Мы ожидаем, что Банк России сохранит кл
 
 def with_bank_fact(**kw):
     fact = BankFact(text="Банк ждёт паузы по ставке", ref="alfa:alfa_rate_2026q4#p01", quote=QUOTE) if not kw else BankFact(**kw)
-    return [Claim(text="Спрос может упасть", origin="model_inference", refs=["article:8#chunk:1"], reasoning="Ставка не снизится", bank_facts=[fact])]
+    return [Claim(text="Спрос может упасть", origin="model_inference", refs=["article:8#chunk:1"], reasoning="Ставка не снизится", bank_facts=[fact], applies="Компания зависит от кредитных ставок", details=[
+        Step(text="Взнос растёт", origin="news_fact", refs=["article:8#chunk:0"], quote="первоначальный взнос по льготной ипотеке повышается с 20% до 30%"),
+        Step(text="Компания строит жильё", origin="company_data", refs=["company:U_5658:f01"])])]
 
 
 def test_bank_facts_in_consequences(ready):
@@ -146,3 +149,25 @@ def test_finalize_derives_bank_view_from_facts():
     it2 = good_insight(bank_view=[])
     derive_bank(it2)
     assert it2.no_bank_view
+
+
+def test_consequence_needs_two_to_five_steps(ready):
+    c = Claim(text="Спрос может упасть", origin="model_inference", refs=["article:8#chunk:1"])
+    assert "от 2 до 5 шагов" in errs(ready, consequences=[c])
+
+
+def test_consequence_needs_applicability_to_company(ready):
+    c = good_insight().consequences[0].model_copy(update={"applies": ""})
+    assert "applies" in errs(ready, consequences=[c])
+    no_company = good_insight().consequences[0].model_copy(update={"details": good_insight().consequences[0].details[:1] * 2})
+    assert "company_data" in errs(ready, consequences=[no_company])
+
+
+def test_empty_actions_allowed(ready):
+    assert errs(ready, actions=[]) == ""
+
+
+def test_at_most_six_consequences(ready):
+    c = good_insight().consequences[0]
+    assert "не больше 6" in errs(ready, consequences=[c] * 7)
+    assert "не больше 6" not in errs(ready, consequences=[c] * 6)

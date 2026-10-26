@@ -18,12 +18,11 @@ def test_create_company_roundtrip(cfg, tmp_path):
     d = _data(cfg, tmp_path)
     cid = create_company(d, NewCompany(name="ТехноМаш Урал", okved_code="25.62", okved_name="Металлообработка",
                                        revenue_mln_rub=3200, products=["LOA", "LEA"], drivers=["metals"],
-                                       trade_countries=["китай"], users=[{"name": "CEO", "role": "ceo"}]))
+                                       trade_countries=["китай"]))
     assert cid == "U_M1"
     b = MockCompanyRepo(d).get(cid)
     assert b.tags.okved_sections == ["C"] and b.tags.size == "large" and b.tags.trade_countries == ["КИТАЙ"]
     assert "FOREIGN_TRADE" in b.tags.products and len(b.facts) >= 6
-    assert yaml.safe_load((d / "companies/users.yaml").read_text())[cid][0]["role"] == "ceo"
     assert create_company(d, NewCompany(name="Вторая", okved_code="62.01", okved_name="ПО", revenue_mln_rub=100)) == "U_M2"
 
 
@@ -112,8 +111,14 @@ def test_client_endpoints(cfg, tmp_path, monkeypatch):
     res = run_digest(c, "U_5658", "cfo", model=stub_model("U_5658"), run_id="20990101_000000_U_5658")
     monkeypatch.setattr(S, "cfg", c)
     cl = TestClient(S.app)
-    r = cl.get("/api/client/U_5658/latest", params={"role": "cfo"}).json()
-    assert r["run_id"] == res.run_id and r["digest"]["items"]
+
+    class Ready:                                   # подборку берём из фоновой обработки: готовые сюжеты с быстрым анализом
+        def ready_items(self, cid):
+            return [{"insight": it.model_dump(mode="json"), "story_id": f"ev_{i}", "S": 0.8, "updated": "2026-10-20T10:00:00", "run_id": res.run_id}
+                    for i, it in enumerate(res.digest.items)] if cid == "U_5658" else []
+    monkeypatch.setattr(S, "PIPELINE", Ready())
+    r = cl.get("/api/client/U_5658/latest").json()
+    assert r["run_id"] == res.run_id and r["digest"]["items"] and r["digest"]["items"][0]["story_id"] == "ev_0" and r["digest"]["items"][0]["card"]
     assert cl.get("/api/client/U_1941/latest").status_code == 404
     refs = r["digest"]["items"][0]["sources"]
     src = cl.get("/api/client/sources", params={"refs": ",".join(refs)}).json()

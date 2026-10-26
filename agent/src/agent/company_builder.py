@@ -12,7 +12,6 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, Field
 
-from .schemas import UserRole
 
 DIV = [(1, 3, "A"), (5, 9, "B"), (10, 33, "C"), (35, 35, "D"), (36, 39, "E"), (41, 43, "F"), (45, 47, "G"),
        (49, 53, "H"), (55, 56, "I"), (58, 63, "J"), (64, 66, "K"), (68, 68, "L"), (69, 75, "M"), (77, 82, "N"),
@@ -24,11 +23,6 @@ PRODUCT_NAMES = {"LOA": "кредиты", "LEA": "лизинг", "DEP": "деп�
                  "FACTORING": "факторинг", "RKO": "РКО", "ZPP": "зарплатный проект"}
 OWNERSHIP_OKFS = {"private": "ЧАСТНАЯ СОБСТВЕННОСТЬ", "state": "ГОСУДАРСТВЕННАЯ СОБСТВЕННОСТЬ",
                   "foreign_capital": "ИНОСТРАННАЯ СОБСТВЕННОСТЬ"}
-
-
-class UserIn(BaseModel):
-    name: str
-    role: UserRole
 
 
 class NewCompany(BaseModel):
@@ -51,7 +45,6 @@ class NewCompany(BaseModel):
     weak: str = ""
     suppliers_by_okved: dict[str, float] = {}
     buyers_by_okved: dict[str, float] = {}
-    users: list[UserIn] = []
 
 
 def section(code: str) -> str | None:
@@ -151,9 +144,4 @@ def create_company(data_dir: Path, c: NewCompany) -> str:
     w("counterparties.json", cp)
     w("facts.json", _facts(cid, c, sec, tier, cp))
     (out / "narrative.md").write_text(_narrative(c, cp), encoding="utf-8")
-    users_path = cdir / "users.yaml"
-    users = yaml.safe_load(users_path.read_text(encoding="utf-8")) or {}
-    roles = c.users or [UserIn(name="Генеральный директор", role="ceo"), UserIn(name="Финансовый директор", role="cfo")]
-    users[cid] = [{"user_id": f"{cid}_u{i}", "name": u.name, "role": u.role} for i, u in enumerate(roles, 1)]
-    users_path.write_text(yaml.safe_dump(users, allow_unicode=True, sort_keys=False), encoding="utf-8")
     return cid

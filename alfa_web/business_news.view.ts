@@ -3,12 +3,17 @@ namespace $.$$ {
 	export class $bog_agentalfa_alfa_web_business_news extends $.$bog_agentalfa_alfa_web_business_news {
 
 		override sub() {
-			return [ this.Head(), this.client().items().length ? this.Cards() : this.Empty(), this.Refresh() ]
+			return [ this.Head(), this.client().items().length ? this.Cards() : this.Empty() ]
+		}
+
+		override subtitle() {
+			const role = this.client().role()
+			return [ this.client().company()?.name ?? '', role === 'other' ? 'Общая аналитика' : `Для ${ this.client().role_info().for }` ].join( ' · ' )
 		}
 
 		override all_title() {
 			const count = this.client().items().length
-			return count ? `Все события (${ count })` : 'Все события'
+			return count > 3 ? `Вся аналитика (${ count })` : 'Вся аналитика'
 		}
 
 		override cards() {

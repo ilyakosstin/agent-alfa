@@ -3,8 +3,12 @@ $bog_agentalfa_alfa_web_pipeline_status $mol_list
 	rows /
 		<= Head $mol_view
 			sub <= head /
+		<= Updated $mol_view
+			sub / <= updated_text \
 		<= Now $mol_view
 			sub / <= now_text \
+		<= Steps $mol_view
+			sub <= steps /
 		<= Progress $mol_view
 			sub / <= progress_text \
 		<= Stats $mol_view
@@ -15,7 +19,7 @@ $bog_agentalfa_alfa_web_pipeline_status $mol_list
 					title <= enabled_title \
 					checked? <=> enabled? false
 				<= Run $mol_button_major
-					title \▶ Запустить цикл сейчас
+					title \⟳ Обновить новости сейчас
 					enabled <= run_enabled true
 					click? <=> run? null
 				<= Cancel $mol_button_minor
@@ -28,6 +32,10 @@ $bog_agentalfa_alfa_web_pipeline_status $mol_list
 			sub / <= error? \
 		<= Hint $mol_view
 			sub / <= hint \
+	Step* $mol_view
+		attr *
+			bog_agentalfa_alfa_web_pipeline_status_step_state <= step_state* \
+		sub / <= step_text* \
 	Tag* $bog_agentalfa_alfa_web_tag
 		text <= tag_text* \
 		tone <= tag_tone* \

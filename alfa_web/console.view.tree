@@ -1,4 +1,5 @@
 $bog_agentalfa_alfa_web_console $mol_book2_catalog
+	page_title \Консоль разработчика
 	param \section
 	menu_title \Агент новостей
 	api $bog_agentalfa_alfa_web_api
@@ -30,6 +31,8 @@ $bog_agentalfa_alfa_web_console $mol_book2_catalog
 					sub / <= llm_text \
 	spreads *
 		pipeline <= Pipeline $bog_agentalfa_alfa_web_pipeline
+			api <= api
+		update <= Update $bog_agentalfa_alfa_web_update
 			api <= api
 		kb <= Kb $bog_agentalfa_alfa_web_kb
 			api <= api

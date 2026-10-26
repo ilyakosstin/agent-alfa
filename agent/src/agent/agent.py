@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 from dataclasses import dataclass
 from datetime import datetime
@@ -16,11 +17,13 @@ from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import UsageLimits
 
 from .config import ROOT, Config, Env, load_config, load_scoring
+from .cardmeta import make_cards
 from .deps import AgentDeps, Counters, Trace
 from .finalize import finalize_digest
 from .formatting import format_answer, format_digest
 from .log import log, log_messages, log_response, run_log
 from .repos.api import ApiNewsRepo
+from .roles import ROLES, role_prompt
 from .repos.mock import MockAlfaKB, MockCompanyRepo, MockMacroRepo, MockNewsRepo, MockWebSearch
 from .repos.rag import RagAlfaKB
 from .schemas import ChatAnswer, Digest
@@ -88,17 +91,20 @@ def render_prompt(deps: AgentDeps, chat: bool = False) -> str:
     c = deps.cfg
     vals = {
         "{now}": deps.now.isoformat(timespec="minutes"), "{company_id}": deps.company_id,
-        "{user_role}": deps.user_role or "не указана", "{company_view}": deps.company_view,
+        "{user_role}": ROLES[deps.user_role]["title"] if deps.user_role in ROLES else "не указана", "{company_view}": deps.company_view,
         "{window_days}": str(c.digest.window_days), "{max_items}": str(c.digest.max_items),
         "{searches_left}": str(c.limits.max_web_searches - deps.counters.web_searches),
         "{fetches_left}": str(c.limits.max_web_fetches - deps.counters.web_fetches),
         "{question_block}": f"Вопрос пользователя: {deps.question}" if deps.question else "",
+        "{role_block}": "" if deps.mode == "quick" else f"## Роль пользователя\n{role_prompt(deps.user_role)}",
     }
     text = (PROMPTS / "system.md").read_text(encoding="utf-8")
     if chat:
         text += (PROMPTS / "chat.md").read_text(encoding="utf-8")
     elif deps.mode == "quick":
         text += (PROMPTS / "quick.md").read_text(encoding="utf-8")
+    elif deps.mode == "deep":
+        text += (PROMPTS / "deep.md").read_text(encoding="utf-8")
     for k, v in vals.items():
         text = text.replace(k, v)
     return text
@@ -224,6 +230,17 @@ def run_digest(cfg: Config, company_id: str, role: str | None = None, question: 
             raise
         log_messages(res.all_messages())
         digest = finalize_digest(deps, res.output)
+        card_cost = 0.0
+        # карточки главного экрана: дешёвая модель, одним вызовом на весь дайджест
+        helper = None
+        if model is None:
+            with contextlib.suppress(RuntimeError):
+                helper = make_model(cfg.models.helper)
+        cards, card_usage = make_cards(digest.items, helper)
+        for it, c in zip(digest.items, cards):
+            it.card = c
+        if card_usage:
+            card_cost = _usage_dict(cfg, card_usage)["cost_rub_estimate"]
         for it in digest.items:
             log.info("пункт: %s [importance %.2f] %s", it.title, it.importance, ", ".join(it.sources))
         for s_ in digest.considered_but_skipped:
@@ -244,7 +261,7 @@ def run_digest(cfg: Config, company_id: str, role: str | None = None, question: 
                  **prev_meta}, ensure_ascii=False, indent=2), encoding="utf-8")
             (run_dir / "usage.json").write_text(json.dumps(usage, ensure_ascii=False, indent=2), encoding="utf-8")
     if model is None:
-        _add_spent(cfg, usage["cost_rub_estimate"])
+        _add_spent(cfg, usage["cost_rub_estimate"] + card_cost)
     return RunResult(run_id, digest, deps, usage, res.all_messages())
 
 

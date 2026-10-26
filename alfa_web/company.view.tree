@@ -3,15 +3,10 @@ $bog_agentalfa_alfa_web_company $mol_page
 	id \
 	title <= name \
 	tools /
-		<= Launch $mol_link
-			arg <= launch_arg *
-			sub / \Запустить анализ новостей →
 		<= Close $mol_link
 			arg * company null
 			sub / <= Close_icon $mol_icon_close
 	body /
-		<= Users $mol_view
-			sub <= users /
 		<= Tabs $mol_switch
 			value? <=> tab? \narrative
 			options *
@@ -54,5 +49,3 @@ $bog_agentalfa_alfa_web_company $mol_page
 				sub / <= raw_value* \
 			<= Raw_hint* $mol_view
 				sub / <= raw_hint* \
-	User* $bog_agentalfa_alfa_web_tag
-		text <= user_text* \

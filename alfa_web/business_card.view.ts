@@ -10,16 +10,21 @@ namespace $.$$ {
 			return { client_news: 'item', client_item: String( this.index() ) }
 		}
 
-		override sub() {
-			return [ this.Badges(), this.Title(), ... this.lead() ? [ this.Lead() ] : [], this.Sources() ]
+		override Icon() {
+			const icons: Record< string, $mol_view > = {
+				logistics: this.Icon_logistics(), ship: this.Icon_ship(), bank: this.Icon_bank(), chart: this.Icon_chart(),
+				currency: this.Icon_currency(), shield: this.Icon_shield(), factory: this.Icon_factory(), world: this.Icon_world(),
+				fuel: this.Icon_fuel(), people: this.Icon_people(), law: this.Icon_law(), news: this.Icon_news(),
+			}
+			return icons[ this.item().card?.icon ?? 'news' ] ?? this.Icon_news()
 		}
 
-		override badges() {
-			return [ this.Level(), ... this.item().no_bank_view ? [] : [ this.Bank() ] ]
+		override marks() {
+			return [ ... this.tone() === 'hi' ? [ this.Level(), this.Dot() ] : [] ]
 		}
 
 		override level() {
-			return $bog_agentalfa_alfa_web_business_level( this.item().importance )[ 0 ]
+			return 'Важно'
 		}
 
 		override tone() {
@@ -27,16 +32,12 @@ namespace $.$$ {
 		}
 
 		override title() {
-			return this.item().title
+			return this.item().card?.headline || this.item().title
 		}
 
 		override lead() {
 			const item = this.item()
-			return ( item.consequences[ 0 ] ?? item.why_it_matters[ 0 ] )?.text ?? ''
-		}
-
-		override sources_text() {
-			return `Источников: ${ this.item().sources.length }`
+			return item.card?.hint || ( item.consequences[ 0 ] ?? item.why_it_matters[ 0 ] )?.text || ''
 		}
 
 	}

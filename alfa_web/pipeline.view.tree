@@ -13,8 +13,6 @@ $bog_agentalfa_alfa_web_pipeline $mol_book2
 					rows <= content /
 	Feed $bog_agentalfa_alfa_web_pipeline_feed
 		api <= api
-	Notes $bog_agentalfa_alfa_web_pipeline_notes
-		api <= api
 	Progress $bog_agentalfa_alfa_web_pipeline_progress
 		api <= api
 	Cycles $bog_agentalfa_alfa_web_pipeline_cycles

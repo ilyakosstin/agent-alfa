@@ -162,3 +162,74 @@ def test_story_is_not_processed_twice_for_company(pl):
     assert {k: pl.item(second[k]["id"])["quick_run_id"] for k in runs} == runs            # быстрый анализ того же сюжета не повторялся
     assert len(pl.notifications(limit=1000)) == notes                                      # и уведомления не дублируются
     assert pl.db.q("SELECT COUNT(*) n FROM (SELECT 1 FROM items GROUP BY company_id, story_id HAVING COUNT(*) > 1)")[0]["n"] == 0
+
+
+def test_agents_limit_and_activity_priority(pl):
+    assert pl.settings().max_agents == 1                         # по умолчанию один фоновый агент (1–3, config.yaml → pipeline.max_agents)
+    assert pl.settings().max_total_agents == 5                   # всего агентов, включая agent run пользователей, не больше пяти
+    assert pl.by_activity(["A", "B", "C"]) == ["A", "B", "C"]    # без заходов порядок исходный
+    pl.visit("C"); pl.visit("C"); pl.visit("B")
+    assert pl.by_activity(["A", "B", "C"]) == ["C", "B", "A"]    # активнее — раньше
+    assert pl.status()["visits"] == {"C": 2, "B": 1}
+
+
+def test_quick_runs_at_most_max_agents_at_once(pl, monkeypatch):
+    import threading
+    active, peak, lock = [0], [0], threading.Lock()
+    real = pl.run_agent
+
+    def slow(*a, **k):
+        with lock:
+            active[0] += 1
+            peak[0] = max(peak[0], active[0])
+        time.sleep(0.4)
+        try:
+            return real(*a, **k)
+        finally:
+            with lock:
+                active[0] -= 1
+    pl.run_agent = slow
+    pl.update_settings({"max_agents": 1})
+    pl.launch("manual")
+    wait_idle(pl)
+    assert peak[0] <= 1
+    server.PIPELINE = pl                                         # пользователь видит только уже разобранные сюжеты: с карточкой, ссылкой на прогон и id сюжета
+    got = server.client_latest("U_5658")
+    assert got["digest"]["items"] and all(i["card"]["headline"] and i["run_id"] and i["story_id"] for i in got["digest"]["items"])
+
+
+def test_client_latest_waits_until_ready(pl):
+    from fastapi import HTTPException
+    server.PIPELINE = pl
+    with pytest.raises(HTTPException) as e:
+        server.client_latest("U_5658")
+    assert e.value.status_code == 404
+
+
+def test_deep_run_rules_and_result(pl, monkeypatch):
+    """Agent run по кнопке: один на пользователя, потолок агентов, результат с совокупным анализом по постоянной ссылке (run_id)."""
+    from fastapi import HTTPException
+    server.PIPELINE = pl
+    monkeypatch.setattr(server, "cfg", pl.cfg)
+    body = server.DeepDigestIn(user_id="user-aaaa-1", role="cfo")
+    with pytest.raises(HTTPException) as e:                              # подборка ещё не готова
+        server.client_deep_start("U_5658", body)
+    assert e.value.status_code == 422 and server.client_user_run("user-aaaa-1") == {"state": "none"}
+    pl.launch("manual")
+    wait_idle(pl)
+    run_id = server.client_deep_start("U_5658", body)["run_id"]
+    assert server.client_user_run("user-aaaa-1")["run_id"] == run_id
+    with pytest.raises(HTTPException) as e:                              # второй agent run того же пользователя
+        server.client_deep_start("U_5658", body)
+    assert e.value.status_code == 409
+    pl.update_settings({"max_total_agents": 1})                          # потолок исчерпан фоновыми агентами
+    with pytest.raises(HTTPException) as e:
+        server.client_deep_start("U_5658", server.DeepDigestIn(user_id="user-bbbb-2"))
+    assert e.value.status_code == 429
+    for _ in range(1200):
+        got = server.client_run(run_id)
+        if got["state"] != "running":
+            break
+        time.sleep(0.5)
+    assert got["state"] == "done", [x["msg"] for x in server.STATES[run_id].events if x.get("level") == "error"]
+    assert got["overall"] and got["user_id"] == "user-aaaa-1" and got["story_ids"]

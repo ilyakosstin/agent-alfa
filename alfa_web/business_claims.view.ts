@@ -10,33 +10,23 @@ namespace $.$$ {
 			return this.list().map( ( _, index ) => this.Claim( index ) )
 		}
 
+		// значок происхождения — перед текстом, источники (новость, материал Альфа-Банка) — после; цитат и технических обозначений пользователю не показываем
 		override claim_sub( index: number ) {
+			return [ this.Chips( index ), this.Text( index ), ... this.claim_refs( index ).length && $bog_agentalfa_alfa_web_business_ref_keys( this.client().sources( this.index() ), this.claim_refs( index ) ).length ? [ this.Refs( index ) ] : [] ]
+		}
+
+		override claim_kinds( index: number ) {
 			const claim = this.list()[ index ]
-			return [
-				this.Origin( index ), this.Text( index ),
-				... claim.quote ? [ this.Quote( index ) ] : [],
-				... claim.reasoning ? [ this.Reasoning( index ) ] : [],
-			]
+			return claim.origin === 'model_inference' ? [ 'ai', ... $bog_agentalfa_alfa_web_business_kinds( claim ).filter( kind => kind !== 'ai' ) ] : $bog_agentalfa_alfa_web_business_kinds( claim )
 		}
 
-		override origin_tone( index: number ) {
-			return $bog_agentalfa_alfa_web_business_origins[ this.list()[ index ].origin ]?.[ 1 ] ?? ''
-		}
-
-		override origin_title( index: number ) {
-			return $bog_agentalfa_alfa_web_business_origins[ this.list()[ index ].origin ]?.[ 0 ] ?? ''
+		override claim_refs( index: number ) {
+			const claim = this.list()[ index ]
+			return [ ... claim.refs ?? [], ... ( claim.bank_facts ?? [] ).map( f => f.ref ) ]
 		}
 
 		override claim_text( index: number ) {
-			return this.list()[ index ].text
-		}
-
-		override quote( index: number ) {
-			return `«${ this.list()[ index ].quote }»`
-		}
-
-		override reasoning( index: number ) {
-			return this.list()[ index ].reasoning ?? ''
+			return $bog_agentalfa_alfa_web_business_clean( this.list()[ index ].text )
 		}
 
 	}

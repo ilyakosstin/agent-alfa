@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, model_validator
 # --------------------------------------------------------------------------- ответ агента (SPEC §5)
 
 Origin = Literal["news_fact", "alfa_view", "company_data", "model_inference"]
-UserRole = Literal["owner", "ceo", "cfo", "treasurer", "accountant", "other"]
+UserRole = Literal["owner", "ceo", "cfo", "accountant", "treasurer", "clevel", "other"]
 
 
 class BankFact(BaseModel):
@@ -18,6 +18,15 @@ class BankFact(BaseModel):
     text: str = Field(description="Кратко (до ~12 слов): какой факт из позиции банка использован")
     ref: str = Field(description='"alfa:<doc>#pNN" — абзац базы знаний, полученный через search_alfa_kb/get_alfa_doc')
     quote: str = Field(description="Дословная цитата — целое предложение из этого абзаца")
+
+
+class Step(BaseModel):
+    """Шаг рассуждения внутри последствия: короткий пересказ (не цитата) + откуда взят. Цитата нужна только для проверки кодом."""
+    text: str = Field(description="Короткий пересказ своими словами, одна мысль; не копируй цитату")
+    origin: Origin
+    refs: list[str] = Field(default_factory=list, description='те же форматы ссылок, что у Claim')
+    quote: str | None = Field(None, description="Дословная цитата — целое предложение; обязательна для news_fact и alfa_view; пользователю не показывается")
+    reasoning: str | None = Field(None, description="Для model_inference: как этот шаг следует из refs")
 
 
 class Claim(BaseModel):
@@ -32,6 +41,18 @@ class Claim(BaseModel):
     reasoning: str | None = Field(None, description="Для model_inference: 1–2 предложения, как вывод получен из refs")
     bank_facts: list[BankFact] = Field(default_factory=list,
                                        description="Для model_inference: факты из позиции банка, на которых основан вывод (пусто, если позиция не использована)")
+    applies: str = Field("", description="Только у последствий: одно короткое предложение — почему это риск или возможность именно для этой компании "
+                                         "(опирайся на её профиль: продукты, отрасль, ВЭД, контрагентов); без ссылок и идентификаторов")
+    details: list[Step] = Field(default_factory=list,
+                                description="Только у последствий (consequences): от 2 до 5 шагов подробного вывода — из чего следует это последствие; "
+                                            "по нажатию на последствие пользователь видит эти шаги")
+
+
+class Card(BaseModel):
+    """Карточка новости на главном экране: считается заранее дешёвой моделью (agent/cardmeta.py)."""
+    icon: str
+    headline: str = Field(description="Тезис, до 8 слов")
+    hint: str = Field(description="Что сделать / на что обратить внимание, до 8 слов")
 
 
 class Insight(BaseModel):
@@ -50,6 +71,7 @@ class Insight(BaseModel):
     llm_confidence: float = Field(ge=0, le=1)
     importance: float = Field(0, description="Считает код, не модель")
     importance_breakdown: dict[str, float] = Field(default_factory=dict)
+    card: Card | None = Field(None, description="Считает код дешёвой моделью, не агент")
 
 
 class SkippedItem(BaseModel):
@@ -63,6 +85,8 @@ class Digest(BaseModel):
     question: str | None = None
     generated_at: datetime | None = None
     items: list[Insight]
+    overall: list[Claim] = Field(default_factory=list, description="Только в глубоком дайджесте: совокупное влияние сюжетов на бизнес и возможности, "
+                                                                    "которые они дают вместе (1–6 атомарных утверждений)")
     considered_but_skipped: list[SkippedItem] = Field(default_factory=list)
     data_gaps: list[str] = Field(default_factory=list)
     disclaimer: str = "Аналитика не является инвестиционной рекомендацией."

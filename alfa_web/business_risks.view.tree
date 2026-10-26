@@ -1,0 +1,32 @@
+$bog_agentalfa_alfa_web_business_risks $mol_list
+	client $bog_agentalfa_alfa_web_business_client
+	index 0
+	claims /
+	Risk* $mol_expander
+		label <= risk_label* /
+			<= Risk_chips* $bog_agentalfa_alfa_web_business_chips
+				kinds <= risk_kinds* /string
+			<= Risk_body* $mol_view
+				sub /
+					<= Risk_text* $mol_text
+						text <= risk_text* \
+					<= Risk_applies* $mol_text
+						text <= risk_applies* \
+		content <= risk_steps* /
+	Step* $mol_view
+		sub <= step_sub* /
+	Step_chips* $bog_agentalfa_alfa_web_business_chips
+		kinds <= step_kinds* /string
+	Step_text* $mol_text
+		text <= step_text* \
+	Step_link* $mol_link
+		uri <= step_url* \
+		target \_blank
+		hint \Открыть новость в новом окне
+		sub / <= Step_link_text* $mol_text
+			text <= step_text* \
+	Step_alfa* $mol_button_minor
+		hint \Показать выдержку из материала Альфа-Банка
+		click? <=> step_alfa_open*? null
+		sub / <= Step_alfa_text* $mol_text
+			text <= step_text* \

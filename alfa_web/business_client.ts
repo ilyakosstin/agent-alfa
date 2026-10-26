@@ -3,8 +3,12 @@ namespace $ {
 	export type $bog_agentalfa_alfa_web_business_claim = {
 		text: string
 		origin: 'news_fact' | 'alfa_view' | 'company_data' | 'model_inference'
-		quote: string | null
-		reasoning: string | null
+		refs?: string[]
+		quote?: string | null
+		reasoning?: string | null
+		applies?: string
+		bank_facts?: { ref: string }[]
+		details?: $bog_agentalfa_alfa_web_business_claim[]
 	}
 
 	export type $bog_agentalfa_alfa_web_business_insight_dto = {
@@ -18,6 +22,24 @@ namespace $ {
 		actions: string[]
 		sources: string[]
 		basis: string[]
+		story_id?: string
+		run_id?: string | null
+		card?: { icon: string, headline: string, hint: string } | null
+	}
+
+	export type $bog_agentalfa_alfa_web_business_run_state = {
+		state: 'none' | 'running' | 'done' | 'error' | 'expired'
+		run_id?: string
+		company_id?: string
+		at?: string
+		story_ids?: string[]
+		percent?: number
+		stage?: string
+		actions?: { emoji: string, text: string, count: number }[]
+		overall?: $bog_agentalfa_alfa_web_business_claim[]
+		sources?: string[]
+		items?: number
+		chat?: $bog_agentalfa_alfa_web_business_chat[]
 	}
 
 	export type $bog_agentalfa_alfa_web_business_chat = {
@@ -45,7 +67,6 @@ namespace $ {
 		name: string
 		okved: string
 		products: string[]
-		users: { role: string, name: string }[]
 	}
 
 	export type $bog_agentalfa_alfa_web_business_source = {
@@ -57,13 +78,64 @@ namespace $ {
 		published_at?: string
 	}
 
-	export const $bog_agentalfa_alfa_web_business_roles: Record< string, string > = {
-		owner: 'Собственник',
-		ceo: 'Генеральный директор',
-		cfo: 'Финансовый директор',
-		treasurer: 'Казначей',
-		accountant: 'Главный бухгалтер',
-		other: 'Сотрудник',
+	export type $bog_agentalfa_alfa_web_business_role = { id: string, title: string, for: string, hint: string }
+
+	// значки происхождения: цвет + простая иконка, без текста (расшифровка — в легенде над статьёй)
+	export const $bog_agentalfa_alfa_web_business_kind_titles: Record< string, string > = {
+		news: 'Новость', bank: 'Позиция Альфа-Банка', company: 'Ваши данные', ai: 'Вывод AI', source: 'Ссылка на источник новости',
+	}
+
+	// какие источники использованы в утверждении: по ссылкам (в том числе в шагах вывода) и фактам банка; нет ссылок — вывод ИИ
+	export function $bog_agentalfa_alfa_web_business_kinds( claim: $bog_agentalfa_alfa_web_business_claim ): string[] {
+		const refs = [ ... claim.refs ?? [], ... ( claim.bank_facts ?? [] ).map( f => f.ref ), ... ( claim.details ?? [] ).flatMap( d => d.refs ?? [] ) ]
+		const kinds = new Set< string >()
+		if( claim.origin === 'alfa_view' ) kinds.add( 'bank' )
+		if( claim.origin === 'company_data' ) kinds.add( 'company' )
+		if( claim.origin === 'news_fact' ) kinds.add( 'news' )
+		for( const ref of refs ) {
+			if( ref.startsWith( 'article:' ) || ref.startsWith( 'web:' ) ) kinds.add( 'news' )
+			else if( ref.startsWith( 'alfa:' ) ) kinds.add( 'bank' )
+			else if( ref.startsWith( 'company:' ) ) kinds.add( 'company' )
+		}
+		return kinds.size ? [ ... kinds ] : [ 'ai' ]
+	}
+
+	// пользователю не показываем технические обозначения источников (article:12#chunk:3 и т. п.)
+	export function $bog_agentalfa_alfa_web_business_clean( text: string ): string {
+		return text.replace( /\s*\(?\s*\b(?:article|web|alfa|company|macro):[^\s,;)\]]+\s*\)?/g, '' ).replace( /\s+([.,;:!?])/g, '$1' ).trim()
+	}
+
+	// источники утверждения для чипов: новость (ссылка на страницу, если известна) и материал Альфа-Банка (всплывающее окно) — по одному на документ
+	export function $bog_agentalfa_alfa_web_business_ref_keys( sources: { ref: string, url?: string }[], refs: readonly string[] = [] ): string[] {
+		const keys: string[] = []
+		const docs = new Set< string >()
+		for( const ref of refs ) {
+			const base = ref.split( '#' )[ 0 ]
+			if( ref.startsWith( 'alfa:' ) ) {
+				if( docs.has( base ) ) continue
+				docs.add( base )
+				keys.push( `a:${ ref }` )
+			} else if( ( ref.startsWith( 'article:' ) || ref.startsWith( 'web:' ) ) && sources.some( s => s.ref === base && s.url ) && !keys.includes( `n:${ base }` ) ) {
+				keys.push( `n:${ base }` )
+			}
+		}
+		return keys
+	}
+
+	// все источники, использованные в анализе: основные, ссылки утверждений, шагов вывода и фактов банка (без #фрагмента)
+	export function $bog_agentalfa_alfa_web_business_item_refs( item: $bog_agentalfa_alfa_web_business_insight_dto ): string[] {
+		const claims = [ ... item.what_happened, ... item.why_it_matters, ... item.consequences, ... item.consequences.flatMap( c => c.details ?? [] ) ]
+		const refs = [ ... item.sources, ... item.basis, ... claims.flatMap( c => [ ... c.refs ?? [], ... ( c.bank_facts ?? [] ).map( f => f.ref ) ] ) ]
+		return [ ... new Set( refs.map( ref => ref.split( '#' )[ 0 ] ) ) ]
+	}
+
+	// ссылка на страницу первоисточника новости по ссылкам утверждения (article:12#chunk:3 → article:12)
+	export function $bog_agentalfa_alfa_web_business_url( sources: { ref: string, url?: string }[], refs: string[] = [] ): string {
+		for( const ref of refs ) {
+			const found = sources.find( source => source.ref === ref.split( '#' )[ 0 ] && source.url )
+			if( found ) return found.url!
+		}
+		return ''
 	}
 
 	export const $bog_agentalfa_alfa_web_business_origins: Record< string, [ string, string ] > = {
@@ -73,19 +145,11 @@ namespace $ {
 		model_inference: [ 'Вывод AI', 'ai' ],
 	}
 
+	// пользователю показывается только «Очень важно» (без числа и других градаций)
 	export function $bog_agentalfa_alfa_web_business_level( importance: number ): [ string, string ] {
-		if( importance >= 0.7 ) return [ 'Высокая важность', 'hi' ]
-		if( importance >= 0.5 ) return [ 'Средняя важность', 'mid' ]
-		return [ 'Фон', 'lo' ]
-	}
-
-	export function $bog_agentalfa_alfa_web_business_offer( item: $bog_agentalfa_alfa_web_business_insight_dto ) {
-		const text = [ item.title, ... item.actions, ... item.consequences.map( c => c.text ) ].join( ' ' ).toLowerCase()
-		if( /ставк|кредит|лизинг|рефинанс/.test( text ) ) return { title: 'Кредит с фиксированной ставкой', text: 'Обсудить с менеджером фиксацию ставки или рефинансирование текущего долга.' }
-		if( /курс|юан|доллар|валют|пошлин|импорт|экспорт|вэд/.test( text ) ) return { title: 'Валютный контроль и хеджирование', text: 'Подобрать инструменты защиты от колебаний курса и сопровождение ВЭД.' }
-		if( /госзак|тендер|гарант|контракт/.test( text ) ) return { title: 'Банковская гарантия', text: 'Оформить гарантию для участия в торгах и исполнения контрактов.' }
-		if( /депозит|ликвидн|остат/.test( text ) ) return { title: 'Депозит для бизнеса', text: 'Разместить временно свободные средства под фиксированную ставку.' }
-		return { title: 'Персональный менеджер', text: 'Обсудить последствия события для компании с менеджером банка.' }
+		if( importance >= 0.7 ) return [ 'Очень важно', 'hi' ]
+		if( importance >= 0.5 ) return [ '', 'mid' ]
+		return [ '', 'lo' ]
 	}
 
 	export class $bog_agentalfa_alfa_web_business_client extends $mol_object {
@@ -127,30 +191,58 @@ namespace $ {
 			return this.companies().find( c => c.id === this.company_id() ) ?? null
 		}
 
+		// фиксированный набор ролей одинаков для всех компаний (GET /roles)
 		roles() {
-			return this.company()?.users.map( user => user.role ) ?? []
+			return this.json< $bog_agentalfa_alfa_web_business_role[] >( '/roles' )
+		}
+
+		role_info( id = this.role() ) {
+			return this.roles().find( r => r.id === id ) ?? this.roles().find( r => r.id === 'other' )!
+		}
+
+		// открытый во всплывающем окне материал Альфа-Банка (alfa:<документ>#<абзац>)
+		@ $mol_mem
+		kb_ref( next?: string ) {
+			return next ?? ''
+		}
+
+		@ $mol_mem
+		logged( next?: boolean ) {
+			return this.$.$mol_state_local.value( 'bog_agentalfa_alfa_web_business_logged', next === undefined ? undefined : next ? '1' : null ) === '1'
 		}
 
 		@ $mol_mem
 		role( next?: string ) {
 			const stored = this.$.$mol_state_local.value( 'bog_agentalfa_alfa_web_business_role', next ) as string | null
-			const roles = this.roles()
-			return roles.includes( stored! ) ? stored! : roles.includes( 'cfo' ) ? 'cfo' : roles[ 0 ] ?? 'cfo'
+			return this.roles().some( r => r.id === stored ) ? stored! : 'other'
 		}
 
 		latest_path() {
-			return `/client/${ encodeURIComponent( this.company_id() ) }/latest?role=${ this.role() }`
+			return `/client/${ encodeURIComponent( this.company_id() ) }/latest`
 		}
 
+		// подборку готовит фоновая обработка: пока её нет (404), пользователь ждёт, страница перечитывает её сама
 		@ $mol_mem
 		latest() {
 			if( !this.company_id() ) return null
+			this.$.$mol_state_time.now( 15000 )
 			try {
-				return this.json< $bog_agentalfa_alfa_web_business_latest >( this.latest_path() )
+				return this.fresh< $bog_agentalfa_alfa_web_business_latest >( this.latest_path() )
 			} catch( error ) {
 				$mol_fail_catch( error )
 				return null
 			}
+		}
+
+		// заход на сайт: чем активнее пользователи компании, тем раньше фоновая обработка готовит её новости
+		@ $mol_mem_key
+		visit( company: string ) {
+			try {
+				this.post( '/pipeline/visit', { company_id: company } )
+			} catch( error ) {
+				$mol_fail_catch( error )
+			}
+			return true
 		}
 
 		feedback_path() {
@@ -172,17 +264,100 @@ namespace $ {
 			return this.items()[ index ] ?? null
 		}
 
+		// анонимный идентификатор пользователя в этом браузере: по нему действует правило «один agent run на пользователя»
+		user_id() {
+			const key = 'bog_agentalfa_alfa_web_business_user'
+			try {
+				const storage = this.$.$mol_dom_context.localStorage
+				let id = storage.getItem( key )
+				if( !id ) storage.setItem( key, id = Math.random().toString( 36 ).slice( 2 ) + Date.now().toString( 36 ) )
+				return id
+			} catch {
+				return 'anonymous-' + this.company_id()
+			}
+		}
+
+		my_run_path() {
+			return `/client/user/${ encodeURIComponent( this.user_id() ) }/run`
+		}
+
+		// последний agent run пользователя; пока он идёт, перечитываем чаще
+		@ $mol_mem
+		my_run() {
+			this.$.$mol_state_time.now( 5000 )
+			try {
+				return this.fresh< $bog_agentalfa_alfa_web_business_run_state >( this.my_run_path() )
+			} catch( error ) {
+				$mol_fail_catch( error )
+				return { state: 'none' } as $bog_agentalfa_alfa_web_business_run_state
+			}
+		}
+
+		// открытый agent run (страница #!client_run=<id>)
+		run_id() {
+			return this.$.$mol_state_arg.value( 'client_run' ) ?? ''
+		}
+
+		@ $mol_mem_key
+		run( id: string ) {
+			this.$.$mol_state_time.now( 5000 )
+			try {
+				return this.fresh< $bog_agentalfa_alfa_web_business_run_state >( `/client/run/${ encodeURIComponent( id ) }` )
+			} catch( error ) {
+				$mol_fail_catch( error )
+				return { state: 'none' } as $bog_agentalfa_alfa_web_business_run_state
+			}
+		}
+
+		// глубокий анализ: запускает agent run (один на пользователя; потолок агентов проверяет сервер)
+		// старт agent run (после подтверждения на странице агента); переходит на страницу прогона с постоянной ссылкой
+		deep_start() {
+			this.pending_error( '' )
+			try {
+				const res = this.post< { run_id: string } >( `/client/${ encodeURIComponent( this.company_id() ) }/deep`, { role: this.role(), user_id: this.user_id() } )
+				this.api().reload( this.my_run_path() )
+				this.$.$mol_state_arg.go( { client_run: res.run_id, client_news: null } )
+				return
+			} catch( error: any ) {
+				$mol_fail_catch( error )
+				this.pending_error( error.message )
+			}
+			this.api().reload( this.my_run_path() )
+		}
+
+		ask_deep( question: string ) {
+			const run = this.run( this.run_id() )
+			const context = ( run.overall ?? [] ).map( c => c.text ).join( '\n' )
+			this.pending_error( '' )
+			try {
+				this.post( `/runs/${ run.run_id }/ask`, { question, stub: !this.meta().llm_configured, fragment: 'client:deep', context, role: this.role() } )
+				this.pending( { run: run.run_id!, kind: 'ask' } )
+			} catch( error: any ) {
+				$mol_fail_catch( error )
+				this.pending_error( error.message )
+			}
+		}
+
 		@ $mol_mem_key
 		sources( index: number ) {
+			if( index < 0 ) {                                           // совокупный анализ глубокого дайджеста
+				const refs = this.run( this.run_id() ).sources ?? []
+				if( !refs.length ) return [] as $bog_agentalfa_alfa_web_business_source[]
+				return this.json< $bog_agentalfa_alfa_web_business_source[] >( `/client/sources?refs=${ encodeURIComponent( refs.join( ',' ) ) }&src=api` )
+			}
 			const item = this.item( index )
 			const latest = this.latest()
 			if( !item || !latest ) return [] as $bog_agentalfa_alfa_web_business_source[]
-			const refs = encodeURIComponent( item.sources.join( ',' ) )
+			const refs = encodeURIComponent( $bog_agentalfa_alfa_web_business_item_refs( item ).filter( ref => ref.startsWith( 'article:' ) || ref.startsWith( 'web:' ) ).join( ',' ) )
 			return this.json< $bog_agentalfa_alfa_web_business_source[] >( `/client/sources?refs=${ refs }&src=${ latest.news_source }` )
 		}
 
+		fragment( index: number ) {
+			return `client:${ this.item( index )?.story_id ?? index }`
+		}
+
 		thread( index: number ) {
-			return ( this.latest()?.chat ?? [] ).filter( entry => entry.fragment === `client:${ index }` )
+			return ( this.latest()?.chat ?? [] ).filter( entry => entry.fragment === this.fragment( index ) )
 		}
 
 		feedback( index: number, kind: string ) {
@@ -190,13 +365,13 @@ namespace $ {
 			const latest = this.latest()
 			this.post( '/feedback', {
 				company_id: this.company_id(), kind, item_title: item.title,
-				run_id: latest?.run_id ?? null, user_role: this.role(), sources: item.sources,
+				run_id: item.run_id ?? latest?.run_id ?? null, user_role: this.role(), sources: item.sources,
 			} )
 			this.api().reload( this.feedback_path() )
 		}
 
 		@ $mol_mem
-		pending( next?: { run: string, kind: 'refresh' | 'ask' } | null ) {
+		pending( next?: { run: string, kind: 'ask' } | null ) {
 			return next ?? null
 		}
 
@@ -222,34 +397,19 @@ namespace $ {
 			this.api().reload( this.latest_path() )
 		}
 
-		busy( kind: 'refresh' | 'ask' ) {
+		busy( kind: 'ask' ) {
 			return this.pending()?.kind === kind
-		}
-
-		refresh() {
-			this.pending_error( '' )
-			try {
-				const meta = this.meta()
-				const run = this.post< { run_id: string } >( '/runs', {
-					company_id: this.company_id(), role: this.role(),
-					stub: !meta.llm_configured, news_source: meta.news.up ? 'api' : 'mock',
-				} )
-				this.pending( { run: run.run_id, kind: 'refresh' } )
-			} catch( error: any ) {
-				$mol_fail_catch( error )
-				this.pending_error( error.message )
-			}
 		}
 
 		ask( index: number, question: string ) {
 			const item = this.item( index )!
-			const latest = this.latest()!
+			const run = item.run_id ?? this.latest()!.run_id
 			const context = [ item.title, ... item.what_happened, ... item.consequences, ... item.bank_view ]
 				.map( c => typeof c === 'string' ? c : c.text ).join( '\n' )
 			this.pending_error( '' )
 			try {
-				this.post( `/runs/${ latest.run_id }/ask`, { question, stub: !!latest.stub, fragment: `client:${ index }`, context } )
-				this.pending( { run: latest.run_id, kind: 'ask' } )
+				this.post( `/runs/${ run }/ask`, { question, stub: !this.meta().llm_configured, fragment: this.fragment( index ), context, role: this.role() } )
+				this.pending( { run: run, kind: 'ask' } )
 			} catch( error: any ) {
 				$mol_fail_catch( error )
 				this.pending_error( error.message )

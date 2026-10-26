@@ -425,6 +425,13 @@ def verify_quote(ctx: Ctx, ref: str, quote: str) -> dict:
 
 
 @tool
+def report_progress(ctx: Ctx, percent: int, stage: str) -> dict:
+    """Сообщить пользователю, на сколько процентов завершён анализ (0–99; 100 ставит система) и что ты делаешь сейчас — одной короткой фразой по-русски,
+    понятной не-специалисту («Сравниваю новости с вашими контрагентами»). Вызывай после каждого заметного этапа."""
+    return {"ok": True, "percent": max(0, min(99, int(percent))), "stage": stage[:120]}
+
+
+@tool
 def score_news(ctx: Ctx, company_id: str, refs: list[str]) -> dict:
     """Объяснить оценку важности конкретных статей для компании (в том числе найденных в вебе после загрузки)."""
     d = ctx.deps

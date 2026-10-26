@@ -306,10 +306,4 @@ def import_company(data_dir: Path, dataset_dir: Path, cid: str, *, llm: bool = F
     w("counterparties.json", cp)
     w("facts.json", facts)
     (out / "narrative.md").write_text(_narrative(title, row, derived, tags, cp, links, ai), encoding="utf-8")
-    users_path = data_dir / "companies" / "users.yaml"
-    users = yaml.safe_load(users_path.read_text(encoding="utf-8")) if users_path.exists() else {}
-    users = users or {}
-    users.setdefault(cid, [{"user_id": f"{cid}_u1", "name": "Генеральный директор", "role": "ceo"},
-                           {"user_id": f"{cid}_u2", "name": "Финансовый директор", "role": "cfo"}])
-    users_path.write_text(yaml.safe_dump(users, allow_unicode=True, sort_keys=False), encoding="utf-8")
     return cid

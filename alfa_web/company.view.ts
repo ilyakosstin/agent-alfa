@@ -10,19 +10,6 @@ namespace $.$$ {
 			return this.data().name
 		}
 
-		override launch_arg() {
-			return { section: 'launch', preset: this.id(), company: null }
-		}
-
-		override users() {
-			return this.data().users.map( user => this.User( user.user_id ) )
-		}
-
-		override user_text( id: string ) {
-			const user = this.data().users.find( user => user.user_id === id )!
-			return `${ $bog_agentalfa_alfa_web_roles[ user.role ] ?? user.role }: ${ user.name }`
-		}
-
 		override content() {
 			switch( this.tab() ) {
 				case 'facts': return [ this.Facts() ]

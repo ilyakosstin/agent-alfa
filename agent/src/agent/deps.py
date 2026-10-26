@@ -102,7 +102,7 @@ class AgentDeps:
     user_role: str | None = None
     company_view: str = "facts"
     question: str | None = None
-    mode: str = "full"                # full — полный дайджест; quick — быстрый анализ фонового пайплайна (без возможностей и связей)
+    mode: str = "full"                # full — полный дайджест; quick — быстрый анализ фонового пайплайна (без возможностей и связей); deep — глубокий дайджест (с совокупным анализом overall)
 
     # ------------------------------------------------------------------ ссылки
     def article_by_ref(self, ref: str):

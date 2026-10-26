@@ -1,14 +1,20 @@
 $bog_agentalfa_alfa_web_pipeline_feed $mol_list
 	api $bog_agentalfa_alfa_web_api
 	rows /
+		<= Summary $mol_text
+			text <= summary \
 		<= Filters $mol_view
 			sub /
 				<= Company $mol_select
 					value? <=> company? \
 					dictionary <= company_dict *
-				<= State $mol_select
-					value? <=> state? \
-					dictionary <= state_dict *
+				<= Mode $mol_switch
+					value? <=> mode? \recommended
+					options *
+						recommended \Рекомендуемые новости
+						notify \Вызовут уведомление
+		<= Intro $mol_view
+			sub / <= intro \
 		<= Deep_box $mol_view
 			sub /
 				<= Deep_all $mol_button_major
@@ -21,8 +27,6 @@ $bog_agentalfa_alfa_web_pipeline_feed $mol_list
 			attr *
 				bog_agentalfa_alfa_web_alert true
 			sub / <= deep_error? \
-		<= Summary $mol_text
-			text <= summary \
 		<= Rows $mol_list
 			rows <= list_rows /
 			Empty <= Empty $mol_view
@@ -34,8 +38,3 @@ $bog_agentalfa_alfa_web_pipeline_feed $mol_list
 				sub / <= row_title* \
 			<= Row_meta* $mol_view
 				sub / <= row_meta* \
-			<= Row_tags* $mol_view
-				sub <= row_tags* /
-	Tag* $bog_agentalfa_alfa_web_tag
-		text <= tag_text* \
-		tone <= tag_tone* \

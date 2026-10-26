@@ -2,6 +2,7 @@ namespace $.$$ {
 
 	const titles: Record< string, string > = {
 		pipeline: 'Фоновая обработка',
+		update: 'Обновление новостей',
 		companies: 'Компании',
 		data: 'Данные',
 		kb: 'База знаний Альфы',
@@ -15,6 +16,12 @@ namespace $.$$ {
 	}
 
 	export class $bog_agentalfa_alfa_web_console extends $.$bog_agentalfa_alfa_web_console {
+
+		// заголовок вкладки браузера по открытому разделу консоли
+		override page_title() {
+			const section = this.$.$mol_state_arg.value( 'section' ) ?? 'pipeline'
+			return `${ titles[ section ] ?? 'Консоль' } — Консоль разработчика`
+		}
 
 		override Spread_default() {
 			return this.Pipeline()

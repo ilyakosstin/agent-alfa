@@ -22,4 +22,4 @@ rating: {enabled: true, resources: ../news_rating/resources, var: runs/rating, l
 # Все параметры меняются в панели на $mol (/mol/index.html, «Фоновая обработка → Настройки») и сохраняются в runs/pipeline/settings.json поверх этого файла.
 # enabled: false — плановые циклы не запускаются (ручной запуск из панели работает). Порог S: 0,65 — «показывать», 0,85 — «критично» (news_rating/resources/scoring.json).
 pipeline: {enabled: false, interval_sec: 300, dataset: parser, companies: [], triage_llm: auto, quick_agent: auto,
-           keep_threshold: 0.4, analyze_threshold: 0.65, notify_threshold: 0.75, max_quick_per_company: 4, daily_budget_rub: 100}
+           keep_threshold: 0.4, analyze_threshold: 0.65, notify_threshold: 0.85, max_quick_per_company: 4, max_agents: 1, max_total_agents: 5, daily_budget_rub: 100}

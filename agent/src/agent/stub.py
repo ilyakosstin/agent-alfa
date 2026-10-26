@@ -10,7 +10,7 @@ import re
 from pydantic_ai.messages import ModelMessage, ModelRequest, ModelResponse, ToolCallPart, ToolReturnPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
-from .schemas import BankFact, ChatAnswer, Claim, Digest, Insight
+from .schemas import BankFact, ChatAnswer, Claim, Digest, Insight, Step
 
 TOP_N = 2
 
@@ -77,8 +77,12 @@ def _model_fn(company_id: str, chat: bool, candidates: list[dict] | None = None)
             what = Claim(text=f"[заглушка] {fact['text']}", origin="news_fact", refs=[fact["ref"]], quote=fact["quote"])
             comp = _company_claim(profile)
             inf = Claim(text=f"[заглушка] событие «{it['title']}» может затронуть компанию (шаблонный вывод)",
+                        applies="[заглушка] тема новости совпадает с профилем компании",
                         origin="model_inference", refs=[fact["ref"], comp.refs[0]],
                         reasoning="[заглушка] сопоставлены тема новости и факт из профиля компании", bank_facts=bank)
+            inf.details = [Step(text="[заглушка] В новости описано событие, затрагивающее отрасль компании", origin="news_fact", refs=[fact["ref"]], quote=fact["quote"]),
+                           Step(text="[заглушка] Профиль компании показывает зависимость от этой темы", origin="company_data", refs=[comp.refs[0]], quote=None),
+                           *([Step(text="[заглушка] Аналитика банка подтверждает направление", origin="alfa_view", refs=[bank[0].ref], quote=bank[0].quote)] if bank else [])]
             insights.append(Insight(
                 sources=[it["ref"]], title=it["title"], what_happened=[what], why_it_matters=[comp],
                 consequences=[inf], actions=[] if candidates is not None else ["[заглушка] Оценить влияние на план на ближайший квартал"],
@@ -89,7 +93,9 @@ def _model_fn(company_id: str, chat: bool, candidates: list[dict] | None = None)
             ans = ChatAnswer(text="[заглушка] " + (first.what_happened[0].text if first else "Нет данных."),
                              claims=first.what_happened if first else [])
             return ModelResponse(parts=[ToolCallPart(out_tool, ans.model_dump(mode="json"))])
-        digest = Digest(company_id=company_id, items=insights,
+        overall = [Claim(text="[заглушка] Совокупно сюжеты затрагивают компанию (шаблонный вывод)", origin="model_inference",
+                         refs=insights[0].consequences[0].refs[:2], reasoning="[заглушка] сопоставлены сюжеты дайджеста")] if insights else []
+        digest = Digest(company_id=company_id, items=insights, overall=overall,
                         data_gaps=["[заглушка] Дайджест собран без LLM: шаблонные формулировки"])
         return ModelResponse(parts=[ToolCallPart(out_tool, digest.model_dump(mode="json"))])
 

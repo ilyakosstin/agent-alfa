@@ -2,17 +2,33 @@ $bog_agentalfa_alfa_web_business_card $mol_link
 	client $bog_agentalfa_alfa_web_business_client
 	index 0
 	arg <= item_arg *
+	attr *
+		^
+		bog_agentalfa_alfa_web_business_card_tone <= tone \
 	sub /
-		<= Badges $mol_view
-			sub <= badges /
-		<= Title $mol_view
-			sub / <= title \
-		<= Lead $mol_view
-			sub / <= lead \
-		<= Sources $mol_view
-			sub / <= sources_text \
+		<= Tile $mol_view
+			sub / <= Icon null
+		<= Text $mol_view
+			sub /
+				<= Title $mol_view
+					sub / <= title \
+				<= Lead $mol_view
+					sub / <= lead \
+		<= Marks $mol_view
+			sub <= marks /
+		<= Arrow $mol_icon_chevron_right
 	Level $mol_view
-		attr * bog_agentalfa_alfa_web_business_card_tone <= tone \
 		sub / <= level \
-	Bank $mol_view
-		sub / \есть позиция банка
+	Dot $mol_view
+	Icon_logistics $mol_icon_truck
+	Icon_ship $mol_icon_ferry
+	Icon_bank $mol_icon_bank
+	Icon_chart $mol_icon_chart_bar
+	Icon_currency $mol_icon_currency_usd
+	Icon_shield $mol_icon_shield_check
+	Icon_factory $mol_icon_factory
+	Icon_world $mol_icon_earth
+	Icon_fuel $mol_icon_gas_station
+	Icon_people $mol_icon_account_group
+	Icon_law $mol_icon_gavel
+	Icon_news $mol_icon_newspaper_variant_outline

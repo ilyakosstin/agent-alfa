@@ -26,14 +26,3 @@ namespace $ {
 	export const $bog_agentalfa_alfa_web_business_tabs = [ 'Сводка', 'Остатки по компаниям', 'Мультибанк', 'Металлы' ]
 
 }
-
-namespace $ {
-
-	export const $bog_agentalfa_alfa_web_business_sections: Record< string, string > = {
-		all: 'Все сервисы', requests: 'Заявки', payment: 'Новый платёж', operations: 'Лента операций',
-		pending: 'Платежи в работе', registries: 'Импорт реестров', statement: 'Выписка', accounts: 'Счета',
-		partners: 'Контрагенты', certificates: 'Справки', invoices: 'Счета на оплату', cards: 'Карты',
-		tenders: 'Госзакупки', menu: 'Настроить меню',
-	}
-
-}

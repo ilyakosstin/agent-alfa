@@ -1,0 +1,5 @@
+$bog_agentalfa_alfa_web_business_chips $mol_view
+	kinds /string
+	sub <= chips /
+	Chip* $bog_agentalfa_alfa_web_business_chip
+		kind <= chip_kind* \news

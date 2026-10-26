@@ -10,6 +10,7 @@ import contextvars
 import json
 import logging
 import threading
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -18,16 +19,19 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 from pydantic_ai.messages import ModelMessagesTypeAdapter
 
 from .agent import RunResult, _usage_dict, ask_followup, make_alfa, make_deps, make_news, now_for, run_digest
+from .cardmeta import ensure_cards
 from .company_builder import NewCompany, create_company
 from .config import ROOT, Config, Env, load_config
 from .formatting import format_digest
 from .log import log
 from .repos.api import news_api_up
 from .repos.rag import rag_available
+from . import seed
+from .roles import role_ids, role_list
 from .schemas import Digest
 from .stub import stub_model
 
@@ -39,7 +43,7 @@ from . import rating_api  # noqa: E402  (рейтинг сюжетов под б
 rating_api.init(cfg)
 app.include_router(rating_api.router)
 RUN_ID: contextvars.ContextVar[str | None] = contextvars.ContextVar("run_id", default=None)
-ROLES = ["owner", "ceo", "cfo", "treasurer", "accountant", "other"]
+ROLES = role_ids()
 VIEWS = ["facts", "narrative", "tags", "raw"]
 
 
@@ -168,6 +172,12 @@ def _taxonomy() -> dict:
     return out
 
 
+@app.get("/api/roles")
+def roles():
+    """Фиксированный набор ролей пользователей (одинаков для всех компаний)."""
+    return role_list()
+
+
 @app.get("/api/meta")
 def meta():
     return {"roles": ROLES, "views": VIEWS, "default_view": cfg.company.view, "llm_configured": _llm_configured(),
@@ -194,8 +204,7 @@ def companies():
         b = repo.get(cid)
         out.append({"id": cid, "name": b.name, "okved": b.raw.row.get("MAINOKVED_NAME"), "size": b.tags.size,
                     "revenue_mln_rub": b.raw.derived.get("revenue_mln_rub"), "client_type": b.raw.row.get("CL_TYPE"),
-                    "products": b.tags.products, "drivers": b.tags.drivers,
-                    "users": [u.model_dump() for u in repo.users(cid)]})
+                    "products": b.tags.products, "drivers": b.tags.drivers})
     return out
 
 
@@ -205,7 +214,7 @@ def company(cid: str):
     b = repo.get(cid)
     if not b:
         raise HTTPException(404, "компания не найдена")
-    return {**b.model_dump(mode="json"), "users": [u.model_dump() for u in repo.users(cid)]}
+    return b.model_dump(mode="json")
 
 
 @app.get("/api/companies/{cid}/tags")
@@ -273,27 +282,149 @@ def _read(p: Path):
 
 @app.get("/api/client/{cid}/latest")
 def client_latest(cid: str, role: str | None = None):
-    """Последний успешный дайджест компании (сначала — для этой роли). Клиентский экран показывает его без ожидания."""
-    if not cfg.runs_dir.exists():
-        raise HTTPException(404, "дайджестов ещё нет")
-    best = None
-    for d in sorted(cfg.runs_dir.iterdir(), reverse=True):
-        if not d.is_dir() or d.name.startswith("eval_") or not (d / "digest.json").exists():
+    """Готовая подборка компании: сюжеты, которые фоновая обработка уже разобрала (быстрый или глубокий анализ). Пока ничего нет — 404: пользователь ждёт."""
+    ready = PIPELINE.ready_items(cid)
+    if not ready:
+        raise HTTPException(404, "подборка для компании ещё готовится")
+    items, runs, chat = [], {}, []
+    for r in sorted(ready, key=lambda x: -(x["insight"].get("importance") or x["S"])):
+        it = ensure_cards({"items": [dict(r["insight"], story_id=r["story_id"], run_id=r["run_id"])]})["items"][0]
+        items.append(it)
+        d = cfg.runs_dir / (r["run_id"] or "_")
+        if r["run_id"] and r["run_id"] not in runs:
+            runs[r["run_id"]] = json.loads((d / "run.json").read_text(encoding="utf-8")) if (d / "run.json").exists() else {}
+            chat += _jsonl(d / "chat.jsonl")
+    first = runs[items[0]["run_id"]] if items and items[0]["run_id"] in runs else {}
+    return {"run_id": items[0]["run_id"], "role": role, "stub": bool(first.get("stub")),
+            "news_source": (first.get("settings") or {}).get("news_source") or cfg.news.source,
+            "digest": {"company_id": cid, "items": items, "data_gaps": [], "generated_at": max(r["updated"] for r in ready),
+                       "disclaimer": "Аналитика не является инвестиционной рекомендацией."},
+            "chat": chat}
+
+
+class DeepDigestIn(BaseModel):
+    user_id: str = Field(min_length=6, max_length=64)       # анонимный идентификатор пользователя из браузера: у каждого пользователя не больше одного agent run
+    role: str | None = None
+
+
+DEEP_TIMEOUT_SEC = 3600                                      # agent run, не завершившийся за час, считается погибшим
+RUN_TTL_SEC = 1800                                          # готовый agent run хранится 30 минут, потом очищается (кнопка на главной возвращается в обычный вид)
+
+# что видит пользователь вместо вызовов инструментов: значок и понятная фраза; мелкие технические вызовы пропускаем
+ACTIONS = {
+    "get_company_profile": ("👤", "Изучаю профиль вашей компании"), "get_counterparty_exposure": ("🤝", "Смотрю связи с вашими контрагентами"),
+    "rated_stories": ("📰", "Отбираю самые важные для вас сюжеты"), "prefilter_news": ("🔎", "Сверяю свежие новости с вашим профилем"),
+    "list_news": ("🔎", "Просматриваю свежие новости"), "search_news": ("🔎", "Ищу новости по вашим темам"),
+    "get_article": ("📖", "Читаю материалы новостей"), "get_event_cluster": ("🧩", "Сопоставляю сообщения об одном событии"),
+    "search_alfa_kb": ("🏦", "Ищу позицию Альфа-Банка"), "get_alfa_doc": ("📄", "Читаю аналитику Альфа-Банка"),
+    "get_macro_snapshot": ("📈", "Проверяю ключевые показатели рынка"), "get_sector_sensitivity": ("📊", "Оцениваю чувствительность вашей отрасли"),
+    "search_web": ("🌐", "Ищу дополнительные данные"), "fetch_article": ("🌐", "Читаю дополнительные материалы"),
+    "score_news": ("⚖️", "Оцениваю важность новостей для вас"),
+}
+
+
+def _run_events(run_id: str) -> list[dict]:
+    st = STATES.get(run_id)
+    return list(st.events) if st else _jsonl(cfg.runs_dir / run_id / "events.jsonl")
+
+
+def _run_view(run_id: str, state: str) -> dict:
+    """Ход agent run для пользователя: действия (без мелких технических), процент завершённости и текущий этап."""
+    actions: list[dict] = []
+    percent, stage, calls = None, "", 0
+    for e in _run_events(run_id):
+        d = e.get("data") or {}
+        if e.get("kind") != "tool" or d.get("error") == "forbidden":
             continue
-        run = json.loads((d / "run.json").read_text(encoding="utf-8")) if (d / "run.json").exists() else {}
-        if (run.get("company_id") or d.name.split("_", 2)[-1]) != cid or run.get("question"):
+        calls += 1
+        if d.get("tool") == "report_progress":
+            args = d.get("args") or {}
+            percent, stage = max(0, min(99, int(args.get("percent") or 0))), str(args.get("stage") or "")
+            if stage:
+                actions.append({"emoji": "🧭", "text": stage, "count": 1, "ts": e.get("ts")})
             continue
-        if role is None or run.get("role") == role:
-            best = (d, run)
-            break
-        best = best or (d, run)
-    if best is None:
-        raise HTTPException(404, "дайджестов для компании ещё нет — запустите анализ")
-    d, run = best
-    return {"run_id": d.name, "role": run.get("role"), "stub": run.get("stub"),
-            "news_source": (run.get("settings") or {}).get("news_source") or cfg.news.source,
-            "digest": json.loads((d / "digest.json").read_text(encoding="utf-8")),
-            "chat": _jsonl(d / "chat.jsonl")}
+        emoji_text = ACTIONS.get(d.get("tool"))
+        if not emoji_text:
+            continue
+        if actions and actions[-1]["text"] == emoji_text[1]:
+            actions[-1]["count"] += 1
+        else:
+            actions.append({"emoji": emoji_text[0], "text": emoji_text[1], "count": 1, "ts": e.get("ts")})
+    if state == "done":
+        percent, stage = 100, "Готово"
+        actions.append({"emoji": "✅", "text": "Анализ готов", "count": 1, "ts": None})
+    elif percent is None:
+        percent = min(90, 5 + calls * 5)                  # агент ещё не сообщал прогресс: оцениваем по числу шагов
+    return {"percent": percent, "stage": stage, "actions": actions[-40:]}
+
+
+def _deep_runs() -> list[dict]:
+    return [i for rid in PIPELINE.db.kv("deep_runs") or [] if (i := PIPELINE.db.kv(f"deep_run:{rid}"))]
+
+
+def _deep_state(info: dict) -> str:
+    """running | done | expired (готовый, но старше 30 минут — очищен) | error."""
+    d, st = cfg.runs_dir / info["run_id"], STATES.get(info["run_id"])
+    if (d / "digest.json").exists():
+        return "done" if time.time() - (d / "digest.json").stat().st_mtime < RUN_TTL_SEC else "expired"
+    if (d / "partial.json").exists() or (st is not None and st.status == "error"):
+        return "error"
+    alive = (datetime.now() - datetime.fromisoformat(info["at"])).total_seconds() < DEEP_TIMEOUT_SEC
+    return "running" if alive and st is not None and st.status == "running" else "error"
+
+
+@app.post("/api/client/{cid}/deep", status_code=202)
+def client_deep_start(cid: str, body: DeepDigestIn):
+    """Глубокий анализ по кнопке пользователя — agent run: полный агент разбирает самые релевантные сюжеты и их совокупное влияние (с промптом роли).
+    Правила: не больше одного agent run на пользователя; фоновые агенты (pipeline.max_agents) + agent run пользователей ≤ pipeline.max_total_agents."""
+    if body.role and body.role not in ROLES:
+        raise HTTPException(422, "неизвестная роль")
+    running = [i for i in _deep_runs() if _deep_state(i) == "running"]
+    if any(i["user_id"] == body.user_id for i in running):
+        raise HTTPException(409, "у вас уже идёт глубокий анализ — дождитесь его завершения")
+    s = PIPELINE.settings()
+    if len(running) >= max(0, s.max_total_agents - s.max_agents):
+        raise HTTPException(429, f"сейчас все агенты заняты (не больше {s.max_total_agents} одновременно) — попробуйте через несколько минут")
+    try:
+        res = PIPELINE.deep(cid, None, stub=not _llm_configured(), limit=5, role=body.role, again=True)
+    except ValueError as e:
+        raise HTTPException(422, "для компании пока нет разобранных сюжетов — подождите, пока новости будут готовы") from e
+    info = {"run_id": res["run_id"], "company_id": cid, "user_id": body.user_id, "role": body.role, "at": datetime.now().isoformat(timespec="seconds")}
+    PIPELINE.db.kv(f"deep_run:{res['run_id']}", info)
+    PIPELINE.db.kv(f"user_deep:{body.user_id}", res["run_id"])
+    PIPELINE.db.kv("deep_runs", ((PIPELINE.db.kv("deep_runs") or []) + [res["run_id"]])[-300:])
+    return {"run_id": res["run_id"]}
+
+
+@app.get("/api/client/user/{user_id}/run")
+def client_user_run(user_id: str):
+    """Текущий agent run пользователя для кнопки на главной: running (с процентом) или done (готов, хранится 30 минут); иначе none."""
+    rid = PIPELINE.db.kv(f"user_deep:{user_id}")
+    info = rid and PIPELINE.db.kv(f"deep_run:{rid}")
+    state = _deep_state(info) if info else "none"
+    if state not in ("running", "done"):
+        return {"state": "none"}
+    v = _run_view(rid, state)
+    return {"state": state, "run_id": rid, "at": info["at"], "company_id": info["company_id"], "percent": v["percent"], "stage": v["stage"]}
+
+
+@app.get("/api/client/run/{run_id}")
+def client_run(run_id: str):
+    """Agent run целиком: ход (действия и процент), совокупный анализ, сюжеты, диалог. Ссылка постоянна, пока прогон не очищен (30 минут после завершения)."""
+    info = PIPELINE.db.kv(f"deep_run:{run_id}")
+    if not info:
+        raise HTTPException(404, "agent run не найден")
+    state = _deep_state(info)
+    out = {**info, "state": state, **_run_view(run_id, state)}
+    if state == "done":
+        PIPELINE.refresh_deep()                       # сюжеты получают глубокий анализ — они же показываются в ленте
+        d = cfg.runs_dir / run_id
+        digest = ensure_cards(json.loads((d / "digest.json").read_text(encoding="utf-8")))
+        stories = {r["id"]: r["story_id"] for r in PIPELINE.db.q("SELECT id, story_id FROM items WHERE deep_run_id=?", (run_id,))}
+        out |= {"overall": digest.get("overall", []), "items": len(digest.get("items", [])), "story_ids": list(stories.values()),
+                "sources": sorted({r for c in digest.get("overall", []) for r in c.get("refs", []) if r.startswith(("article:", "web:"))}),
+                "chat": [c for c in _jsonl(d / "chat.jsonl") if c.get("fragment") == "client:deep"]}
+    return out
 
 
 @app.get("/api/client/sources")
@@ -306,7 +437,8 @@ def client_sources(refs: str, src: str = "mock"):
     except Exception:  # noqa: BLE001 — news_parser недоступен: отдаём то, что есть
         news = None
     web = {x["slug"]: x for x in _jsonl(cfg.data_dir / "web/index.jsonl")}
-    for ref in [r for r in refs.split(",") if r][:30]:
+    saved = seed.sources(cfg)                          # заранее сохранённые данные источников: ссылки работают и без базы news_parser
+    for ref in [r for r in refs.split(",") if r][:60]:
         base = ref.split("#")[0]
         kind, _, rid = base.partition(":")
         item = {"ref": ref}
@@ -318,6 +450,8 @@ def client_sources(refs: str, src: str = "mock"):
         elif kind == "web" and rid in web:
             w = web[rid]
             item |= {"title": w["title"], "source": w["domain"], "url": w["url"], "published_at": w["published_at"]}
+        if "url" not in item and ref.split("#")[0] in saved:
+            item |= saved[ref.split("#")[0]]
         out.append(item)
     return out
 
@@ -453,6 +587,7 @@ class AskIn(BaseModel):
     stub: bool = False
     max_tokens: int | None = None
     fragment: str | None = None           # ключ фрагмента дайджеста, под которым задан вопрос ("<пункт>:<раздел>")
+    role: str | None = None               # роль пользователя: диалог идёт с её промптом
     context: str | None = None            # текст этого фрагмента — передаётся агенту вместе с вопросом
 
 
@@ -549,14 +684,14 @@ def run_agent_sync(company_id: str, role: str | None, question: str, stub: bool,
         _finish(st)
 
 
-def start_run_async(company_id: str, question: str, stub: bool, cfg: Config, meta: dict | None = None, role: str | None = None) -> str:
+def start_run_async(company_id: str, question: str, stub: bool, cfg: Config, meta: dict | None = None, role: str | None = None, mode: str = "full") -> str:
     """Фоновый полный прогон (глубокий анализ по кнопке): возвращает run_id сразу."""
     st = _new_run(company_id, role, question, None, stub, cfg, meta)
 
     def work():
         RUN_ID.set(st.run_id)
         try:
-            st.result = run_digest(cfg, company_id, role, question, None, model=_model_for(stub, company_id), run_id=st.run_id)
+            st.result = run_digest(cfg, company_id, role, question, None, model=_model_for(stub, company_id), run_id=st.run_id, mode=mode)
             st.status = "done"
         except Exception as e:  # noqa: BLE001
             st.status = "error"
@@ -630,7 +765,11 @@ def ask(run_id: str, body: AskIn):
         raise HTTPException(422, "пустой вопрос")
     if not body.stub and not _llm_configured():
         raise HTTPException(409, "LLM не настроена (agent/.env) — включите режим заглушки")
+    if body.role and body.role not in ROLES:
+        raise HTTPException(422, "неизвестная роль")
     prev = _restore(st)
+    if body.role:
+        prev.deps.user_role = body.role
     if body.max_tokens is not None:
         ms = st.cfg.model_settings.model_copy(update={"max_tokens": body.max_tokens or None})
         st.cfg = st.cfg.model_copy(update={"model_settings": ms})
@@ -667,6 +806,7 @@ app.include_router(pipeline_api.router)
 
 @contextlib.asynccontextmanager
 async def _lifespan(_app):
+    seed.apply(cfg)                  # первый запуск: готовая аналитика мок-компаний из agent/seed
     rating_api.warm_tags()           # модели тегов и теги компаний — заранее, чтобы страница компании не ждала
     PIPELINE.start()                 # планировщик: циклы идут, только если pipeline.enabled
     yield
