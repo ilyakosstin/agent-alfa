@@ -2,7 +2,6 @@ $bog_agentalfa_alfa_web_business_nav $mol_link
 	Icon $mol_icon
 	title \
 	badge \
-	section \
 	current false
 	attr *
 		^
