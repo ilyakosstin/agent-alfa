@@ -28,7 +28,7 @@ flowchart LR
 Фронтенд собирается в образе агента (`agent/Dockerfile.server`, этап MAM), отдельно его выкладывать не нужно.
 
 ```bash
-# первый раз: код + news_parser/.env и agent/.env (в git их нет)
+# первый раз: код + единый .env из корня (в git его нет)
 DEPLOY_HOST=user@91.188.212.151 deploy/deploy.sh --env
 # дальше: только код
 DEPLOY_HOST=user@91.188.212.151 deploy/deploy.sh

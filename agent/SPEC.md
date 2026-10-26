@@ -9,7 +9,7 @@
 ## 1. Стек
 Python 3.12, `uv` (+ `uv.lock`), `pydantic-ai`, `pydantic` v2, `pyyaml`, `pydantic-settings`, `rank-bm25`, `pytest`. Модели — через `OpenAIChatModel` + `OpenAIProvider(base_url=LLM_API_BASE_URL)`.
 
-`.env` (как в `news_parser/.env.example`): `LLM_API_BASE_URL`, `LLM_API_KEY`, `LLM_FAST_MODEL`, `LLM_STRONG_MODEL`, `LLM_JUDGE_MODEL`.
+единый `.env` в корне репозитория (шаблон `.env.example`): `LLM_API_BASE_URL`, `LLM_API_KEY`, `LLM_FAST_MODEL`, `LLM_STRONG_MODEL`, `LLM_JUDGE_MODEL`.
 Роли: агент — `strong`; вспомогательные шаги (сжатие длинных текстов) — `fast`; оценка качества в eval — `judge` (§11).
 
 **Первый шаг реализации** — скрипт `scripts/check_models.py`: для каждой модели проверить `tools` и `response_format` на эндпоинте (`plan/agentfw.md`, п. 1). Агент запускать только на модели с работающим tool calling.

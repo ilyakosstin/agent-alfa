@@ -43,7 +43,7 @@ def make_model(role: str, env: Env | None = None, model_id: str | None = None) -
     env = env or Env()
     model_id = model_id or env.model_id(role)
     if not env.llm_api_key or not model_id:
-        raise RuntimeError(f"не настроена модель '{role}': задайте LLM_* в agent/.env (см. .env.example)")
+        raise RuntimeError(f"не настроена модель '{role}': задайте LLM_* в .env в корне репозитория (см. .env.example)")
     return OpenAIChatModel(model_id, provider=OpenAIProvider(base_url=env.llm_api_base_url,
                                                                        api_key=env.llm_api_key))
 

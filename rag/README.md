@@ -52,7 +52,7 @@ flowchart LR
 
 ```bash
 uv sync                                    # с sentence-transformers (torch); модель скачается при первом build
-cp .env.example .env                       # LLM_API_KEY — ключ LLM API кейса
+cp ../.env.example ../.env                 # единый .env в корне: LLM_API_KEY — ключ LLM API кейса (rag берёт его оттуда, если своего .env нет)
 uv run python -m alfa_rag build            # чанки + разметка (кэш index/markup_cache.jsonl) + эмбеддинги + index/chunks.jsonl
 uv run python -m alfa_rag search "прогноз ключевой ставки на конец года"
 uv run python -m alfa_rag ask "Как банк оценивает риски инфляции после решения ЦБ в сентябре?"

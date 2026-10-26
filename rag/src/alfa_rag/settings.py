@@ -25,6 +25,7 @@ class Settings:
             from dotenv import load_dotenv
 
             load_dotenv(root / ".env")
+            load_dotenv(root.parent / ".env")          # единый .env в корне репозитория: ключ LLM — один на все сервисы
         except ImportError:
             pass
         cfg = yaml.safe_load((root / "rag.yaml").read_text("utf-8")) or {}

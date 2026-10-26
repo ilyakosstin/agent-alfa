@@ -355,7 +355,7 @@ def start_job(ds: str, body: JobIn):
     h = hub()
     _ds(ds)
     if body.llm == "live" and not h.llm_configured():
-        raise HTTPException(409, "LLM не настроена (agent/.env)")
+        raise HTTPException(409, "LLM не настроена (.env в корне)")
     if body.company:
         c = body.company
         if not c.get("company_id") or not isinstance(c.get("answers"), dict):

@@ -633,7 +633,7 @@ def start_run(body: RunIn):
     if body.view and body.view not in VIEWS:
         raise HTTPException(422, "неизвестный режим профиля")
     if not body.stub and not _llm_configured():
-        raise HTTPException(409, "LLM не настроена (agent/.env) — включите режим заглушки")
+        raise HTTPException(409, "LLM не настроена (.env в корне) — включите режим заглушки")
     if get_store(cfg).get(body.company_id) is None:
         raise HTTPException(404, "компания не найдена")
     if body.role and body.role not in ROLES:
@@ -801,7 +801,7 @@ def ask(run_id: str, body: AskIn):
     if not body.question.strip():
         raise HTTPException(422, "пустой вопрос")
     if not body.stub and not _llm_configured():
-        raise HTTPException(409, "LLM не настроена (agent/.env) — включите режим заглушки")
+        raise HTTPException(409, "LLM не настроена (.env в корне) — включите режим заглушки")
     if body.role and body.role not in ROLES:
         raise HTTPException(422, "неизвестная роль")
     prev = _restore(st)

@@ -1,6 +1,6 @@
 """Первый шаг: проверить на эндпоинте, какие модели умеют tool calling и response_format (plan/agentfw.md, п. 1).
 
-Запуск: python scripts/check_models.py   (читает agent/.env)
+Запуск: python scripts/check_models.py   (читает единый .env в корне)
 Агент запускать только на модели с работающим tool calling.
 """
 from __future__ import annotations

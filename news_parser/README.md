@@ -107,7 +107,7 @@ news_parser/
 ### `.env`
 
 ```bash
-cp .env.example .env
+cp ../.env.example ../.env   # единый .env в корне репозитория
 # вписать LLM_API_KEY; точные id моделей:
 uv run python -m news_parser models
 ```
@@ -230,7 +230,7 @@ uv run python -m news_parser score-relevance --apply   # применить к �
 
 ## 11. Сценарий проверки для жюри
 
-1. `cp .env.example .env`, вписать `LLM_API_KEY` и id моделей (`python -m news_parser models`).
+1. `cp ../.env.example ../.env   # единый .env в корне репозитория`, вписать `LLM_API_KEY` и id моделей (`python -m news_parser models`).
 2. `docker compose up -d --build`; дождаться в `docker compose logs -f worker` строки `msg="tick done"`.
 3. Открыть `http://localhost:8000/docs` → `GET /api/stats` — число статей по статусам и метрики качества.
 4. `GET /api/articles?status=body_done&sort=relevance` — выбрать статью; `GET /api/articles/{id}` — header с тегами, факты с цитатами и позициями (`start` / `end`), числа, чанки.

@@ -19,7 +19,7 @@ python -m news_rating validate-resources
 python -m pytest tests -q                      # 54 passed
 python -m news_rating --llm replay onboard --answers mock/answers/B1.json     # без токенов, по записанным ответам
 ```
-Ключ LLM берётся из `../agent/.env` (`LLM_API_BASE_URL`, `LLM_API_KEY`, `LLM_FAST_MODEL`, `LLM_STRONG_MODEL`), как в остальных модулях; разрешены только модели кейса.
+Ключ LLM берётся из единого `../.env` в корне репозитория (`LLM_API_BASE_URL`, `LLM_API_KEY`, `LLM_FAST_MODEL`, `LLM_STRONG_MODEL`), как в остальных модулях; разрешены только модели кейса.
 
 ## Где используется
 - `news_parser` — стадия `stories`: события → сюжеты с карточкой и анализом влияния, API `/api/v1/stories`.
