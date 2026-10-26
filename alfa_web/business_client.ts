@@ -27,6 +27,15 @@ namespace $ {
 		card?: { icon: string, headline: string, hint: string } | null
 	}
 
+	export type $bog_agentalfa_alfa_web_business_notification = {
+		id: number
+		story_id: string
+		ts: string
+		icon: string
+		title: string
+		text: string
+	}
+
 	export type $bog_agentalfa_alfa_web_business_run_state = {
 		state: 'none' | 'running' | 'done' | 'error' | 'expired'
 		run_id?: string
@@ -35,7 +44,8 @@ namespace $ {
 		story_ids?: string[]
 		percent?: number
 		stage?: string
-		actions?: { emoji: string, text: string, count: number }[]
+		actions?: { emoji: string, text: string, detail?: string, count: number }[]
+		thought?: string
 		overall?: $bog_agentalfa_alfa_web_business_claim[]
 		sources?: string[]
 		items?: number
@@ -200,6 +210,38 @@ namespace $ {
 			return this.roles().find( r => r.id === id ) ?? this.roles().find( r => r.id === 'other' )!
 		}
 
+		// уведомления компании о самых важных сюжетах; «прочитанные» хранятся в браузере пользователя
+		@ $mol_mem
+		notifications() {
+			if( !this.company_id() ) return [] as $bog_agentalfa_alfa_web_business_notification[]
+			try {
+				return this.api().live< $bog_agentalfa_alfa_web_business_notification[] >( `/client/${ encodeURIComponent( this.company_id() ) }/notifications` )
+			} catch( error ) {
+				$mol_fail_catch( error )
+				return [] as $bog_agentalfa_alfa_web_business_notification[]
+			}
+		}
+
+		@ $mol_mem
+		seen( next?: number[] ) {
+			const key = `bog_agentalfa_alfa_web_business_seen_${ this.company_id() }`
+			if( next !== undefined ) try { this.$.$mol_dom_context.localStorage.setItem( key, JSON.stringify( next ) ) } catch {}
+			try { return JSON.parse( this.$.$mol_dom_context.localStorage.getItem( key ) ?? '[]' ) as number[] } catch { return next ?? [] }
+		}
+
+		unread() {
+			const seen = new Set( this.seen() )
+			return this.notifications().filter( n => !seen.has( n.id ) ).length
+		}
+
+		// подсказки-туториал: «больше не показывать» отключает их везде
+		@ $mol_mem
+		hints_off( next?: boolean ) {
+			const key = 'bog_agentalfa_alfa_web_business_hints_off'
+			if( next !== undefined ) try { this.$.$mol_dom_context.localStorage.setItem( key, next ? '1' : '' ) } catch {}
+			try { return !!this.$.$mol_dom_context.localStorage.getItem( key ) } catch { return !!next }
+		}
+
 		// открытый во всплывающем окне материал Альфа-Банка (alfa:<документ>#<абзац>)
 		@ $mol_mem
 		kb_ref( next?: string ) {
@@ -221,13 +263,12 @@ namespace $ {
 			return `/client/${ encodeURIComponent( this.company_id() ) }/latest`
 		}
 
-		// подборку готовит фоновая обработка: пока её нет (404), пользователь ждёт, страница перечитывает её сама
+		// подборку готовит фоновая обработка: пока её нет (404), пользователь ждёт; страница перечитывает её сама, не мигая (живые данные меняются только при изменении ответа)
 		@ $mol_mem
 		latest() {
 			if( !this.company_id() ) return null
-			this.$.$mol_state_time.now( 15000 )
 			try {
-				return this.fresh< $bog_agentalfa_alfa_web_business_latest >( this.latest_path() )
+				return this.api().live< $bog_agentalfa_alfa_web_business_latest >( this.latest_path() )
 			} catch( error ) {
 				$mol_fail_catch( error )
 				return null
@@ -281,12 +322,11 @@ namespace $ {
 			return `/client/user/${ encodeURIComponent( this.user_id() ) }/run`
 		}
 
-		// последний agent run пользователя; пока он идёт, перечитываем чаще
+		// последний agent run пользователя (живые данные: без мигания)
 		@ $mol_mem
 		my_run() {
-			this.$.$mol_state_time.now( 5000 )
 			try {
-				return this.fresh< $bog_agentalfa_alfa_web_business_run_state >( this.my_run_path() )
+				return this.api().live< $bog_agentalfa_alfa_web_business_run_state >( this.my_run_path() )
 			} catch( error ) {
 				$mol_fail_catch( error )
 				return { state: 'none' } as $bog_agentalfa_alfa_web_business_run_state
@@ -298,11 +338,9 @@ namespace $ {
 			return this.$.$mol_state_arg.value( 'client_run' ) ?? ''
 		}
 
-		@ $mol_mem_key
 		run( id: string ) {
-			this.$.$mol_state_time.now( 5000 )
 			try {
-				return this.fresh< $bog_agentalfa_alfa_web_business_run_state >( `/client/run/${ encodeURIComponent( id ) }` )
+				return this.api().live< $bog_agentalfa_alfa_web_business_run_state >( `/client/run/${ encodeURIComponent( id ) }` )
 			} catch( error ) {
 				$mol_fail_catch( error )
 				return { state: 'none' } as $bog_agentalfa_alfa_web_business_run_state
@@ -315,14 +353,14 @@ namespace $ {
 			this.pending_error( '' )
 			try {
 				const res = this.post< { run_id: string } >( `/client/${ encodeURIComponent( this.company_id() ) }/deep`, { role: this.role(), user_id: this.user_id() } )
-				this.api().reload( this.my_run_path() )
+				this.api().refresh( this.my_run_path() )
 				this.$.$mol_state_arg.go( { client_run: res.run_id, client_news: null } )
 				return
 			} catch( error: any ) {
 				$mol_fail_catch( error )
 				this.pending_error( error.message )
 			}
-			this.api().reload( this.my_run_path() )
+			this.api().refresh( this.my_run_path() )
 		}
 
 		ask_deep( question: string ) {
@@ -331,7 +369,7 @@ namespace $ {
 			this.pending_error( '' )
 			try {
 				this.post( `/runs/${ run.run_id }/ask`, { question, stub: !this.meta().llm_configured, fragment: 'client:deep', context, role: this.role() } )
-				this.pending( { run: run.run_id!, kind: 'ask' } )
+				this.pending( { run: run.run_id!, kind: 'ask', question, fragment: 'client:deep' } )
 			} catch( error: any ) {
 				$mol_fail_catch( error )
 				this.pending_error( error.message )
@@ -371,7 +409,7 @@ namespace $ {
 		}
 
 		@ $mol_mem
-		pending( next?: { run: string, kind: 'ask' } | null ) {
+		pending( next?: { run: string, kind: 'ask', question: string, fragment: string } | null ) {
 			return next ?? null
 		}
 
@@ -394,7 +432,9 @@ namespace $ {
 		pending_done( kind: string, status: string ) {
 			this.pending( null )
 			if( status !== 'done' ) this.pending_error( 'Анализ завершился ошибкой — подробности в консоли разработчика.' )
-			this.api().reload( this.latest_path() )
+			this.api().refresh( this.latest_path() )
+			const run = this.run_id()
+			if( run && run !== 'new' ) this.api().refresh( `/client/run/${ encodeURIComponent( run ) }` )
 		}
 
 		busy( kind: 'ask' ) {
@@ -409,7 +449,7 @@ namespace $ {
 			this.pending_error( '' )
 			try {
 				this.post( `/runs/${ run }/ask`, { question, stub: !this.meta().llm_configured, fragment: this.fragment( index ), context, role: this.role() } )
-				this.pending( { run: run, kind: 'ask' } )
+				this.pending( { run, kind: 'ask', question, fragment: this.fragment( index ) } )
 			} catch( error: any ) {
 				$mol_fail_catch( error )
 				this.pending_error( error.message )

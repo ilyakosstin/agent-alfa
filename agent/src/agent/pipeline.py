@@ -716,7 +716,8 @@ class Pipeline:
         mode_stub = (not self.hub.llm_configured()) if stub is None else stub
         n = len(rows)
         lim = self.cfg.limits.model_copy(update={"max_tool_calls": max(self.cfg.limits.max_tool_calls, 18 + 8 * n),      # глубокому разбору нужно больше шагов, чем обычному
-                                                  "max_requests": max(self.cfg.limits.max_requests, 10 + 3 * n)})
+                                                  "max_requests": max(self.cfg.limits.max_requests, 10 + 3 * n),
+                                                  "max_output_retries": max(self.cfg.limits.max_output_retries, 4)})
         cfg = self.cfg.model_copy(update={"limits": lim, "digest": self.cfg.digest.model_copy(update={"max_items": max(self.cfg.digest.max_items, len(rows))}),
                                           "rating": self.cfg.rating.model_copy(update={"tool_dataset": self.settings().dataset})})
         run_id = self.start_run(company_id=company_id, question="\n".join(lines), stub=mode_stub, cfg=cfg, role=role,

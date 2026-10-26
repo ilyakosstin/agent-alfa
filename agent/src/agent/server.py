@@ -9,6 +9,7 @@ import contextlib
 import contextvars
 import json
 import logging
+import re
 import threading
 import time
 from datetime import datetime
@@ -312,14 +313,21 @@ RUN_TTL_SEC = 1800                                          # готовый age
 
 # что видит пользователь вместо вызовов инструментов: значок и понятная фраза; мелкие технические вызовы пропускаем
 ACTIONS = {
-    "get_company_profile": ("👤", "Изучаю профиль вашей компании"), "get_counterparty_exposure": ("🤝", "Смотрю связи с вашими контрагентами"),
-    "rated_stories": ("📰", "Отбираю самые важные для вас сюжеты"), "prefilter_news": ("🔎", "Сверяю свежие новости с вашим профилем"),
-    "list_news": ("🔎", "Просматриваю свежие новости"), "search_news": ("🔎", "Ищу новости по вашим темам"),
-    "get_article": ("📖", "Читаю материалы новостей"), "get_event_cluster": ("🧩", "Сопоставляю сообщения об одном событии"),
-    "search_alfa_kb": ("🏦", "Ищу позицию Альфа-Банка"), "get_alfa_doc": ("📄", "Читаю аналитику Альфа-Банка"),
-    "get_macro_snapshot": ("📈", "Проверяю ключевые показатели рынка"), "get_sector_sensitivity": ("📊", "Оцениваю чувствительность вашей отрасли"),
-    "search_web": ("🌐", "Ищу дополнительные данные"), "fetch_article": ("🌐", "Читаю дополнительные материалы"),
-    "score_news": ("⚖️", "Оцениваю важность новостей для вас"),
+    "get_company_profile": ("👤", "Изучаю профиль вашей компании", "Отрасль, продукты банка, страны поставок и контрагенты — от них зависит, что для вас важно."),
+    "get_counterparty_exposure": ("🤝", "Смотрю связи с вашими контрагентами", "Поставщики и покупатели: через них события могут задеть бизнес косвенно."),
+    "rated_stories": ("📰", "Отбираю самые важные для вас сюжеты", "Сюжет — событие из нескольких публикаций; беру те, что сильнее всего касаются вас."),
+    "prefilter_news": ("🔎", "Сверяю свежие новости с вашим профилем", "Проверяю, не упустил ли я материалы, которые стоит разобрать."),
+    "list_news": ("🔎", "Просматриваю свежие новости", "Ищу публикации по отраслям и продуктам вашей компании."),
+    "search_news": ("🔎", "Ищу новости по вашим темам", "Целевой поиск по ключевым темам вашего бизнеса."),
+    "get_article": ("📖", "Читаю материалы новостей", "Открываю публикации целиком, чтобы опираться на факты, а не на заголовки."),
+    "get_event_cluster": ("🧩", "Сопоставляю сообщения об одном событии", "Объединяю пересказы одного события, первоисточник ставлю первым."),
+    "search_alfa_kb": ("🏦", "Ищу позицию Альфа-Банка", "Смотрю, что об этой теме пишут аналитики банка."),
+    "get_alfa_doc": ("📄", "Читаю аналитику Альфа-Банка", "Открываю материал банка, чтобы опереться на его оценки."),
+    "get_macro_snapshot": ("📈", "Проверяю ключевые показатели рынка", "Ставка, курсы, инфляция — для расчёта последствий."),
+    "get_sector_sensitivity": ("📊", "Оцениваю чувствительность вашей отрасли", "Насколько отрасль реагирует на ставку и курс."),
+    "search_web": ("🌐", "Ищу дополнительные данные", "Проверяю, нет ли свежих публикаций за пределами ленты."),
+    "fetch_article": ("🌐", "Читаю дополнительные материалы", "Загружаю найденную публикацию целиком."),
+    "score_news": ("⚖️", "Оцениваю важность новостей для вас", "Сравниваю новости между собой по важности для вашей компании."),
 }
 
 
@@ -329,11 +337,16 @@ def _run_events(run_id: str) -> list[dict]:
 
 
 def _run_view(run_id: str, state: str) -> dict:
-    """Ход agent run для пользователя: действия (без мелких технических), процент завершённости и текущий этап."""
+    """Ход agent run для пользователя: действия (без мелких технических) с пояснением, процент завершённости, этап и последнее рассуждение агента."""
     actions: list[dict] = []
-    percent, stage, calls = None, "", 0
+    percent, stage, calls, thought = None, "", 0, ""
     for e in _run_events(run_id):
         d = e.get("data") or {}
+        if e.get("kind") in ("model_text", "thinking") and d.get("text"):
+            text = re.sub(r"\s*\(?\b(?:article|web|alfa|company):[^\s,;)\]]+\)?", "", str(d["text"])).strip()
+            if text and (e["kind"] == "model_text" or not thought):
+                thought = text[:600]
+            continue
         if e.get("kind") != "tool" or d.get("error") == "forbidden":
             continue
         calls += 1
@@ -341,21 +354,21 @@ def _run_view(run_id: str, state: str) -> dict:
             args = d.get("args") or {}
             percent, stage = max(0, min(99, int(args.get("percent") or 0))), str(args.get("stage") or "")
             if stage:
-                actions.append({"emoji": "🧭", "text": stage, "count": 1, "ts": e.get("ts")})
+                actions.append({"emoji": "🧭", "text": stage, "detail": "Промежуточный итог: что уже сделано.", "count": 1, "ts": e.get("ts")})
             continue
-        emoji_text = ACTIONS.get(d.get("tool"))
-        if not emoji_text:
+        known = ACTIONS.get(d.get("tool"))
+        if not known:
             continue
-        if actions and actions[-1]["text"] == emoji_text[1]:
+        if actions and actions[-1]["text"] == known[1]:
             actions[-1]["count"] += 1
         else:
-            actions.append({"emoji": emoji_text[0], "text": emoji_text[1], "count": 1, "ts": e.get("ts")})
+            actions.append({"emoji": known[0], "text": known[1], "detail": known[2], "count": 1, "ts": e.get("ts")})
     if state == "done":
         percent, stage = 100, "Готово"
-        actions.append({"emoji": "✅", "text": "Анализ готов", "count": 1, "ts": None})
+        actions.append({"emoji": "✅", "text": "Анализ готов", "detail": "Выводы собраны, можно задавать вопросы.", "count": 1, "ts": None})
     elif percent is None:
         percent = min(90, 5 + calls * 5)                  # агент ещё не сообщал прогресс: оцениваем по числу шагов
-    return {"percent": percent, "stage": stage, "actions": actions[-40:]}
+    return {"percent": percent, "stage": stage, "actions": actions[-40:], "thought": thought}
 
 
 def _deep_runs() -> list[dict]:
@@ -424,6 +437,22 @@ def client_run(run_id: str):
         out |= {"overall": digest.get("overall", []), "items": len(digest.get("items", [])), "story_ids": list(stories.values()),
                 "sources": sorted({r for c in digest.get("overall", []) for r in c.get("refs", []) if r.startswith(("article:", "web:"))}),
                 "chat": [c for c in _jsonl(d / "chat.jsonl") if c.get("fragment") == "client:deep"]}
+    return out
+
+
+@app.get("/api/client/{cid}/notifications")
+def client_notifications(cid: str):
+    """Уведомления компании о самых важных сюжетах (порог pipeline.notify_threshold): значок, краткое описание и сюжет, к анализу которого ведёт ссылка."""
+    ready = {r["story_id"]: r for r in PIPELINE.ready_items(cid)}
+    out = []
+    for n in PIPELINE.db.q("SELECT n.*, i.story_id FROM notifications n JOIN items i ON i.id = n.item_id WHERE n.company_id=? ORDER BY n.id DESC LIMIT 30", (cid,)):
+        item = ready.get(n["story_id"])
+        if item is None:                                   # анализ сюжета ещё не готов — уведомлять пока не о чем
+            continue
+        card = ensure_cards({"items": [dict(item["insight"])]})["items"][0]["card"]
+        first = ((item["insight"].get("consequences") or [{}])[0].get("text") or "")
+        text = re.sub(r"\s*\(?\b(?:article|web|alfa|company):[^\s,;)\]]+\)?", "", first).replace("**", "").strip()   # описание — главное последствие анализа
+        out.append({"id": n["id"], "story_id": n["story_id"], "ts": n["ts"], "icon": card["icon"], "title": card["headline"], "text": text or card["hint"]})
     return out
 
 

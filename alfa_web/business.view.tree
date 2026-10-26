@@ -11,6 +11,8 @@ $bog_agentalfa_alfa_web_business $mol_view
 						client_section null
 						client_news null
 						client_item null
+						client_run null
+						client_kbdoc null
 					sub /
 						<= Logo $mol_view
 							sub / \А
@@ -59,6 +61,9 @@ $bog_agentalfa_alfa_web_business $mol_view
 							arg *
 								client_news \feed
 								client_section null
+								client_item null
+								client_run null
+								client_kbdoc null
 							current <= news_current false
 							Icon <= Nav_agent_icon $mol_icon_newspaper_variant_outline
 							title \Новости для бизнеса
@@ -76,6 +81,8 @@ $bog_agentalfa_alfa_web_business $mol_view
 					Icon <= Nav_settings_icon $mol_icon_cog_outline
 					title \Настроить меню
 		<= Kb $bog_agentalfa_alfa_web_business_kb
+			client <= Client
+		<= Notes $bog_agentalfa_alfa_web_business_notes
 			client <= Client
 		<= Main $mol_scroll
 			sub /
@@ -268,11 +275,12 @@ $bog_agentalfa_alfa_web_business $mol_view
 		client <= Client
 	Feed $bog_agentalfa_alfa_web_business_feed
 		client <= Client
+	Hint $bog_agentalfa_alfa_web_business_hint
+		client <= Client
+		page <= hint_page \home
 	Kbdoc $bog_agentalfa_alfa_web_business_kbdoc
 		client <= Client
 	Run $bog_agentalfa_alfa_web_business_run
-		client <= Client
-	Runs $bog_agentalfa_alfa_web_business_runs
 		client <= Client
 	Login $bog_agentalfa_alfa_web_business_login
 		client <= Client

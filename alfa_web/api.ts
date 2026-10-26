@@ -27,9 +27,14 @@ namespace $ {
 			return next ?? null
 		}
 
+		// как часто перечитывать: подборка тяжёлая и меняется редко, состояние agent run — чаще
+		live_interval( path: string ) {
+			return path.includes( '/latest' ) ? 15000 : path.includes( '/client/' ) ? 3000 : 2000
+		}
+
 		@ $mol_mem_key
 		live_tick( path: string ) {
-			this.$.$mol_state_time.now( 2000 )
+			this.$.$mol_state_time.now( this.live_interval( path ) )
 			$mol_wire_async( this ).refresh( path ).catch( () => {} )
 			return 0
 		}

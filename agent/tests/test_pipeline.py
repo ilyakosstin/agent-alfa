@@ -211,6 +211,7 @@ def test_deep_run_rules_and_result(pl, monkeypatch):
     from fastapi import HTTPException
     server.PIPELINE = pl
     monkeypatch.setattr(server, "cfg", pl.cfg)
+    monkeypatch.setattr(server, "_llm_configured", lambda: False)   # заглушка вместо настоящей модели: быстро и без токенов
     body = server.DeepDigestIn(user_id="user-aaaa-1", role="cfo")
     with pytest.raises(HTTPException) as e:                              # подборка ещё не готова
         server.client_deep_start("U_5658", body)

@@ -16,10 +16,6 @@ $bog_agentalfa_alfa_web_business_basis $mol_view
 		sub / \Данные вашей компании
 	Company $mol_list
 		rows <= company /
-	Ai_title $mol_view
-		sub / \Выводы ИИ
-	Ai $mol_text
-		text <= ai_text \
 	News_row* $mol_link
 		uri <= news_uri* \
 		target \_blank

@@ -7,6 +7,8 @@ $bog_agentalfa_alfa_web_business_run $mol_view
 		arg *
 			client_run null
 			client_news null
+			client_item null
+			client_kbdoc null
 		title \← На главную
 	Title $mol_view
 		sub / \Глубокий анализ новостей
@@ -26,6 +28,8 @@ $bog_agentalfa_alfa_web_business_run $mol_view
 						arg *
 							client_run null
 							client_news null
+							client_item null
+							client_kbdoc null
 						sub / \Назад
 					<= Current $mol_link
 						arg * client_run <= current_id \
@@ -40,8 +44,12 @@ $bog_agentalfa_alfa_web_business_run $mol_view
 		sub /
 			<= Action_emoji* $mol_view
 				sub / <= action_emoji* \
-			<= Action_text* $mol_view
-				sub / <= action_text* \
+			<= Action_body* $mol_view
+				sub /
+					<= Action_text* $mol_view
+						sub / <= action_text* \
+					<= Action_detail* $mol_view
+						sub / <= action_detail* \
 	Progress $mol_view
 		sub /
 			<= Bar $mol_view
@@ -57,7 +65,11 @@ $bog_agentalfa_alfa_web_business_run $mol_view
 			<= Dot_2 $mol_view
 			<= Dot_3 $mol_view
 			<= Loader_text $mol_view
-				sub / \Агент читает новости и сопоставляет их с вашей компанией…
+				sub /
+					<= Loader_label $mol_view
+						sub / \Рассуждения агента — почему это занимает время
+					<= Loader_thought $mol_text
+						text <= thought_text \
 	Layout $mol_view
 		sub /
 			<= Content $mol_view
@@ -96,6 +108,12 @@ $bog_agentalfa_alfa_web_business_run $mol_view
 		client <= client
 		index <= card_index* 0
 		target \_blank
+	Pending $mol_view
+		sub /
+			<= Pending_question $mol_view
+				sub / <= pending_question \
+			<= Pending_answer $mol_view
+				sub / \Агент готовит ответ — это занимает до минуты…
 	Message* $mol_view
 		sub /
 			<= Message_question* $mol_view

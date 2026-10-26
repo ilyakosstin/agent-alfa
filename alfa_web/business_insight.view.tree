@@ -23,10 +23,13 @@ $bog_agentalfa_alfa_web_business_insight $mol_list
 				claims <= what /
 		<= Consequences $bog_agentalfa_alfa_web_business_section
 			title \Риски и возможности
-			content / <= Consequences_claims $bog_agentalfa_alfa_web_business_risks
-				client <= client
-				index <= index
-				claims <= consequences /
+			content /
+				<= Consequences_note $mol_view
+					sub / \Выводы сформулированы ИИ на основе источников (в шагах вывода) и данных вашей компании. Нажмите на пункт, чтобы увидеть, как получен вывод.
+				<= Consequences_claims $bog_agentalfa_alfa_web_business_risks
+					client <= client
+					index <= index
+					claims <= consequences /
 		<= Actions $bog_agentalfa_alfa_web_business_section
 			title \Что можно сделать
 			content /
@@ -90,6 +93,12 @@ $bog_agentalfa_alfa_web_business_insight $mol_list
 				sub / <= legend_label* \
 	Action* $mol_view
 		sub / <= action* \
+	Pending $mol_view
+		sub /
+			<= Pending_question $mol_view
+				sub / <= pending_question \
+			<= Pending_answer $mol_view
+				sub / \Агент готовит ответ — это занимает до минуты…
 	Message* $mol_view
 		sub /
 			<= Message_question* $mol_view

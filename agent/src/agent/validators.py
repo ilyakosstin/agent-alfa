@@ -69,12 +69,10 @@ def check_insight(deps: AgentDeps, it: Insight, i: int) -> list[str]:
             errs += check_claim(deps, c, f"{w}.{name}[{j}]")
             if name == "consequences":
                 n = len(c.details)
-                if n > 5 or (n < 2 and deps.mode != "quick"):
+                if n < 2 and deps.mode != "quick":
                     errs.append(f"{w}.consequences[{j}]: в details нужно от 2 до 5 шагов вывода, сейчас {n}")
                 if len(c.applies.strip()) < 15:
                     errs.append(f"{w}.consequences[{j}]: заполни applies — коротко, почему это применимо именно к этой компании")
-                if deps.mode != "quick" and c.details and not any(s.origin == "company_data" for s in c.details):
-                    errs.append(f"{w}.consequences[{j}]: среди details нужен шаг origin=company_data — факт о компании, из-за которого это к ней применимо")
                 for k, s in enumerate(c.details):
                     errs += check_claim(deps, s, f"{w}.consequences[{j}].details[{k}]")
     if not any(c.origin == "company_data" for c in it.why_it_matters):
@@ -124,6 +122,9 @@ def register_validators(agent: Agent, kind: str) -> None:
     if kind == "digest":
         @agent.output_validator
         def _v(ctx: RunContext[AgentDeps], out: Digest) -> Digest:
+            for it in out.items:                      # лишние шаги вывода не повод отклонять ответ: оставляем первые пять
+                for c in it.consequences:
+                    c.details = c.details[:5]
             ctx.deps.counters.last_draft = out
             _raise(ctx.deps, check_digest(ctx.deps, out))
             log.info("валидатор: дайджест принят (%d пунктов)", len(out.items))

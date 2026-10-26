@@ -127,7 +127,7 @@ class PipelineCfg(BaseModel):
     quick_agent: Literal["auto", "llm", "stub", "off"] = "auto"      # auto: LLM, если настроен ключ, иначе заглушка
     keep_threshold: float = 0.4            # ниже — сюжет в ленте компании не хранится
     analyze_threshold: float = 0.65        # S ≥ порога — сюжет идёт в быстрый анализ
-    notify_threshold: float = 0.85         # S ≥ порога — уведомление пользователю
+    notify_threshold: float = 0.95         # S ≥ порога — уведомление пользователю
     max_agents: int = Field(1, ge=1, le=3)  # сколько агентов одновременно делают первичную (быструю) обработку новостей (1–3)
     max_total_agents: int = Field(5, ge=1)  # потолок всех агентов одновременно: фоновые + глубокие agent run пользователей
     max_quick_per_company: int = 4         # сколько сюжетов анализировать за цикл на компанию

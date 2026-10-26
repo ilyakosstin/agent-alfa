@@ -127,3 +127,20 @@ def test_client_endpoints(cfg, tmp_path, monkeypatch):
     assert cl.post("/api/feedback", json={"company_id": "U_5658", "kind": "bad", "item_title": "x"}).status_code == 422
     fb = cl.get("/api/feedback", params={"company_id": "U_5658"}).json()
     assert fb["summary"] == {"hide": 1} and fb["items"][0]["item_title"] == "x"
+
+
+def test_client_notifications_need_ready_analysis(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    import agent.server as S
+
+    class P:
+        def ready_items(self, cid):
+            return []
+
+        class db:
+            @staticmethod
+            def q(sql, args=()):
+                return [{"id": 1, "story_id": "ev_1", "ts": "t", "reason": "x", "item_id": 1, "company_id": "U_5658"}]
+    monkeypatch.setattr(S, "PIPELINE", P())
+    assert TestClient(S.app).get("/api/client/U_5658/notifications").json() == []

@@ -35,11 +35,6 @@ namespace $.$$ {
 			return this.client().json< { facts: Fact[] } >( `/companies/${ encodeURIComponent( this.client().company_id() ) }` ).facts
 		}
 
-		ai_count() {
-			const item = this.item()
-			return [ ... item.consequences, ... item.consequences.flatMap( c => c.details ?? [] ) ].filter( c => c.origin === 'model_inference' ).length
-		}
-
 		override parts() {
 			const news = this.news_list().length, alfa = this.alfa_refs().length, company = this.company_refs().length
 			return [
@@ -47,7 +42,6 @@ namespace $.$$ {
 				... news ? [ this.News_title(), this.News() ] : [],
 				... alfa ? [ this.Alfa_title(), this.Alfa() ] : [],
 				... company ? [ this.Company_title(), this.Company() ] : [],
-				this.Ai_title(), this.Ai(),
 			]
 		}
 
@@ -98,12 +92,8 @@ namespace $.$$ {
 		}
 
 		override company_text( ref: string ) {
-			const id = ref.split( ':' ).pop()
+			const id = ref.slice( 'company:'.length )                        // company:U_5658:f05 → U_5658:f05
 			return this.facts().find( fact => fact.id === id )?.statement ?? 'Данные профиля компании'
-		}
-
-		override ai_text() {
-			return `Риски и возможности сформулированы ИИ (${ this.ai_count() } выводов) на основе перечисленных источников; выводы не являются позицией банка.`
 		}
 
 	}

@@ -78,6 +78,15 @@ namespace $.$$ {
 			return index === ( this.run().actions?.length ?? 0 ) - 1
 		}
 
+		override action_detail( index: number ) {
+			return this.run().actions![ index ].detail ?? ''
+		}
+
+		// пока агент работает, рядом с анимацией — его собственные рассуждения; до первого — честное объяснение, почему долго
+		override thought_text() {
+			return this.run().thought || 'Агент читает материалы целиком и сверяет факты с профилем вашей компании и аналитикой банка — так выводы получаются обоснованными, а не пересказом заголовков. Это занимает несколько минут.'
+		}
+
 		override bar_width() {
 			return `${ this.run().percent ?? 0 }%`
 		}
@@ -110,7 +119,11 @@ namespace $.$$ {
 		}
 
 		override thread() {
-			return this.entries().map( ( _, index ) => this.Message( index ) )
+			return [ ... this.entries().map( ( _, index ) => this.Message( index ) ), ... this.client().pending()?.fragment === 'client:deep' ? [ this.Pending() ] : [] ]
+		}
+
+		override pending_question() {
+			return this.client().pending()?.question ?? ''
 		}
 
 		override message_question( index: number ) {

@@ -1,8 +1,0 @@
-$bog_agentalfa_alfa_web_business_source_chip $mol_link
-	uri \
-	target \_blank
-	hint \Открыть первоисточник новости
-	sub /
-		<= Text $mol_view
-			sub / \Источник
-		<= Icon $mol_icon_open_in_new

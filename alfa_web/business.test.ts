@@ -5,7 +5,7 @@ namespace $.$$ {
 		'news entry points open the feed'( $ ) {
 			const app = $bog_agentalfa_alfa_web_business.make( { $ } )
 			;( app.Client() as any ).my_run = () => ( { state: 'none' } )              // без сети: у пользователя нет agent run
-			$mol_assert_equal( app.Nav_agent().arg(), { client_news: 'feed', client_section: null } )
+			$mol_assert_equal( app.Nav_agent().arg(), { client_news: 'feed', client_section: null, client_item: null, client_run: null, client_kbdoc: null } )
 			$mol_assert_equal( app.Story_agent().arg(), { client_run: 'new', client_news: null, client_item: null, client_section: null } )
 		},
 

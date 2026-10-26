@@ -10,6 +10,10 @@ namespace $.$$ {
 			return news === 'feed' || news === 'item' ? 'feed' : 'home'
 		}
 
+		override hint_page() {
+			return this.view()
+		}
+
 		// заголовок вкладки браузера по текущему экрану клиента
 		override page_title() {
 			const base = 'Альфа-Бизнес'
@@ -58,10 +62,10 @@ namespace $.$$ {
 			const [ top, hero, tabs, widgets ] = super.content()
 			switch( this.view() ) {
 				case 'kbdoc': return [ top, this.Kbdoc() ]
-				case 'run': return [ top, this.Run() ]
-				case 'feed': return [ top, this.Feed() ]
-				case 'item': return [ top, this.Insight() ]
-				default: return [ top, hero, this.Runs(), this.News(), tabs, widgets ]
+				case 'run': return [ top, this.Hint(), this.Run() ]
+				case 'feed': return [ top, this.Hint(), this.Feed() ]
+				case 'item': return [ top, this.Hint(), this.Insight() ]
+				default: return [ top, hero, this.Hint(), this.News(), tabs, widgets ]
 			}
 		}
 

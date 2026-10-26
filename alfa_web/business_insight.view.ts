@@ -74,8 +74,17 @@ namespace $.$$ {
 			return this.client().thread( this.index() )
 		}
 
+		// вопрос отправлен: сразу показываем его и ожидание ответа, чтобы было видно, что клик сработал
 		override thread() {
-			return this.entries().map( ( _, index ) => this.Message( index ) )
+			return [ ... this.entries().map( ( _, index ) => this.Message( index ) ), ... this.waiting() ? [ this.Pending() ] : [] ]
+		}
+
+		waiting() {
+			return this.client().pending()?.fragment === this.client().fragment( this.index() )
+		}
+
+		override pending_question() {
+			return this.client().pending()?.question ?? ''
 		}
 
 		override message_question( index: number ) {

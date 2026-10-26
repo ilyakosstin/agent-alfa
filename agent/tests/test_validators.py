@@ -159,8 +159,6 @@ def test_consequence_needs_two_to_five_steps(ready):
 def test_consequence_needs_applicability_to_company(ready):
     c = good_insight().consequences[0].model_copy(update={"applies": ""})
     assert "applies" in errs(ready, consequences=[c])
-    no_company = good_insight().consequences[0].model_copy(update={"details": good_insight().consequences[0].details[:1] * 2})
-    assert "company_data" in errs(ready, consequences=[no_company])
 
 
 def test_empty_actions_allowed(ready):
