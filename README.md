@@ -61,6 +61,18 @@ git clone git@github.com:ilyakosstin/agent-alfa.git && cd agent-alfa
    - база знаний Альфы.
 9. **Трассируемость.** В консоли откройте прогон агента: вызовы инструментов, источники, стоимость. Файлы прогона лежат в `agent/runs/<run_id>/`.
 
+## Соответствие требованиям к сдаче
+
+| Требование условия | Где в репозитории |
+|---|---|
+| Код в GitHub с историей коммитов; версия на момент дедлайна | история ветки `full_web`; идентификатор версии — хеш коммита (`git rev-parse HEAD`) или тег; перед сдачей фиксируем: `git tag submission-<дата> && git push --tags` |
+| README: назначение, архитектура, запуск, переменные, сценарий проверки | этот файл: «Запуск», «Сценарий проверки», «Архитектура», «Конфигурация» |
+| Docker и единый способ запуска | [`docker-compose.yml`](docker-compose.yml), [`agent/Dockerfile.server`](agent/Dockerfile.server), [`news_parser/Dockerfile`](news_parser/Dockerfile), команда `./run.sh` ([`run.sh`](run.sh)) |
+| Lock-файлы / фиксация версий языка и зависимостей | Python-зависимости: [`agent/uv.lock`](agent/uv.lock), [`news_parser/uv.lock`](news_parser/uv.lock), [`news_rating/uv.lock`](news_rating/uv.lock), [`rag/uv.lock`](rag/uv.lock); язык — `requires-python = ">=3.12,<3.13"` и образ `python:3.12-slim`; `uv` зафиксирован в Dockerfile (0.5.11); фронтенд — фреймворк $mol зафиксирован коммитом `MAM_COMMIT` в [`agent/Dockerfile.server`](agent/Dockerfile.server) (его подмодули $mol подтягиваются с GitHub при сборке) |
+| THIRD_PARTY_NOTICES | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) (сводный) и по модулям: [`agent`](agent/THIRD_PARTY_NOTICES.md), [`news_parser`](news_parser/THIRD_PARTY_NOTICES.md), [`alfa_web`](alfa_web/THIRD_PARTY_NOTICES.md) |
+| Синтетические тестовые данные и тестовые учётные записи | [`agent/mock_data/`](agent/mock_data) и готовая аналитика [`agent/seed/seed.tar.gz`](agent/seed/seed.tar.gz); вход без пароля: на экране входа выберите любую из пяти компаний («СтройАльянс Групп», «ТрейдИмпорт Восток», «ИнфоСервис Технологии», «ПроектБюро Столица», «Вкусный Двор Холдинг») и любую роль, в том числе «Другая роль» |
+| Архитектурная схема, описание API, OpenAPI/Swagger, модель данных, тесты | схемы — раздел «Архитектура» и [`PIPELINE.md`](PIPELINE.md); Swagger — `http://localhost:8080/docs` (агент) и `http://localhost:8000/docs` (парсер); тесты — раздел «Тесты» |
+
 ## Архитектура
 
 ```mermaid
