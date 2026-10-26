@@ -1,6 +1,6 @@
 """Проверки модуля tags_spec по SPEC_tags.md §11 + алгоритмические тесты сравнения/кэша/моста.
 
-NLI в этих тестах подменяется детерминированной заглушкой (MockNli) — так тесты проверяют ЛОГИКУ алгоритма
+NLI в этих тестах подменяется детерминированной заглушкой (MockEntail) — так тесты проверяют ЛОГИКУ алгоритма
 (направление P_ent, приоритет противоречия, кэш, формулу R) быстро и без недетерминизма реальной модели.
 Качество самой модели (находит ли она тематические пересечения по смыслу) проверяется отдельно,
 на реальных эмбеддинг- и NLI-моделях, в scripts/eval_tags_spec.py (используется для отчёта).
@@ -49,9 +49,9 @@ class MockEmbedder:
         return self._vec(text)
 
 
-class MockNli:
+class MockEntail:
     """scores(pairs) управляется извне через .rule — функция (premise, hypothesis) -> (P_ent, P_con)."""
-    name = "mock-nli"
+    name = "mock-entail"
 
     def __init__(self, rule=None):
         self.rule = rule or (lambda p, h: (0.0, 0.0))
@@ -65,20 +65,16 @@ class MockNli:
 @pytest.fixture(scope="module")
 def tagdict() -> TagDict:
     td = TagDict.load(RESOURCES / "tags_spec.json")
-    npz_path = RESOURCES / "tags_spec.embeddings.npz"
-    if npz_path.exists():
-        td.load_embeddings(npz_path)
-    else:  # без скачанных моделей — детерминированные мок-эмбеддинги, чтобы остальные тесты не зависели от скачивания
-        emb = MockEmbedder(dim=16)
-        for code, t in td.by_code.items():
-            t.embedding = emb.embed_one(t.description).tolist()
+    emb = MockEmbedder(dim=16)         # детерминированные мок-эмбеддинги: тесты проверяют логику алгоритма, а не качество эмбеддера
+    for code, t in td.by_code.items():
+        t.embedding = emb.embed_one(t.description).tolist()
     return td
 
 
 def make_special_service(tagdict: TagDict, *, impl_rule=None, dup_rule=None) -> SpecialService:
     embedder = MockEmbedder(dim=len(next(iter(tagdict.by_code.values())).embedding))
-    nli = MockNli(rule=lambda p, h: (impl_rule(p, h) if impl_rule else (0.0, 0.0)))
-    return SpecialService(tagdict, embedder, nli, tau_dup=0.9, tau_impl=0.8)
+    entail = MockEntail(rule=lambda p, h: (impl_rule(p, h) if impl_rule else (0.0, 0.0)))
+    return SpecialService(tagdict, embedder, entail, tau_dup=0.9, tau_impl=0.8)
 
 
 # === SPEC §11.1: предки — только у компании, не у новости =========================================================
@@ -97,7 +93,7 @@ def test_ancestors_company_only_not_news(tagdict):
 
 def test_food_retail_vs_retail_vs_trade(tagdict):
     svc = make_special_service(tagdict)
-    cmp_ = Comparator(tagdict, svc, svc.nli)
+    cmp_ = Comparator(tagdict, svc, svc.entail)
     idf = Idf.build([["RETAIL", "TRADE"], ["FOOD_RETAIL", "RETAIL", "TRADE"]])
 
     retail_only = build_company_profile(tagdict, svc, company_id="retail_only", fixed=["RETAIL"], special_texts=[], description="")
@@ -137,7 +133,7 @@ def test_special_dedup_same_id(tagdict):
         return (0.95, 0.0)        # детерминированно: любые два разных текста считаем перефразировкой
 
     svc = make_special_service(tagdict)
-    svc.nli.rule = dup_rule
+    svc.entail.rule = dup_rule
     rec_a, _ = svc.get_or_create("импорт станков из германии", origin="company")
     rec_b, _ = svc.get_or_create("ввоз станков из германии страны", origin="company")
     assert rec_a is not None and rec_b is not None
@@ -149,7 +145,7 @@ def test_special_no_dedup_different_meaning(tagdict):
     def no_dup_rule(p, h):
         return (0.05, 0.0)
     svc = make_special_service(tagdict)
-    svc.nli.rule = no_dup_rule
+    svc.entail.rule = no_dup_rule
     rec_a, _ = svc.get_or_create("импорт станков из германии", origin="company")
     rec_b, _ = svc.get_or_create("экспорт зерна в турцию ежегодно", origin="company")
     assert rec_a.id != rec_b.id
@@ -159,14 +155,14 @@ def test_special_no_dedup_different_meaning(tagdict):
 
 def test_direction_premise_is_company_hypothesis_is_news(tagdict):
     svc = make_special_service(tagdict)
-    comparator = Comparator(tagdict, svc, svc.nli)
+    comparator = Comparator(tagdict, svc, svc.entail)
     news_special, _ = svc.get_or_create("льготные ставки аренды в казани", origin="news")
     profile = build_company_profile(tagdict, svc, company_id="c1", fixed=["FOOD_RETAIL"], special_texts=["открытие точек в казани"], description="Сеть кафе в нескольких регионах России.")
 
-    svc.nli.calls.clear()
+    svc.entail.calls.clear()
     comparator.match_special_tag(news_special.id, profile, company_id="c1")
-    assert svc.nli.calls, "NLI должен был быть вызван"
-    for premise, hyp in svc.nli.calls:
+    assert svc.entail.calls, "NLI должен был быть вызван"
+    for premise, hyp in svc.entail.calls:
         assert hyp == news_special.norm_text, "гипотезой всегда должен быть текст SPECIAL новости"
         assert premise != news_special.norm_text or premise == hyp  # посылка — текст компании/профиля, не новости
 
@@ -183,8 +179,8 @@ def test_contradiction_overrides_entailment(tagdict):
         if "сворачивание" in p:
             return (0.1, 0.95)      # сильное противоречие
         return (0.9, 0.0)           # остальные посылки сильно следуют
-    svc.nli.rule = rule
-    comparator = Comparator(tagdict, svc, svc.nli)
+    svc.entail.rule = rule
+    comparator = Comparator(tagdict, svc, svc.entail)
 
     news_special, _ = svc.get_or_create("расширение сети в сибири", origin="news")
     profile = build_company_profile(tagdict, svc, company_id="c1", fixed=["FOOD_RETAIL"],
@@ -197,7 +193,7 @@ def test_contradiction_overrides_entailment(tagdict):
 
 def test_r_in_bounds_and_full_match_gives_one(tagdict):
     svc = make_special_service(tagdict)
-    comparator = Comparator(tagdict, svc, svc.nli)
+    comparator = Comparator(tagdict, svc, svc.entail)
     profile = build_company_profile(tagdict, svc, company_id="c1", fixed=["FOOD_RETAIL", "B2C"], special_texts=[], description="")
     idf = Idf.build([profile.fixed_closed, ["IT", "B2B"], ["CONSTRUCTION", "B2G"]])     # разнородный набор компаний -> idf > 0
     news = NewsTags(news_id="n1", fixed=["FOOD_RETAIL", "B2C"], specials=[])
@@ -212,7 +208,7 @@ def test_r_in_bounds_and_full_match_gives_one(tagdict):
 
 def test_r_zero_when_no_news_tags(tagdict):
     svc = make_special_service(tagdict)
-    comparator = Comparator(tagdict, svc, svc.nli)
+    comparator = Comparator(tagdict, svc, svc.entail)
     profile = build_company_profile(tagdict, svc, company_id="c1", fixed=["FOOD_RETAIL"], special_texts=[], description="")
     idf = Idf.build([profile.fixed_closed])
     out = comparator.compute_R(NewsTags(news_id="empty", fixed=[], specials=[]), profile, idf, company_id="c1")
@@ -223,15 +219,15 @@ def test_r_zero_when_no_news_tags(tagdict):
 
 def test_cache_avoids_second_nli_call(tagdict):
     svc = make_special_service(tagdict)
-    svc.nli.rule = lambda p, h: (0.9, 0.0)
-    comparator = Comparator(tagdict, svc, svc.nli)
+    svc.entail.rule = lambda p, h: (0.9, 0.0)
+    comparator = Comparator(tagdict, svc, svc.entail)
     news_special, _ = svc.get_or_create("рост спроса на доставку еды", origin="news")
     profile = build_company_profile(tagdict, svc, company_id="c1", fixed=["FOODSERVICE"], special_texts=[], description="Сеть ресторанов быстрого питания.")
 
     m1 = comparator.match_special_tag(news_special.id, profile, company_id="c1")
-    n_calls_after_first = len(svc.nli.calls)
+    n_calls_after_first = len(svc.entail.calls)
     m2 = comparator.match_special_tag(news_special.id, profile, company_id="c1")
-    assert len(svc.nli.calls) == n_calls_after_first, "второй вызов не должен обращаться к NLI"
+    assert len(svc.entail.calls) == n_calls_after_first, "второй вызов не должен обращаться к NLI"
     assert m1.m == m2.m
     assert comparator.cache_stats.hits == 1 and comparator.cache_stats.misses == 1
 
@@ -286,3 +282,22 @@ def test_bridge_commodity_becomes_special(tagdict):
     assert any("нефть" in s for s in specials) and any("зерно" in s for s in specials)
     for s in specials:
         assert normalize_special(s).ok, f"сгенерированная SPECIAL-фраза должна проходить валидацию §6.1: {s!r}"
+
+
+# === лёгкие эмбеддер и оценка следования (без нейросетей) ================================================================
+
+def test_light_embedder_and_entail_work_without_models():
+    from news_rating.tags_spec.embed import TagEmbedder, cosine
+    from news_rating.tags_spec.entail import EntailScorer
+    e = TagEmbedder()
+    a, b, c = e.embed(["Строительство жилых зданий", "строительство жилого дома", "Добыча нефти и газа"])
+    assert a.shape == (768,) and cosine(a, b) > 0.4 > cosine(a, c) and abs(float((a * a).sum()) - 1) < 1e-4
+    s = EntailScorer()
+    assert s.p_ent("компания занимается строительством жилых домов в Москве", "строительство жилых домов") > 0.9
+    assert s.p_ent("розничная торговля продуктами", "строительство жилых домов") == 0.0 and s.p_con("a", "b") == 0.0
+
+
+def test_engine_has_tags_right_away():
+    from news_rating.tags_spec_runtime import TagsSpecEngine
+    eng = TagsSpecEngine(RESOURCES)
+    assert eng.tagdict.by_code and all(t.embedding is not None for t in eng.tagdict.by_code.values())

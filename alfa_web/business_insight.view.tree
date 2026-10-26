@@ -91,8 +91,8 @@ $bog_agentalfa_alfa_web_business_insight $mol_list
 				kind <= legend_kind* \
 			<= Legend_label* $mol_view
 				sub / <= legend_label* \
-	Action* $mol_view
-		sub / <= action* \
+	Action* $mol_text
+		text <= action* \
 	Pending $mol_view
 		sub /
 			<= Pending_question $mol_view

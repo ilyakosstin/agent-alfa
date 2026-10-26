@@ -8,6 +8,7 @@ $bog_agentalfa_alfa_web_business $mol_view
 			sub /
 				<= Brand $mol_link
 					arg *
+						client_section null
 						client_news null
 						client_item null
 						client_run null
@@ -73,7 +74,7 @@ $bog_agentalfa_alfa_web_business $mol_view
 							Icon <= Nav_tenders_icon $mol_icon_trophy_outline
 							title \Госзакупки
 				<= Nav_console $bog_agentalfa_alfa_web_business_nav
-					arg * section \pipeline
+					arg * section \home
 					Icon <= Nav_console_icon $mol_icon_robot_outline
 					title \Консоль разработчика
 				<= Nav_settings $bog_agentalfa_alfa_web_business_nav_stub
@@ -83,13 +84,17 @@ $bog_agentalfa_alfa_web_business $mol_view
 			client <= Client
 		<= Notes $bog_agentalfa_alfa_web_business_notes
 			client <= Client
+		<= Profile $bog_agentalfa_alfa_web_business_profile
+			client <= Client
 		<= Main $mol_scroll
 			sub /
 				<= Content $mol_view
 					sub <= content /
 						<= Top $mol_view
 							sub /
-								<= Company $mol_view
+								<= Company $mol_button_minor
+									hint \Информация о компании
+									click? <=> profile_click? null
 									sub /
 										<= Company_logos $mol_view
 											sub /

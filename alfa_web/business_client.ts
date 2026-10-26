@@ -46,6 +46,7 @@ namespace $ {
 		stage?: string
 		actions?: { emoji: string, text: string, detail?: string, count: number }[]
 		thought?: string
+		findings?: string[]
 		overall?: $bog_agentalfa_alfa_web_business_claim[]
 		sources?: string[]
 		items?: number
@@ -130,6 +131,13 @@ namespace $ {
 			}
 		}
 		return keys
+	}
+
+	// ответы модели приходят с разметкой: $mol_text понимает **жирный**, //курсив// и списки; приводим к его синтаксису привычные __жирный__ и *курсив*
+	export function $bog_agentalfa_alfa_web_business_md( text: string ): string {
+		return $bog_agentalfa_alfa_web_business_clean( text )
+			.replace( /__(.+?)__/g, '**$1**' )
+			.replace( /(?<!\*)\*(?!\*)([^*\n]+?)(?<!\*)\*(?!\*)/g, '//$1//' )
 	}
 
 	// все источники, использованные в анализе: основные, ссылки утверждений, шагов вывода и фактов банка (без #фрагмента)
@@ -249,6 +257,12 @@ namespace $ {
 			this.role( 'other' )
 			this.logged( true )
 			this.$.$mol_state_arg.go( { client_auth: null } )
+		}
+
+		// окно «Моя компания»
+		@ $mol_mem
+		profile_open( next?: boolean ) {
+			return next ?? false
 		}
 
 		// открытый во всплывающем окне материал Альфа-Банка (alfa:<документ>#<абзац>)

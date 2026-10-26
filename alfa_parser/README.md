@@ -1,4 +1,4 @@
-# bank_parser3 — PDF аналитики Альфа-Банка → чистый Markdown
+# alfa_parser — PDF аналитики Альфа-Банка → чистый Markdown
 
 Два этапа:
 

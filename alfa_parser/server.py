@@ -33,7 +33,7 @@ def main() -> None:
     # По умолчанию — LLM API кейса (Qwen3-VL из списка разрешённых моделей); ROUTERAI_* оставлены для совместимости
     api_key = os.getenv("VLM_API_KEY") or os.getenv("ROUTERAI_API_KEY")
     if not api_key:
-        sys.exit("VLM_API_KEY не задан в bank_parser3/.env")
+        sys.exit("VLM_API_KEY не задан в alfa_parser/.env")
     base_url = (os.getenv("VLM_API_BASE_URL") or os.getenv("ROUTERAI_BASE_URL")
                 or "https://changellenge.up.railway.app/v1").rstrip("/")
     model = os.getenv("VLM_MODEL", "qwen/qwen3-vl-30b-a3b-instruct")

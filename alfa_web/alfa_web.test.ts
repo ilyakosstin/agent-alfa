@@ -19,7 +19,7 @@ namespace $ {
 		'console link returns to client screen'( $ ) {
 			const app = $bog_agentalfa_alfa_web.make({ $ })
 			$mol_assert_like( app.Console_screen().Client().arg(), { section: null } )
-			$mol_assert_like( app.Client_screen().Nav_console().arg(), { section: 'pipeline' } )
+			$mol_assert_like( app.Client_screen().Nav_console().arg(), { section: 'home' } )
 		},
 
 	})

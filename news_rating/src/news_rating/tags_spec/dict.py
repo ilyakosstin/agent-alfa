@@ -29,12 +29,11 @@ class TagDict:
             raise TagDictError("; ".join(err))
         return d
 
-    def load_embeddings(self, path: str | Path) -> None:
-        """Подгружает эмбеддинги description каждого тега из .npz {code: vector} (SPEC §3.1, считаются один раз)."""
-        data = np.load(path, allow_pickle=False)
-        for code in data.files:
-            if code in self.by_code:
-                self.by_code[code].embedding = data[code].tolist()
+    def embed_descriptions(self, embedder) -> None:
+        """Эмбеддинги description каждого тега (SPEC §3.1): лёгкий эмбеддер считает их при старте, готовые файлы не нужны."""
+        codes = list(self.by_code)
+        for code, vec in zip(codes, embedder.embed([self.by_code[c].description for c in codes])):
+            self.by_code[code].embedding = vec.tolist()
 
     # --- структура --------------------------------------------------------------------------------------
     def __contains__(self, code: str) -> bool:

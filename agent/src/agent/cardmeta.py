@@ -54,6 +54,7 @@ _EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]+")
 
 def _words(text: str, limit: int = MAX_WORDS) -> str:
     text = _EMOJI.sub("", text or "")                          # иконка карточки отдельная: эмодзи в тексте не нужны
+    text = re.sub(r"[*`]+|__", "", text)                       # карточка — простой текст: разметку модели убираем
     ws = re.sub(r"\s+", " ", text).strip().rstrip(".!?…;:,").split(" ")
     out = " ".join(ws[:limit]).strip()
     return out + ("…" if len(ws) > limit else "") if out else ""

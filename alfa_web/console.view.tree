@@ -30,6 +30,7 @@ $bog_agentalfa_alfa_web_console $mol_book2_catalog
 						bog_agentalfa_alfa_web_tone <= llm_tone \warn
 					sub / <= llm_text \
 	spreads *
+		home <= Home $bog_agentalfa_alfa_web_console_home
 		pipeline <= Pipeline $bog_agentalfa_alfa_web_pipeline
 			api <= api
 		update <= Update $bog_agentalfa_alfa_web_update

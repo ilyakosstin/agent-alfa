@@ -1,0 +1,15 @@
+$bog_agentalfa_alfa_web_console_home $mol_page
+	title \Обзор консоли
+	menu_title \Обзор
+	body /
+		<= Intro $mol_text
+			text \Консоль разработчика показывает, как устроена аналитика новостей изнутри: откуда берутся новости, как они оцениваются для каждой компании и что делает агент. Выберите раздел — у каждого вверху есть короткое описание инструмента.
+		<= Cards $mol_list
+			rows <= cards /
+	Card* $mol_link
+		arg * section <= card_section* \
+		sub /
+			<= Card_title* $mol_view
+				sub / <= card_title* \
+			<= Card_text* $mol_view
+				sub / <= card_text* \

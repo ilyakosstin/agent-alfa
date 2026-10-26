@@ -54,7 +54,7 @@ relevance:
   label_max_source_share: 0.25
   label_lead_chars: 500
   target_recall: 0.95
-  features: embedding            # tfidf | embedding
+  features: tfidf                # tfidf | embedding (embedding требует локальную модель и torch — в лёгкой сборке не используется)
 
 header:
   model: fast
@@ -72,7 +72,7 @@ body:
   token_counter: chars_div_4     # chars_div_4 | tiktoken
 
 embeddings:
-  provider: local                # api | local | none (на API кейса /embeddings нет → локальная модель, sentence-transformers)
+  provider: none                 # api | local | none. none — лёгкая сборка без torch: поиск /news/search — полнотекстовый, события склеиваются по тексту и сущностям; local — sentence-transformers (extra local-embeddings)
   model: intfloat/multilingual-e5-base    # для provider: local; для api — LLM_EMBEDDING_MODEL (выбор — rag/README.md)
   dim: 768
   batch_size: 32

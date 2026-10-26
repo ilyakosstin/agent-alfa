@@ -3,6 +3,8 @@ $bog_agentalfa_alfa_web_parser_llm $mol_page
 	title \LLM
 	days 7
 	body /
+		<= About $bog_agentalfa_alfa_web_about
+			text \Расход LLM парсером: бюджет, потрачено сегодня и расход по стадиям.
 		<= Cards $mol_view
 			sub /
 				<= Spent $bog_agentalfa_alfa_web_parser_card

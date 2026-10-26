@@ -18,7 +18,7 @@ from .log import log
 
 SEED = ROOT / "seed" / "seed.tar.gz"
 SOURCES = "seed_sources.json"
-RATING_KEEP = ("profiles", "results", "llm_cache", "embeddings_cache")        # теги компаний (новая система), оценки пар, кэши ответов LLM
+RATING_KEEP = ("profiles", "results", "llm_cache")        # профили компаний (из них считаются теги новой системы), оценки пар, кэш ответов LLM
 
 
 def apply(cfg: Config) -> bool:

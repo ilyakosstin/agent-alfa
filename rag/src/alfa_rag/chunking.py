@@ -1,4 +1,4 @@
-"""Загрузка документов (blocks.jsonl после bank_parser3) и чанкинг по секциям."""
+"""Загрузка документов (blocks.jsonl после alfa_parser) и чанкинг по секциям."""
 from __future__ import annotations
 
 import hashlib

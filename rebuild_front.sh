@@ -12,7 +12,7 @@ tmp=$(docker create "$tag")
 trap 'docker rm -f "$tmp" >/dev/null' EXIT
 
 out=$(mktemp -d)
-docker cp "$tmp:/mam/bog/agent-alfa/alfa_web/-/." "$out"
+docker cp "$tmp:/out/." "$out"
 
 agent=$(docker compose ps -q agent || true)
 if [ -n "$agent" ] && [ "$(docker inspect -f '{{.State.Running}}' "$agent")" = "true" ]; then

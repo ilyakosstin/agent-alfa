@@ -211,6 +211,24 @@ def save_partial(deps: AgentDeps, e: Exception) -> dict:
     return part
 
 
+@dataclass
+class _DraftUsage:
+    requests: int = 0
+    tool_calls: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+
+
+class _DraftResult:
+    """Результат глубокого прогона, закончившегося ошибкой проверки, но с готовым черновиком: ведёт себя как результат агента."""
+
+    def __init__(self, draft: Digest):
+        self.output, self.usage = draft, _DraftUsage()
+
+    def all_messages(self) -> list:
+        return []
+
+
 def run_digest(cfg: Config, company_id: str, role: str | None = None, question: str | None = None,
                view: str | None = None, model: Model | str | None = None, run_id: str | None = None,
                persist: bool = True, mode: str = "full") -> RunResult:
@@ -230,7 +248,13 @@ def run_digest(cfg: Config, company_id: str, role: str | None = None, question: 
             part = save_partial(deps, e)
             log.info("сохранён промежуточный результат: %d источников, черновик: %s", len(part["sources"]),
                      "есть" if part["draft"] else "нет", extra={"kind": "partial", "data": {"has_draft": bool(part["draft"])}})
-            raise
+            draft = deps.counters.last_draft
+            if mode != "deep" or not isinstance(draft, Digest) or not draft.items:
+                raise
+            # глубокий анализ должен завершаться: если шаги или повторы кончились, а черновик уже есть — отдаём его с оговоркой
+            log.warning("глубокий анализ: ответ не прошёл проверку полностью (%s) — принимаем последний черновик", type(e).__name__)
+            draft.data_gaps = [*draft.data_gaps, "часть утверждений не прошла автоматическую проверку полностью — перепроверьте важное по источникам"]
+            res = _DraftResult(draft)
         log_messages(res.all_messages())
         digest = finalize_digest(deps, res.output)
         card_cost = 0.0

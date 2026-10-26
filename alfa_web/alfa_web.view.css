@@ -1387,3 +1387,25 @@
 [bog_agentalfa_alfa_web_update_line_level="warning"],
 [bog_agentalfa_alfa_web_update_line_level="error"] { color: #c46a00; }
 [bog_agentalfa_alfa_web_update_line_level="notify"] { color: #0b9e43; font-weight: 600; }
+
+/* консоль разработчика: блоки ошибок скрыты, чтобы не пугать; подробности — в журнале и «Ходе обработки» */
+[bog_agentalfa_alfa_web_console] [bog_agentalfa_alfa_web_alert],
+[bog_agentalfa_alfa_web_console] [bog_agentalfa_alfa_web_doc_alert] { display: none !important; }
+
+[bog_agentalfa_alfa_web_about] { margin: 0; padding: 0 var(--mol_gap_block); color: var(--bog_agentalfa_alfa_web_text_secondary); font-size: 13px; line-height: 19px; }
+
+[bog_agentalfa_alfa_web_console_home_intro] { color: var(--bog_agentalfa_alfa_web_text_secondary); }
+[bog_agentalfa_alfa_web_console_home_cards] { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; padding: 4px 0; }
+[bog_agentalfa_alfa_web_console_home_card] {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 14px 16px;
+	border-radius: 14px;
+	background: var(--bog_agentalfa_alfa_web_bg_secondary, rgba(128, 128, 128, 0.1));
+	color: inherit;
+	text-decoration: none;
+}
+[bog_agentalfa_alfa_web_console_home_card]:hover { outline: 2px solid var(--bog_agentalfa_alfa_web_accent, #ef3124); }
+[bog_agentalfa_alfa_web_console_home_card_title] { font-weight: 700; }
+[bog_agentalfa_alfa_web_console_home_card_text] { font-size: 13px; color: var(--bog_agentalfa_alfa_web_text_secondary); }

@@ -20,7 +20,7 @@ from .tags_spec.embed import TagEmbedder, get_shared_embedder
 from .tags_spec.idf import Idf
 from .tags_spec.models import CompanyProfile, NewsTags
 from .tags_spec.news import build_news_tags
-from .tags_spec.nli import NliScorer, get_shared_nli
+from .tags_spec.entail import EntailScorer, get_shared_entail
 from .tags_spec.normalize import normalize_special
 from .tags_spec.profile import ProfileValidationError, build_company_profile
 from .tags_spec.special_service import REJECT_REASONS, SpecialService
@@ -51,20 +51,16 @@ def _flatten_old_audience(audience: list[list[dict]]) -> list[str]:
 
 
 class TagsSpecEngine:
-    def __init__(self, resources_root: Path, *, embedder: TagEmbedder | None = None, nli: NliScorer | None = None):
+    def __init__(self, resources_root: Path, *, embedder: TagEmbedder | None = None, entail: EntailScorer | None = None):
         dict_path = resources_root / "tags_spec.json"
-        emb_path = resources_root / "tags_spec.embeddings.npz"
         if not dict_path.exists():
             raise TagsSpecUnavailable(f"{dict_path} не найден — выполните scripts/gen_tags_spec.py")
         self.tagdict = TagDict.load(dict_path)
-        if emb_path.exists():
-            self.tagdict.load_embeddings(emb_path)
-        else:
-            raise TagsSpecUnavailable(f"{emb_path} не найден — выполните scripts/build_tags_spec.py")
         self.embedder = embedder or get_shared_embedder()
-        self.nli = nli or get_shared_nli()
-        self.specials = SpecialService(self.tagdict, self.embedder, self.nli)
-        self.comparator = Comparator(self.tagdict, self.specials, self.nli)
+        self.tagdict.embed_descriptions(self.embedder)            # лёгкие эмбеддинги описаний считаются на лету (~0,1 с) — теги доступны сразу
+        self.entail = entail or get_shared_entail()
+        self.specials = SpecialService(self.tagdict, self.embedder, self.entail)
+        self.comparator = Comparator(self.tagdict, self.specials, self.entail)
 
         self._profile_cache: dict[str, tuple[int, str, CompanyProfile]] = {}  # company_id -> (profile_version, content_hash, CompanyProfile)
         self._news_cache: dict[str, tuple[int, str, NewsTags]] = {}          # story_id -> (analyzed_version, content_hash, NewsTags)

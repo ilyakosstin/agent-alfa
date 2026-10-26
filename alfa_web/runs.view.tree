@@ -8,6 +8,8 @@ $bog_agentalfa_alfa_web_runs $mol_book2
 					arg * section \launch
 					sub / \+ Новый прогон
 			body /
+				<= About $bog_agentalfa_alfa_web_about
+					text \Журнал запусков агента: что он читал и вызывал, что ответил и сколько это стоило.
 				<= Rows $mol_list
 					rows <= rows /
 					Empty <= Empty $mol_view

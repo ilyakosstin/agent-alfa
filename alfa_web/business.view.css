@@ -88,12 +88,13 @@
 	font-weight: 700;
 }
 
-[bog_agentalfa_alfa_web_business_nav_main] {
+[bog_agentalfa_alfa_web_business_nav_main],
+[bog_agentalfa_alfa_web_business_nav_extra] {
 	border-top: 1px solid var(--bog_agentalfa_alfa_web_business_line);
 	padding: 8px 0;
 }
 
-[bog_agentalfa_alfa_web_business_nav_console] {
+[bog_agentalfa_alfa_web_business_nav_settings] {
 	margin-top: auto;
 	color: var(--bog_agentalfa_alfa_web_business_text_secondary);
 }
@@ -1107,6 +1108,9 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 100vh;
 	padding: 24px 16px;
 	background: var(--bog_agentalfa_alfa_web_business_page);
 }
@@ -1895,3 +1899,46 @@
 	color: #fff !important;
 	font-weight: 600;
 }
+
+/* окно «Моя компания» */
+
+[bog_agentalfa_alfa_web_business_profile][bog_agentalfa_alfa_web_business_profile_open="true"] {
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	background: rgba(0, 0, 0, 0.45);
+}
+
+[bog_agentalfa_alfa_web_business_profile_box] {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 940px;
+	height: min(86vh, 760px);
+	padding: 20px 24px;
+	border-radius: 20px;
+	background: var(--bog_agentalfa_alfa_web_business_card);
+	color: var(--bog_agentalfa_alfa_web_business_text);
+	animation: bog_reveal 0.3s ease both;
+}
+
+[bog_agentalfa_alfa_web_business_profile_head] { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; font-size: 20px; font-weight: 700; }
+[bog_agentalfa_alfa_web_business_profile_tabs] { flex: 0 0 auto; flex-wrap: wrap; }
+[bog_agentalfa_alfa_web_business_profile_content] { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 4px; }
+[bog_agentalfa_alfa_web_business_profile_narrative] { margin: 0; font-size: 14px; line-height: 21px; overflow-wrap: anywhere; }
+[bog_agentalfa_alfa_web_business_company] { cursor: pointer; }
+
+[bog_agentalfa_alfa_web_business_insight_action] { margin: 0; padding: 0; }
+
+/* промежуточные результаты агента */
+
+[bog_agentalfa_alfa_web_business_run_findings] { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; border-radius: 14px; background: var(--bog_agentalfa_alfa_web_business_card); }
+[bog_agentalfa_alfa_web_business_run_findings_title] { font-size: 14px; font-weight: 700; }
+[bog_agentalfa_alfa_web_business_run_findings_list] { display: flex; flex-direction: column; gap: 4px; }
+[bog_agentalfa_alfa_web_business_run_finding] { margin: 0; padding: 0; font-size: 14px; line-height: 20px; overflow-wrap: anywhere; animation: bog_action_in 0.5s ease both; }

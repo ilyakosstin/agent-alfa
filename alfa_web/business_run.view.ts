@@ -26,7 +26,7 @@ namespace $.$$ {
 		override parts() {
 			if( this.is_new() ) return [ this.Back(), this.Title(), this.Intro() ]
 			switch( this.run().state ) {
-				case 'running': return [ this.Back(), this.Title(), this.Status(), this.Timeline(), this.Progress(), this.Loader() ]
+				case 'running': return [ this.Back(), this.Title(), this.Status(), this.Timeline(), this.Progress(), ... this.has_findings() ? [ this.Findings() ] : [], this.Loader() ]
 				case 'done': return [ this.Back(), this.Title(), this.Timeline(), this.Progress(), this.Layout() ]
 				default: return [ this.Back(), this.Title(), this.Status() ]
 			}
@@ -76,6 +76,19 @@ namespace $.$$ {
 
 		override action_last( index: number ) {
 			return index === ( this.run().actions?.length ?? 0 ) - 1
+		}
+
+		has_findings() {
+			return ( this.run().findings ?? [] ).length > 0
+		}
+
+		// промежуточные результаты агента — то, что он уже установил, пока анализ идёт
+		override finding_rows() {
+			return ( this.run().findings ?? [] ).map( ( _, index ) => this.Finding( index ) )
+		}
+
+		override finding_text( index: number ) {
+			return '✓ ' + $bog_agentalfa_alfa_web_business_md( this.run().findings![ index ] )
 		}
 
 		override action_detail( index: number ) {
@@ -131,7 +144,7 @@ namespace $.$$ {
 		}
 
 		override message_answer( index: number ) {
-			return this.entries()[ index ].answer.text
+			return $bog_agentalfa_alfa_web_business_md( this.entries()[ index ].answer.text )
 		}
 
 		override message_materials_title( index: number ) {

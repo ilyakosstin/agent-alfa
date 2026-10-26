@@ -15,6 +15,8 @@ $bog_agentalfa_alfa_web_companies $mol_book2
 					arg <= add_arg *
 					sub / <= add_title \+ Добавить компанию
 			body <= list_body /
+				<= About $bog_agentalfa_alfa_web_about
+					text \Профили компаний: описание, факты, теги по новой системе, контрагенты и сырые данные банка. По ним агент понимает, что важно каждой компании.
 				<= Form $bog_agentalfa_alfa_web_company_form
 					api <= api
 				<= Import $bog_agentalfa_alfa_web_company_import

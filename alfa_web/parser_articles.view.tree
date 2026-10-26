@@ -9,6 +9,8 @@ $bog_agentalfa_alfa_web_parser_articles $mol_book2
 				<= Total $mol_view
 					sub / <= total_text \
 			body /
+				<= About $bog_agentalfa_alfa_web_about
+					text \Все собранные парсером статьи с фильтрами; у каждой — извлечённые факты и цитаты.
 				<= Filters $mol_view
 					sub /
 						<= Query $mol_search

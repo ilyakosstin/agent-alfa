@@ -5,7 +5,6 @@ import asyncio
 import hashlib
 import json
 import threading
-from concurrent.futures import Future, ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -135,8 +134,6 @@ def profile(ds: str, cid: str):
 
 
 _tags_cache: dict[tuple, dict] = {}
-_tags_jobs: dict[tuple, Future] = {}
-_tags_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="tags")      # NLI-модель одна на процесс: считаем по очереди
 _tags_engine_box: dict[str, Any] = {}
 
 
@@ -152,41 +149,31 @@ def _compute_tags(ds: str, cid: str, profile) -> dict:
 
 
 def company_tags(ds: str, cid: str) -> dict:
-    """Теги компании по SPEC_tags.md (мост от анкеты). Считает NLI-модель (секунды, а при холодном старте — десятки секунд),
-    поэтому расчёт идёт в фоне: пока не готов, возвращается {"state": "pending"} и интерфейс опрашивает повторно."""
+    """Теги компании по SPEC_tags.md (мост от анкеты). Считаются лёгкими эмбеддингами лемм без нейросетей — доли секунды, поэтому
+    теги доступны сразу, без ожидания и фоновых задач; результат кэшируется по содержимому профиля."""
     p = _svc(ds).store.get_profile(cid)
     if p is None:
         raise HTTPException(404, "профиль не построен — запустите онбординг")
     key = (ds, cid, hashlib.sha1(p.model_dump_json().encode()).hexdigest())
-    if key in _tags_cache:
-        return {**_tags_cache[key], "state": "ready", "dataset": ds}
-    job = _tags_jobs.get(key)
-    if job is None:
-        job = _tags_jobs[key] = _tags_pool.submit(_compute_tags, ds, cid, p)
-    if not job.done():
-        return {"state": "pending", "message": "Считаю теги: загружаются модели эмбеддингов и NLI, первый расчёт занимает до минуты", "dataset": ds}
-    _tags_jobs.pop(key, None)
-    try:
-        _tags_cache[key] = job.result()
-    except TagsSpecUnavailable as e:
-        raise HTTPException(503, str(e)) from e
-    except Exception as e:  # noqa: BLE001
-        raise HTTPException(500, f"не удалось посчитать теги: {type(e).__name__}: {e}") from e
+    if key not in _tags_cache:
+        try:
+            _tags_cache[key] = _compute_tags(ds, cid, p)
+        except TagsSpecUnavailable as e:
+            raise HTTPException(503, str(e)) from e
+        except Exception as e:  # noqa: BLE001
+            raise HTTPException(500, f"не удалось посчитать теги: {type(e).__name__}: {e}") from e
     return {**_tags_cache[key], "state": "ready", "dataset": ds}
 
 
 def warm_tags() -> None:
-    """Прогрев при старте сервера: модели и теги всех компаний с профилями считаются до первого открытия страницы."""
+    """Прогрев при старте сервера: теги всех компаний с профилями считаются до первого открытия страницы (это быстро)."""
     def work() -> None:
         try:
             for d in DATASETS:
                 if d.id == "rating_mock":
                     continue
                 for f in sorted((hub().var(d.id) / "profiles").glob("*.json")):
-                    company_tags(d.id, f.stem)                       # ставит расчёт в очередь
-                    for job in list(_tags_jobs.values()):
-                        job.result()
-                    company_tags(d.id, f.stem)                       # забирает готовый результат в кэш
+                    company_tags(d.id, f.stem)
                 break
         except Exception:  # noqa: BLE001 — прогрев необязателен
             pass

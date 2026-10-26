@@ -52,7 +52,7 @@ discovered → fetched → extracted → prefiltered → header_done → body_do
 | header | `prefiltered` → `header_done` / `failed_header` | Быстрая LLM размечает по `config/taxonomy.yaml`. Код чистит неизвестные коды, проверяет цитаты фактов, считает эмбеддинг. | `header.*` | `header_extraction.md` |
 | body | `header_done` (relevance ≥ порога) → `body_done` / `failed_body` | Качественная LLM: атомарные факты (`fact` / `forecast` / `opinion`) и числа с цитатами, длинные документы — пачками чанков. Цитата ищется в указанном чанке, потом во всём тексте (с исправлением `chunk_idx`), не найдена — отбрасывается. | `body.*` | `body_extraction.md` |
 
-**Аналитика Альфа-Банка** (`source.type = alfa_analytics`, источник `alfa`): Markdown после PDF-парсера (`../bank_parser3/clean/*.md`, каталоги — `alfa_analytics.dirs`) загружается командой `ingest-alfa` (и автоматически при старте `run` / `run-once`). Заголовок и дата берутся из текста или имени файла. Материал сразу получает статус `extracted` и проходит filter (всегда) → header → body. Отсечки по возрасту для аналитики нет. Повторная загрузка идемпотентна (по URL `alfa://analytics/<файл>` и `content_hash`).
+**Аналитика Альфа-Банка** (`source.type = alfa_analytics`, источник `alfa`): Markdown после PDF-парсера (`../alfa_parser/clean/*.md`, каталоги — `alfa_analytics.dirs`) загружается командой `ingest-alfa` (и автоматически при старте `run` / `run-once`). Заголовок и дата берутся из текста или имени файла. Материал сразу получает статус `extracted` и проходит filter (всегда) → header → body. Отсечки по возрасту для аналитики нет. Повторная загрузка идемпотентна (по URL `alfa://analytics/<файл>` и `content_hash`).
 
 ## Источники и достоверность
 
@@ -217,7 +217,7 @@ uv run python -m news_parser score-relevance --apply   # применить к �
 - Смысловые дубли и кластеризация в события (`events` и `articles.event_id` уже в схеме), выбор первоисточника по `trust`.
 - Агент онбординга сайтов, на которых цепочка не сработала (сейчас: `edisclosure` — 403, `minfin` — 503, `rosstat` — сертификат НУЦ Минцифры, `economy`, `regulation` — не резолвятся из сети разработки; из другой сети могут заработать).
 - Playwright для JS-сайтов.
-- PDF-аналитика сейчас приходит через внешний PDF-парсер (`../bank_parser3`) в Markdown; встроить его как стадию.
+- PDF-аналитика сейчас приходит через внешний PDF-парсер (`../alfa_parser`) в Markdown; встроить его как стадию.
 - Векторный индекс (HNSW) в pgvector — когда статей станет больше десятков тысяч; сейчас поиск — полный перебор.
 
 ### Отличия от SPEC

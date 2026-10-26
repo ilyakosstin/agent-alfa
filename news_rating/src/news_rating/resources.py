@@ -43,7 +43,7 @@ class Resources:
 
     def __deepcopy__(self, memo: dict) -> "Resources":
         """copy.deepcopy(resources) используется в тестах для мутации словарей без побочных эффектов.
-        Модуль тегов (эмбеддинг- и NLI-модели, torch-тензоры) — общий на процесс (tags_spec.embed/nli
+        Модуль тегов (эмбеддинг- и NLI-модели, torch-тензоры) — общий на процесс (tags_spec.embed/entail
         get_shared_*) и не копируется: клон получает ту же ссылку, модели отдельно не грузятся повторно."""
         cls = self.__class__
         new = cls.__new__(cls)

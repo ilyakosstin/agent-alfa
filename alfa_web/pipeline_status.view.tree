@@ -1,8 +1,6 @@
 $bog_agentalfa_alfa_web_pipeline_status $mol_list
 	api $bog_agentalfa_alfa_web_api
 	rows /
-		<= Head $mol_view
-			sub <= head /
 		<= Updated $mol_view
 			sub / <= updated_text \
 		<= Now $mol_view
@@ -30,8 +28,13 @@ $bog_agentalfa_alfa_web_pipeline_status $mol_list
 			attr *
 				bog_agentalfa_alfa_web_alert true
 			sub / <= error? \
-		<= Hint $mol_view
-			sub / <= hint \
+		<= Details $mol_expander
+			title \Подробности режима
+			content /
+				<= Head $mol_view
+					sub <= head /
+				<= Hint $mol_view
+					sub / <= hint \
 	Step* $mol_view
 		attr *
 			bog_agentalfa_alfa_web_pipeline_status_step_state <= step_state* \

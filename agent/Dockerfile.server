@@ -1,15 +1,21 @@
 # Сервер агента с веб-интерфейсом на $mol (alfa_web: экран клиента «Альфа-Бизнес», консоль разработчика, дашборд парсера) и базой знаний ../rag.
 # Контекст сборки — корень репозитория (нужны agent/, rag/, news_rating/, alfa_web/): см. ../docker-compose.yml.
 
-# Фронтенд: сборка в монорепозитории MAM (https://github.com/hyoo-ru/mam); $mol MAM клонирует при сборке (нужна сеть)
+# Фронтенд: сборка в монорепозитории MAM (https://github.com/hyoo-ru/mam). Сам MAM (клон, node_modules, клоны модулей $mol и инкрементальная сборка)
+# живёт в кэш-монтировании BuildKit: пересборка после правки alfa_web не перекачивает их и не компилирует всё заново. Результат копируется в /out.
 FROM node:24 AS mol
-WORKDIR /mam
-RUN git clone --depth 1 https://github.com/hyoo-ru/mam.git . && npm install --no-audit --no-fund
-COPY alfa_web bog/agent-alfa/alfa_web/
+COPY alfa_web /src/alfa_web
 # Первый запуск mam доустанавливает jsdom для встроенных тестов и завершается ошибкой, второй проходит
-RUN (npx mam bog/agent-alfa/alfa_web || npx mam bog/agent-alfa/alfa_web) \
-    && test -f bog/agent-alfa/alfa_web/-/web.js \
-    && rm -f bog/agent-alfa/alfa_web/-/*.test.js* bog/agent-alfa/alfa_web/-/node.* bog/agent-alfa/alfa_web/-/*.map
+RUN --mount=type=cache,target=/mam,id=alfa-mam,sharing=locked \
+    set -e; cd /mam; \
+    [ -f package.json ] || { git clone --depth 1 https://github.com/hyoo-ru/mam.git /tmp/mam && cp -a /tmp/mam/. /mam/ && npm install --no-audit --no-fund; }; \
+    mkdir -p bog/agent-alfa/alfa_web; \
+    find bog/agent-alfa/alfa_web -mindepth 1 -maxdepth 1 ! -name '-' -exec rm -rf {} +; \
+    cp -a /src/alfa_web/. bog/agent-alfa/alfa_web/; \
+    (npx mam bog/agent-alfa/alfa_web || npx mam bog/agent-alfa/alfa_web); \
+    test -f bog/agent-alfa/alfa_web/-/web.js; \
+    rm -rf /out && mkdir -p /out && cp -a bog/agent-alfa/alfa_web/-/. /out/; \
+    rm -f /out/*.test.js* /out/node.* /out/*.map
 
 FROM python:3.12-slim
 COPY --from=ghcr.io/astral-sh/uv:0.5.11 /uv /usr/local/bin/uv
@@ -31,16 +37,16 @@ COPY news_rating/mock /repo/news_rating/mock
 
 WORKDIR /repo/agent
 COPY agent/pyproject.toml agent/uv.lock ./
-# Кэш uv между сборками: после правки зависимостей качается только изменившееся
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-install-project --group web --group rag
+# Кэш uv (torch ~1 ГБ) — в кэш-монтировании: после смены lock-файла скачивается только изменившееся, а в образ кэш не попадает
+RUN --mount=type=cache,target=/root/.cache/uv,id=alfa-uv uv sync --frozen --no-install-project --group web --group rag
 COPY agent/src ./src
 COPY agent/config.yaml agent/scoring.yaml ./
 COPY agent/prompts ./prompts
 COPY agent/mock_data ./mock_data
 COPY agent/scripts ./scripts
 COPY agent/seed ./seed
-COPY --from=mol /mam/bog/agent-alfa/alfa_web/- /repo/alfa_web/-
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --group web --group rag
+COPY --from=mol /out /repo/alfa_web/-
+RUN --mount=type=cache,target=/root/.cache/uv,id=alfa-uv uv sync --frozen --group web --group rag
 
 EXPOSE 8080
 CMD ["python", "-m", "agent.server", "--host", "0.0.0.0", "--port", "8080"]
