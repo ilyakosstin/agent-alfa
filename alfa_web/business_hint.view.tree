@@ -1,0 +1,11 @@
+$bog_agentalfa_alfa_web_business_hint $mol_view
+	client $bog_agentalfa_alfa_web_business_client
+	page \home
+	sub <= parts /
+	Title $mol_view
+		sub / \💡 Как пользоваться
+	Text $mol_text
+		text <= text \
+	Off $mol_button_minor
+		title \Больше не показывать
+		click? <=> off? null

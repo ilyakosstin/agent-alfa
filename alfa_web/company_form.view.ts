@@ -1,41 +1,6 @@
 namespace $.$$ {
 
-	type user = { name: string, role: string }
-
 	export class $bog_agentalfa_alfa_web_company_form extends $.$bog_agentalfa_alfa_web_company_form {
-
-		@ $mol_mem
-		users( next?: user[] ): user[] {
-			return next ?? [ { name: 'Генеральный директор', role: 'ceo' }, { name: 'Финансовый директор', role: 'cfo' } ]
-		}
-
-		override user_rows() {
-			return this.users().map( ( _, index ) => this.User_row( index ) )
-		}
-
-		override user_name( index: number, next?: string ) {
-			if( next === undefined ) return this.users()[ index ]?.name ?? ''
-			this.users( this.users().map( ( user, i ) => i === index ? { ... user, name: next } : user ) )
-			return next
-		}
-
-		override user_role( index: number, next?: string ) {
-			if( next === undefined ) return this.users()[ index ]?.role ?? 'other'
-			this.users( this.users().map( ( user, i ) => i === index ? { ... user, role: next } : user ) )
-			return next
-		}
-
-		override user_drop( index: number ) {
-			this.users( this.users().filter( ( _, i ) => i !== index ) )
-		}
-
-		override user_add() {
-			this.users( [ ... this.users(), { name: '', role: 'other' } ] )
-		}
-
-		override role_dict() {
-			return $bog_agentalfa_alfa_web_roles
-		}
 
 		override product_options() {
 			return $bog_agentalfa_alfa_web_products
@@ -88,7 +53,6 @@ namespace $.$$ {
 					age_gradation: '6-15',
 					products: this.picked( this.products() ),
 					drivers: this.picked( this.drivers() ),
-					users: this.users(),
 					does: this.does(),
 					earns: this.earns(),
 					depends: this.depends(),

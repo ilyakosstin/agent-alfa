@@ -8,15 +8,13 @@ $bog_agentalfa_alfa_web_business_feed $mol_list
 			sub /
 				<= Title $mol_view
 					sub / \Новости для бизнеса
-				<= Refresh $bog_agentalfa_alfa_web_business_refresh
-					client <= client
+		<= Agent $bog_agentalfa_alfa_web_business_agent
+			client <= client
 		<= Cut $mol_switch
-			value? <=> cut? \all
+			value? <=> cut? \importance
 			options *
-				all \Все
-				high \Важное
-				threat \Риски
-				opportunity \Возможности
+				importance \Все по важности
+				high \Только важное
 		<= Cards $mol_list
 			rows <= cards /
 			Empty <= Empty $mol_view

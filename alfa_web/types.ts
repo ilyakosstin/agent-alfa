@@ -45,8 +45,6 @@ namespace $ {
 		fragment?: string
 	}
 
-	export type $bog_agentalfa_alfa_web_dto_user = { user_id: string, name: string, role: string }
-
 	export type $bog_agentalfa_alfa_web_dto_company_row = {
 		id: string
 		name: string
@@ -56,12 +54,10 @@ namespace $ {
 		client_type: string
 		products: string[]
 		drivers: string[]
-		users: $bog_agentalfa_alfa_web_dto_user[]
 	}
 
 	export type $bog_agentalfa_alfa_web_dto_company = {
 		name: string
-		users: $bog_agentalfa_alfa_web_dto_user[]
 		narrative: string
 		facts: { id: string, statement: string, reasoning?: string, kind: string, confidence: number, basis: string[] }[]
 		tags: unknown

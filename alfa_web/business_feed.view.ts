@@ -2,20 +2,26 @@ namespace $.$$ {
 
 	export class $bog_agentalfa_alfa_web_business_feed extends $.$bog_agentalfa_alfa_web_business_feed {
 
+		override rows() {
+			const latest = this.client().latest()
+			return [
+				this.Back(), this.Head(),
+				... latest ? [ this.Cut(), this.Cards() ] : [ this.Empty() ],
+				this.Disclaimer(),
+			]
+		}
+
 		override empty() {
-			return this.client().entries().length ? 'В этом разрезе событий нет.' : 'Важных событий пока нет — фоновый анализ проверяет новости каждые несколько минут.'
+			return this.client().latest() ? 'В этом разрезе событий нет.' : 'Подборка для вашей компании готовится: новости появятся здесь, как только будут разобраны. Страница обновится сама.'
 		}
 
 		@ $mol_mem
 		indexes() {
-			const entries = this.client().entries().map( ( entry, index ) => ( { entry, index } ) )
-			const cut = this.cut()
-			return entries.filter( ( { entry } ) => {
-				if( cut === 'high' ) return entry.level === 'high'
-				if( cut === 'threat' ) return entry.direction === 'threat' || entry.direction === 'mixed'
-				if( cut === 'opportunity' ) return entry.direction === 'opportunity' || entry.direction === 'mixed'
-				return true
-			} ).map( x => x.index )
+			const items = this.client().items().map( ( item, index ) => ( { item, index } ) )
+			switch( this.cut() ) {
+				case 'high': return items.filter( x => x.item.importance >= 0.6 ).map( x => x.index )
+				default: return items.sort( ( a, b ) => b.item.importance - a.item.importance ).map( x => x.index )
+			}
 		}
 
 		override cards() {

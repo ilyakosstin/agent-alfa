@@ -1,4 +1,5 @@
 $bog_agentalfa_alfa_web_business $mol_view
+	page_title \Альфа-Бизнес
 	api $bog_agentalfa_alfa_web_api
 	Client $bog_agentalfa_alfa_web_business_client
 		api <= api
@@ -9,44 +10,85 @@ $bog_agentalfa_alfa_web_business $mol_view
 					arg *
 						client_news null
 						client_item null
+						client_run null
+						client_kbdoc null
 					sub /
 						<= Logo $mol_view
 							sub / \А
 						<= Brand_title $mol_view
 							sub / \Альфа-Бизнес
+				<= Nav_all $bog_agentalfa_alfa_web_business_nav_stub
+					Icon <= Nav_all_icon $mol_icon_view_grid_outline
+					title \Все сервисы
 				<= Nav_main $mol_list
 					rows /
-						<= Nav_home $bog_agentalfa_alfa_web_business_nav
-							arg *
-								client_news null
-								client_item null
-							current <= home_current false
-							Icon <= Nav_home_icon $mol_icon_view_grid_outline
-							title \Главная
+						<= Nav_requests $bog_agentalfa_alfa_web_business_nav_stub
+							Icon <= Nav_requests_icon $mol_icon_file_document_edit_outline
+							title \Заявки
+							badge \Новое
+						<= Nav_payment $bog_agentalfa_alfa_web_business_nav_stub
+							Icon <= Nav_payment_icon $mol_icon_plus
+							title \Новый платёж
+						<= Nav_feed $bog_agentalfa_alfa_web_business_nav_stub
+							Icon <= Nav_feed_icon $mol_icon_inbox_arrow_down_outline
+							title \Лента операций
+						<= Nav_pending $bog_agentalfa_alfa_web_business_nav_stub
+							Icon <= Nav_pending_icon $mol_icon_history
+							title \Платежи в работе
+						<= Nav_import $bog_agentalfa_alfa_web_business_nav_stub
+							Icon <= Nav_import_icon $mol_icon_file_import_outline
+							title \Импорт реестров
+						<= Nav_statement $bog_agentalfa_alfa_web_business_nav_stub
+							Icon <= Nav_statement_icon $mol_icon_file_document_outline
+							title \Выписка
+						<= Nav_accounts $bog_agentalfa_alfa_web_business_nav_stub
+							Icon <= Nav_accounts_icon $mol_icon_text_box_outline
+							title \Счета
+						<= Nav_partners $bog_agentalfa_alfa_web_business_nav_stub
+							Icon <= Nav_partners_icon $mol_icon_account_multiple_outline
+							title \Контрагенты
+						<= Nav_certs $bog_agentalfa_alfa_web_business_nav_stub
+							Icon <= Nav_certs_icon $mol_icon_file_chart_outline
+							title \Справки
+						<= Nav_invoices $bog_agentalfa_alfa_web_business_nav_stub
+							Icon <= Nav_invoices_icon $mol_icon_receipt_text_outline
+							title \Счета на оплату
+						<= Nav_cards $bog_agentalfa_alfa_web_business_nav_stub
+							Icon <= Nav_cards_icon $mol_icon_credit_card_outline
+							title \Карты
 						<= Nav_agent $bog_agentalfa_alfa_web_business_nav
 							arg *
 								client_news \feed
+								client_section null
 								client_item null
+								client_run null
+								client_kbdoc null
 							current <= news_current false
 							Icon <= Nav_agent_icon $mol_icon_newspaper_variant_outline
 							title \Новости для бизнеса
 							badge <= news_badge \AI
+				<= Nav_extra $mol_list
+					rows /
+						<= Nav_tenders $bog_agentalfa_alfa_web_business_nav_stub
+							Icon <= Nav_tenders_icon $mol_icon_trophy_outline
+							title \Госзакупки
 				<= Nav_console $bog_agentalfa_alfa_web_business_nav
 					arg * section \pipeline
 					Icon <= Nav_console_icon $mol_icon_robot_outline
 					title \Консоль разработчика
+				<= Nav_settings $bog_agentalfa_alfa_web_business_nav_stub
+					Icon <= Nav_settings_icon $mol_icon_cog_outline
+					title \Настроить меню
+		<= Kb $bog_agentalfa_alfa_web_business_kb
+			client <= Client
+		<= Notes $bog_agentalfa_alfa_web_business_notes
+			client <= Client
 		<= Main $mol_scroll
 			sub /
 				<= Content $mol_view
 					sub <= content /
 						<= Top $mol_view
 							sub /
-								<= Mail $mol_button_minor
-									hint \Письма
-									sub / <= Mail_icon $mol_icon_email_outline
-								<= Bell $mol_button_minor
-									hint \Уведомления
-									sub / <= Bell_icon $mol_icon_bell_outline
 								<= Company $mol_view
 									sub /
 										<= Company_logos $mol_view
@@ -59,33 +101,17 @@ $bog_agentalfa_alfa_web_business $mol_view
 											sub /
 												<= Company_title $mol_view
 													sub / <= company_title \Мои компании
-												<= Role_select $mol_select
-													value? <=> role? \
-													dictionary <= role_options *
-								<= User $mol_button_minor
-									hint \Выйти
-									click? <=> logout? null
+												<= Company_owner $mol_view
+													sub / <= company_role \
+								<= User $mol_view
 									sub /
 										<= User_avatar $mol_view
-											sub / <= user_initials \АБ
+											sub / \АБ
 										<= User_name $mol_view
-											sub / \Выйти
-								<= Dock $mol_button_minor
-									hint \Свернуть меню
-									sub / <= Dock_icon $mol_icon_dock_left
-						<= Actions $mol_view
-							sub /
-								<= Download $bog_agentalfa_alfa_web_business_action
-									Icon <= Download_icon $mol_icon_file_document_outline
-									title \Скачать выписку
-								<= Import $bog_agentalfa_alfa_web_business_action
-									Icon <= Import_icon $mol_icon_file_import_outline
-									title \Импорт платежей
-								<= Create $bog_agentalfa_alfa_web_business_action
-									Icon <= Create_icon $mol_icon_file_plus_outline
-									title \Создать платёж
-								<= More $mol_button_minor
-									title \Ещё
+											sub / \Альфа Босс
+								<= Logout $mol_button_minor
+									title \Сменить роль
+									click? <=> logout? null
 						<= Hero $mol_view
 							sub /
 								<= Balance_block $mol_view
@@ -135,12 +161,6 @@ $bog_agentalfa_alfa_web_business $mol_view
 																			sub / \Бизнес-карты
 																		<= Shortcut_cards_sub $mol_view
 																			sub / \Реквизиты и операции
-										<= Balance_links $mol_view
-											sub /
-												<= Requisites $mol_button_minor
-													title \Реквизиты
-												<= Tariff $mol_button_minor
-													title \Тариф
 								<= Tasks $mol_list
 									rows <= tasks /
 										<= Tasks_title $mol_view
@@ -161,17 +181,6 @@ $bog_agentalfa_alfa_web_business $mol_view
 							sub /
 								<= Tabs $mol_view
 									sub <= tabs /
-								<= Tabs_tools $mol_view
-									sub /
-										<= Eye $mol_button_minor
-											hint \Показать суммы
-											sub / <= Eye_icon $mol_icon_eye_outline
-										<= Eye_off $mol_button_minor
-											hint \Скрыть суммы
-											sub / <= Eye_off_icon $mol_icon_eye_off_outline
-										<= Widgets_settings $mol_button_minor
-											hint \Настроить виджеты
-											sub / <= Widgets_settings_icon $mol_icon_cog_outline
 						<= Widgets $mol_view
 							sub /
 								<= Requests $mol_view
@@ -182,7 +191,6 @@ $bog_agentalfa_alfa_web_business $mol_view
 													sub / \Активные заявки
 												<= Requests_count $mol_view
 													sub / <= requests_count 0
-												<= Requests_more $mol_icon_chevron_right
 										<= Requests_list $mol_list
 											rows <= requests /
 								<= Convert $mol_view
@@ -191,28 +199,27 @@ $bog_agentalfa_alfa_web_business $mol_view
 											sub /
 												<= Convert_title $mol_view
 													sub / \Конвертация
-												<= Convert_more $mol_icon_chevron_right
 										<= Rates $mol_view
 											sub <= rates /
 								<= Story_agent $mol_link
-									arg *
-										client_news \feed
-									sub /
-										<= Story_agent_badge $mol_view
-											sub / \AI
-										<= Story_agent_title $mol_view
-											sub / \Что важно для бизнеса сегодня
-										<= Story_agent_icon $mol_icon_newspaper_variant_outline
+									arg <= story_arg *
+									sub <= story_sub /
 								<= Story_money $mol_view
 									sub /
 										<= Story_money_title $mol_view
 											sub / \Как получить деньги на бизнес
-		<= Chat $mol_button_minor
-			hint \Чат с банком
-			sub /
-				<= Chat_icon $mol_icon_message_processing
-				<= Chat_badge $mol_view
-					sub / \1
+	Story_agent_badge $mol_view
+		sub / \AI
+	Story_agent_title $mol_view
+		sub / \Что важно для бизнеса сегодня
+	Story_agent_icon $mol_icon_newspaper_variant_outline
+	Story_agent_status $mol_view
+		sub / <= story_status \
+	Story_agent_bar $mol_view
+		sub /
+			<= Story_agent_fill $mol_view
+				style *
+					width <= story_width \0%
 	Tab* $mol_view
 		attr *
 			^
@@ -267,10 +274,17 @@ $bog_agentalfa_alfa_web_business $mol_view
 		client <= Client
 	Feed $bog_agentalfa_alfa_web_business_feed
 		client <= Client
+	Hint $bog_agentalfa_alfa_web_business_hint
+		client <= Client
+		page <= hint_page \home
+	Register $bog_agentalfa_alfa_web_business_register
+		client <= Client
+	Kbdoc $bog_agentalfa_alfa_web_business_kbdoc
+		client <= Client
+	Run $bog_agentalfa_alfa_web_business_run
+		client <= Client
+	Login $bog_agentalfa_alfa_web_business_login
+		client <= Client
 	Insight $bog_agentalfa_alfa_web_business_insight
 		client <= Client
 		index <= item_index 0
-	Login $bog_agentalfa_alfa_web_business_login
-		client <= Client
-	Register $bog_agentalfa_alfa_web_business_register
-		client <= Client

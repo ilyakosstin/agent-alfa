@@ -1,0 +1,13 @@
+$bog_agentalfa_alfa_web_business_kbdoc $mol_list
+	client $bog_agentalfa_alfa_web_business_client
+	rows /
+		<= Label $mol_view
+			sub / \Материал Альфа-Банка
+		<= Title $mol_view
+			sub / <= title \
+		<= Paras $mol_list
+			rows <= paras /
+	Para* $mol_text
+		attr *
+			bog_agentalfa_alfa_web_business_kbdoc_cited <= para_cited* false
+		text <= para_text* \

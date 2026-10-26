@@ -5,19 +5,20 @@ $bog_agentalfa_alfa_web_business_news $mol_view
 			sub /
 				<= Intro $mol_view
 					sub /
-						<= Kicker $mol_view
-							sub / \Новости для бизнеса · AI
 						<= Title $mol_view
-							sub / <= title \Что важно сегодня
+							sub / \Важно для вашего бизнеса
+						<= Subtitle $mol_view
+							sub / <= subtitle \
 				<= All $mol_link
 					arg * client_news \feed
-					title <= all_title \Все события
+					sub /
+						<= All_title $mol_view
+							sub / <= all_title \Вся аналитика
+						<= All_arrow $mol_icon_arrow_right
 		<= Cards $mol_view
 			sub <= cards /
 		<= Empty $mol_view
-			sub / <= empty \Важных событий пока нет — фоновый анализ проверяет новости каждые несколько минут.
-		<= Refresh $bog_agentalfa_alfa_web_business_refresh
-			client <= client
+			sub / \Подборка для вашей компании готовится: новости появятся здесь, как только будут разобраны. Страница обновится сама.
 	Card* $bog_agentalfa_alfa_web_business_card
 		client <= client
 		index <= card_index* 0

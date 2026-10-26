@@ -1,0 +1,44 @@
+$bog_agentalfa_alfa_web_update $mol_page
+	api $bog_agentalfa_alfa_web_api
+	title \Обновление новостей
+	body /
+		<= Intro $mol_view
+			sub / \Запускает полный цикл: профили компаний → оценка новостей под каждую компанию → уведомления → первичный анализ агентами. Ниже видно, что делает каждый агент.
+		<= Controls $mol_view
+			sub /
+				<= Run $mol_button_major
+					title <= run_title \⟳ Обновить новости
+					enabled <= run_enabled true
+					click? <=> run? null
+				<= Cancel $mol_button_minor
+					title \■ Остановить
+					enabled <= cancel_enabled false
+					click? <=> cancel? null
+		<= Error $mol_view
+			attr *
+				bog_agentalfa_alfa_web_alert true
+			sub / <= error? \
+		<= Updated $mol_view
+			sub / <= updated_text \
+		<= Steps $mol_view
+			sub <= steps /
+		<= Progress $mol_view
+			sub / <= progress_text \
+		<= Log_title $mol_view
+			sub / \Ход работы агентов
+		<= Log $mol_list
+			rows <= log_rows /
+			Empty <= Empty $mol_view
+				sub / \Пока пусто — нажмите «Обновить новости».
+	Step* $mol_view
+		attr *
+			bog_agentalfa_alfa_web_update_step_state <= step_state* \
+		sub / <= step_text* \
+	Line* $mol_view
+		attr *
+			bog_agentalfa_alfa_web_update_line_level <= line_level* \
+		sub /
+			<= Line_time* $mol_view
+				sub / <= line_time* \
+			<= Line_text* $mol_view
+				sub / <= line_text* \

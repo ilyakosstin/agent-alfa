@@ -13,12 +13,12 @@ def test_create_company_roundtrip(cfg, tmp_path):
     st = _store(cfg, tmp_path)
     cid = create_company(st, NewCompany(name="ТехноМаш Урал", okved_code="25.62", okved_name="Металлообработка",
                                        revenue_mln_rub=3200, products=["LOA", "LEA"], drivers=["metals"],
-                                       trade_countries=["китай"], users=[{"name": "CEO", "role": "ceo"}]))
+                                       trade_countries=["китай"]))
     assert cid == "U_M1"
     b = StoreCompanyRepo(st, cfg.data_dir).get(cid)
     assert b.tags.okved_sections == ["C"] and b.tags.size == "large" and b.tags.trade_countries == ["КИТАЙ"]
     assert "FOREIGN_TRADE" in b.tags.products and len(b.facts) >= 6
-    assert st.roles(cid)[0]["key"] == "ceo" and st.get(cid)["login"] == "tehnomash-ural"
+    assert "ceo" in [r["key"] for r in st.roles(cid)] and st.get(cid)["login"] == "tehnomash-ural"
     assert create_company(st, NewCompany(name="Вторая", okved_code="62.01", okved_name="ПО", revenue_mln_rub=100)) == "U_M2"
 
 
@@ -105,8 +105,14 @@ def test_client_endpoints(cfg, tmp_path, monkeypatch):
     res = run_digest(c, "U_5658", "cfo", model=stub_model("U_5658"), run_id="20990101_000000_U_5658")
     monkeypatch.setattr(S, "cfg", c)
     cl = TestClient(S.app)
-    r = cl.get("/api/client/U_5658/latest", params={"role": "cfo"}).json()
-    assert r["run_id"] == res.run_id and r["digest"]["items"]
+
+    class Ready:                                   # подборку берём из фоновой обработки: готовые сюжеты с быстрым анализом
+        def ready_items(self, cid):
+            return [{"insight": it.model_dump(mode="json"), "story_id": f"ev_{i}", "S": 0.8, "updated": "2026-10-20T10:00:00", "run_id": res.run_id}
+                    for i, it in enumerate(res.digest.items)] if cid == "U_5658" else []
+    monkeypatch.setattr(S, "PIPELINE", Ready())
+    r = cl.get("/api/client/U_5658/latest").json()
+    assert r["run_id"] == res.run_id and r["digest"]["items"] and r["digest"]["items"][0]["story_id"] == "ev_0" and r["digest"]["items"][0]["card"]
     assert cl.get("/api/client/U_1941/latest").status_code == 404
     refs = r["digest"]["items"][0]["sources"]
     src = cl.get("/api/client/sources", params={"refs": ",".join(refs)}).json()
@@ -115,3 +121,20 @@ def test_client_endpoints(cfg, tmp_path, monkeypatch):
     assert cl.post("/api/feedback", json={"company_id": "U_5658", "kind": "bad", "item_title": "x"}).status_code == 422
     fb = cl.get("/api/feedback", params={"company_id": "U_5658"}).json()
     assert fb["summary"] == {"hide": 1} and fb["items"][0]["item_title"] == "x"
+
+
+def test_client_notifications_need_ready_analysis(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    import agent.server as S
+
+    class P:
+        def ready_items(self, cid):
+            return []
+
+        class db:
+            @staticmethod
+            def q(sql, args=()):
+                return [{"id": 1, "story_id": "ev_1", "ts": "t", "reason": "x", "item_id": 1, "company_id": "U_5658"}]
+    monkeypatch.setattr(S, "PIPELINE", P())
+    assert TestClient(S.app).get("/api/client/U_5658/notifications").json() == []

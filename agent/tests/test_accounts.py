@@ -30,28 +30,27 @@ def test_seed_moves_mocks_into_db(cfg, tmp_path):
     assert set(st.ids()) >= {"U_5658", "U_1941"}
     rec = st.get("U_5658")
     assert rec["login"] == "stroyalyans-grupp" and rec["answers"]["Q19"] == "gt15" and rec["origin"] == "seed"
-    assert [r["key"] for r in st.roles("U_5658")] == ["ceo", "cfo", "treasurer"]
+    assert [r["key"] for r in st.roles("U_5658")] == ["owner", "ceo", "cfo", "accountant", "treasurer", "clevel", "other"]   # набор ролей фиксирован
     assert st.roles("U_5658")[0]["description"]                      # описание роли из пресета
     assert set(st.answers()) >= {"U_5658"}
 
 
-def test_roles_from_presets_and_custom():
-    r = normalize_roles([{"preset": "cfo"}, {"preset": "cfo", "title": "Второй финдир"}, {"title": "Юрист", "description": "Санкции и суды"}])
-    assert [x["key"] for x in r] == ["cfo", "cfo-2", "yurist"] and r[2]["preset"] == "other" and r[0]["title"] == "Финансовый директор"
-    with pytest.raises(ValueError):
-        normalize_roles([])
+def test_roles_are_fixed_and_custom_ones_ignored():
+    r = normalize_roles([{"title": "Юрист", "description": "Санкции и суды"}])
+    assert [x["key"] for x in r] == ["owner", "ceo", "cfo", "accountant", "treasurer", "clevel", "other"] and r[-1]["title"] == "Другая роль"
+    assert normalize_roles([]) == r
     assert slug("ООО «Ёлка-Палка»") == "ooo-elka-palka"
 
 
 def test_login_and_edit(client):
     assert client.post("/api/auth/login", json={"login": "nope"}).status_code == 404
     me = client.post("/api/auth/login", json={"login": "STROYALYANS-GRUPP "}).json()
-    assert me["id"] == "U_5658" and [r["key"] for r in me["roles"]][:2] == ["ceo", "cfo"]
+    assert me["id"] == "U_5658" and [r["key"] for r in me["roles"]][:3] == ["owner", "ceo", "cfo"]
     r = client.put("/api/companies/U_5658", json={"name": "СтройАльянс", "description": "Строим дома", "roles": [{"preset": "owner"}]})
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["name"] == "СтройАльянс" and "## Со слов компании\nСтроим дома" in body["narrative"]
-    assert [u["role"] for u in body["users"]] == ["owner"]
+    assert [u["role"] for u in body["users"]][:2] == ["owner", "ceo"]               # свои роли добавить нельзя: набор фиксирован
     assert client.put("/api/companies/U_5658", json={"answers": {"Q19": "huge"}}).status_code == 422
     assert client.put("/api/companies/U_5658", json={"login": "Плохой логин"}).status_code == 422
     assert client.post("/api/companies/seed", json={"overwrite": True}).json()["seeded"]
@@ -76,7 +75,7 @@ def test_register_flow(client):
         body["answers"]["Q11"] = [{"tag": "COMMODITY.OIL", "role": "INPUT"}]
         r = client.post("/api/register", json=body)
     assert r.status_code == 201, r.text
-    assert [x["key"] for x in r.json()["roles"]] == ["ceo", "procurement"]
+    assert [x["key"] for x in r.json()["roles"]] == ["owner", "ceo", "cfo", "accountant", "treasurer", "clevel", "other"]
     c = client.get("/api/companies/U_1").json()
     assert c["answers"]["Q19"] == "gt15"                          # заблокированный ответ — из данных, не из формы
     assert c["answers"]["Q24"] == "Оптом возим товары из Китая" and "Со слов компании" in c["narrative"]

@@ -84,13 +84,6 @@ $bog_agentalfa_alfa_web_company_form $mol_list
 					name \Уязвимости
 					control <= Weak $mol_textarea
 						value? <=> weak? \
-		<= Users_field $mol_form_field
-			name \Пользователи компании
-			control <= Users $mol_list
-				rows <= user_rows /
-		<= User_add $mol_button_minor
-			title \+ пользователь
-			click? <=> user_add? null
 		<= Error $mol_view
 			attr *
 				bog_agentalfa_alfa_web_alert true
@@ -99,14 +92,3 @@ $bog_agentalfa_alfa_web_company_form $mol_list
 			title <= submit_title \Создать компанию
 			enabled <= submit_enabled true
 			click? <=> submit? null
-	User_row* $mol_view
-		sub /
-			<= User_name* $mol_string
-				hint \Имя
-				value? <=> user_name*? \
-			<= User_role* $mol_select
-				value? <=> user_role*? \other
-				dictionary <= role_dict *
-			<= User_drop* $mol_button_minor
-				title \×
-				click? <=> user_drop*? null

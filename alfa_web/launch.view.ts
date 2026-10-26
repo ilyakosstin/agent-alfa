@@ -18,8 +18,10 @@ namespace $.$$ {
 		}
 
 		override role_dict() {
-			const users = this.api().companies().find( c => c.id === this.company() )?.users ?? []
-			return { '': 'Не указана', ... Object.fromEntries( users.map( u => [ u.role, u.name ] ) ) }
+			return {
+				'': 'Не указана',
+				... Object.fromEntries( this.meta().roles.map( role => [ role, $bog_agentalfa_alfa_web_roles[ role ] ?? role ] ) ),
+			}
 		}
 
 		override view_dict() {

@@ -10,7 +10,7 @@ from pathlib import Path
 import yaml
 
 from ..schemas import (AlfaDoc, AlfaPara, AlfaTags, Article, CompanyBundle, CompanyFact, CompanyRaw, CompanyTags,
-                       Counterparties, UserEntry, WebIndexItem)
+                       Counterparties, WebIndexItem)
 from ..textnorm import Bm25Index
 
 
@@ -68,9 +68,6 @@ class MockCompanyRepo:
     def __init__(self, data_dir: Path):
         self._dir = data_dir / "companies"
         self._cache: dict[str, CompanyBundle] = {}
-        users = self._dir / "users.yaml"
-        raw = yaml.safe_load(users.read_text(encoding="utf-8")) if users.exists() else {}
-        self._users = {cid: [UserEntry.model_validate(u) for u in us] for cid, us in raw.items()}
         self._shown = _jsonl(data_dir / "history" / "shown.jsonl")
 
     def ids(self) -> list[str]:
@@ -93,9 +90,6 @@ class MockCompanyRepo:
         )
         self._cache[company_id] = b
         return b
-
-    def users(self, company_id: str) -> list[UserEntry]:
-        return self._users.get(company_id, [])
 
     def shown(self, company_id: str, since: datetime) -> list[dict]:
         return [x for x in self._shown if x["company_id"] == company_id

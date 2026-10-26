@@ -51,7 +51,7 @@ def test_import_builds_valid_profile(dataset, tmp_path):
     text = " ".join(f.statement for f in b.facts)
     assert "группу компаний (1 других" in text and "общих физлиц связана ещё с 1" in text
     assert "депозиты" in text and "Чего не знаем" in b.narrative
-    assert [u.role for u in repo.users("U_1")] == ["ceo", "cfo"] and st.get("U_1")["synthetic_id"] == "U_1"
+    assert st.get("U_1")["synthetic_id"] == "U_1"
 
 
 def test_import_refuses_unknown_and_existing(dataset, tmp_path):
@@ -61,6 +61,6 @@ def test_import_refuses_unknown_and_existing(dataset, tmp_path):
     import_company(st, dataset, "U_2")
     with pytest.raises(FileExistsError):
         import_company(st, dataset, "U_2")
-    st.set_roles("U_2", [{"preset": "owner"}])
+    st.set_roles("U_2", [{"preset": "owner"}])                    # свои роли задать нельзя: набор фиксирован
     import_company(st, dataset, "U_2", overwrite=True)
-    assert [r["key"] for r in st.roles("U_2")] == ["owner"]      # пересборка профиля не трогает роли
+    assert [r["key"] for r in st.roles("U_2")][:2] == ["owner", "ceo"]      # пересборка профиля не трогает роли

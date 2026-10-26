@@ -48,11 +48,6 @@ namespace $.$$ {
 			return `— ${ this.data().considered_but_skipped[ index ].reason }`
 		}
 
-		override gaps() {
-			const gaps = this.data().data_gaps
-			return gaps.length ? [ '### Не хватило данных', '', ... gaps.map( g => `- ${ g }` ) ].join( '\n' ) : ''
-		}
-
 		override disclaimer() {
 			return this.data().disclaimer
 		}
@@ -60,7 +55,7 @@ namespace $.$$ {
 		override rows() {
 			const d = this.data()
 			return super.rows().filter( view => !(
-				( view === this.Gaps() && !d.data_gaps.length ) || ( view === this.Skipped() && !d.considered_but_skipped.length )
+				( view === this.Skipped() && !d.considered_but_skipped.length )
 			) )
 		}
 

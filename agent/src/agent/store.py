@@ -61,7 +61,8 @@ ROLE_PRESETS: dict[str, dict[str, str]] = {
                    "description": "Продажи: спрос и цены, клиенты и каналы продаж, действия конкурентов."},
     "procurement": {"title": "Директор по закупкам",
                     "description": "Закупки и поставки: цены сырья, поставщики, логистика, импорт и пошлины."},
-    "other": {"title": "Сотрудник", "description": "Общая картина: главные события, которые затрагивают компанию."},
+    "other": {"title": "Другая роль", "description": "Общая аналитика, подходящая всем."},
+    "clevel": {"title": "Другой C-level", "description": "Другое руководящее направление."},
 }
 
 LOGIN_RE = re.compile(r"^[a-z0-9][a-z0-9_\-]{1,39}$")
@@ -293,29 +294,15 @@ def bundle_model(cid: str, rec: dict) -> CompanyBundle:
 
 
 def default_roles() -> list[dict]:
-    return [{"key": k, "preset": k} for k in ("ceo", "cfo")]
+    """Роли пользователей одинаковы для всех компаний и не редактируются: фиксированный набор из roles.py (целевая аудитория кейса)."""
+    from .roles import role_ids
+    return [{"key": k, "preset": k} for k in role_ids()]
 
 
-def normalize_roles(roles: list[dict]) -> list[dict]:
-    """Роли из формы: пресет подставляет название и описание, ключ по умолчанию — пресет (повтор — с номером)."""
-    out, seen = [], set()
-    for r in roles:
-        preset = r.get("preset") if r.get("preset") in ROLE_PRESETS else "other"
-        base = ROLE_PRESETS[preset]
-        title = (r.get("title") or "").strip() or base["title"]
-        key = (r.get("key") or "").strip().lower() or (preset if preset != "other" else slug(title)[:30])
-        if not ROLE_KEY_RE.match(key):
-            raise ValueError(f"ключ роли «{key}»: латиница, цифры, «-» и «_»")
-        k, n = key, 1
-        while k in seen:
-            n += 1
-            k = f"{key}-{n}"
-        seen.add(k)
-        out.append({"key": k, "title": title[:80], "description": ((r.get("description") or "").strip() or base["description"])[:600],
-                    "preset": preset})
-    if not out:
-        raise ValueError("нужна хотя бы одна роль")
-    return out
+def normalize_roles(roles: list[dict] | None = None) -> list[dict]:
+    """Набор ролей фиксирован (roles.py): присланные вручную роли игнорируются — свои роли добавлять нельзя."""
+    from .roles import ROLES
+    return [{"key": k, "title": r["title"], "description": r["hint"], "preset": k} for k, r in ROLES.items()]
 
 
 class StoreCompanyRepo:

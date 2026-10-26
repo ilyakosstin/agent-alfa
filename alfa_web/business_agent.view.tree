@@ -1,0 +1,10 @@
+$bog_agentalfa_alfa_web_business_agent $mol_view
+	client $bog_agentalfa_alfa_web_business_client
+	sub /
+		<= Title $mol_view
+			sub / \Глубокий анализ
+		<= Text $mol_text
+			text <= text \
+		<= Go $mol_link
+			arg * client_run <= run_id \new
+			sub / <= go_title \Провести глубокий анализ

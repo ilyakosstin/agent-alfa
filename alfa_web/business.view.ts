@@ -2,31 +2,52 @@ namespace $.$$ {
 
 	export class $bog_agentalfa_alfa_web_business extends $.$bog_agentalfa_alfa_web_business {
 
-		authed() {
-			return !!this.Client().company_id()
-		}
-
-		override sub() {
-			if( this.authed() ) return super.sub()
-			return [ this.$.$mol_state_arg.value( 'client_auth' ) === 'register' ? this.Register() : this.Login() ]
-		}
-
-		override logout() {
-			this.Client().logout()
-		}
-
-		override user_initials() {
-			return this.Client().role_title().split( /\s+/ ).map( w => w[ 0 ] ?? '' ).join( '' ).slice( 0, 2 ).toUpperCase() || 'АБ'
-		}
-
 		view() {
+			if( this.$.$mol_state_arg.value( 'client_kbdoc' ) ) return 'kbdoc'
+			if( this.$.$mol_state_arg.value( 'client_run' ) ) return 'run'
 			const news = this.$.$mol_state_arg.value( 'client_news' )
 			if( news === 'item' && this.Client().item( this.item_index() ) ) return 'item'
 			return news === 'feed' || news === 'item' ? 'feed' : 'home'
 		}
 
-		override home_current() {
-			return this.view() === 'home'
+		override hint_page() {
+			return this.view()
+		}
+
+		// заголовок вкладки браузера по текущему экрану клиента
+		override page_title() {
+			const base = 'Альфа-Бизнес'
+			if( !this.Client().logged() ) return `Вход — ${ base }`
+			switch( this.view() ) {
+				case 'kbdoc': return `Материал Альфа-Банка — ${ base }`
+				case 'run': return `Глубокий анализ — ${ base }`
+				case 'feed': return `Новости для бизнеса — ${ base }`
+				case 'item': {
+					const item = this.Client().item( this.item_index() )
+					return `${ item?.card?.headline || item?.title || 'Событие' } — ${ base }`
+				}
+				default: return `Главная — ${ base }`
+			}
+		}
+
+		// карточка «Что важно для бизнеса сегодня» ведёт на страницу агента: пока agent run идёт — показывает ход, потом — готовность (30 минут)
+		override story_arg() {
+			const mine = this.Client().my_run()
+			return { client_run: [ 'running', 'done' ].includes( mine.state ) ? mine.run_id ?? 'new' : 'new', client_news: null, client_item: null, client_section: null }
+		}
+
+		override story_sub() {
+			const state = this.Client().my_run().state
+			return [ this.Story_agent_badge(), this.Story_agent_title(), ... state === 'running' || state === 'done' ? [ this.Story_agent_status(), this.Story_agent_bar() ] : [], this.Story_agent_icon() ]
+		}
+
+		override story_status() {
+			const mine = this.Client().my_run()
+			return mine.state === 'running' ? `Агент работает · ${ mine.percent ?? 0 }%${ mine.stage ? ` · ${ mine.stage }` : '' }` : mine.state === 'done' ? 'Анализ готов — нажмите, чтобы открыть' : ''
+		}
+
+		override story_width() {
+			return `${ this.Client().my_run().percent ?? 0 }%`
 		}
 
 		override news_current() {
@@ -38,28 +59,41 @@ namespace $.$$ {
 		}
 
 		override content() {
-			const [ top, actions, hero, tabs, widgets ] = super.content()
+			const [ top, hero, tabs, widgets ] = super.content()
 			switch( this.view() ) {
-				case 'feed': return [ top, this.Feed() ]
-				case 'item': return [ top, this.Insight() ]
-				default: return [ top, actions, this.News(), hero, tabs, widgets ]
+				case 'kbdoc': return [ top, this.Kbdoc() ]
+				case 'run': return [ top, this.Hint(), this.Run() ]
+				case 'feed': return [ top, this.Hint(), this.Feed() ]
+				case 'item': return [ top, this.Hint(), this.Insight() ]
+				default: return [ top, hero, this.Hint(), this.News(), tabs, widgets ]
 			}
 		}
 
-		override role( next?: string ) {
-			return this.Client().role( next )
+		// заход на сайт учитывается один раз за загрузку страницы: активные компании обрабатываются первыми
+		override auto() {
+			if( this.Client().logged() && this.Client().company_id() ) this.Client().visit( this.Client().company_id() )
+			return []
 		}
 
-		override role_options() {
-			return Object.fromEntries( this.Client().roles().map( r => [ r.role, r.name ] ) )
+		// без входа показывается только экран входа: компания и роль выбираются на нём
+		override sub() {
+			return this.Client().logged() ? super.sub() : [ this.$.$mol_state_arg.value( 'client_auth' ) === 'register' ? this.Register() : this.Login() ]
+		}
+
+		override logout() {
+			this.Client().logged( false )
 		}
 
 		override company_title() {
 			return this.Client().company()?.name ?? 'Мои компании'
 		}
 
+		override company_role() {
+			return this.Client().role_info().title
+		}
+
 		override news_badge() {
-			const count = this.Client().entries().length
+			const count = this.Client().items().length
 			return count ? String( count ) : 'AI'
 		}
 
